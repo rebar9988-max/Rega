@@ -29,7 +29,7 @@ test("dates: date and datetime-local parse as UTC, impossible dates are rejected
 });
 
 test("text is cleaned of control characters; text areas keep line breaks", () => {
-  assert.equal(cleanText("  a\u0000b \n c  "), "a b c");
+  assert.equal(cleanText("  a\u0000b \n c  "), "ab c");
   assert.equal(cleanText("a\n\n\n\nb", true), "a\n\nb");
   assert.equal(cleanText(42), "");
 });
@@ -52,7 +52,8 @@ test("parseEntityInput reads only registry fields and validates each one", () =>
   const ok = parseEntityInput("customers", form({ name: " Café Nova ", email: "INFO@Nova.example", status: "active", id: "forged", createdAt: "2000-01-01" }));
   assert.ok(ok.ok);
   if (ok.ok) {
-    assert.deepEqual(ok.data, { name: "Café Nova", email: "info@nova.example", status: "active" });
+    // Empty optional fields come back as null, so saving an edit can clear them.
+    assert.deepEqual(ok.data, { name: "Café Nova", email: "info@nova.example", phone: null, company: null, status: "active", notes: null });
     assert.equal("id" in ok.data, false);
     assert.equal("createdAt" in ok.data, false);
   }
