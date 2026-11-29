@@ -1,5 +1,5 @@
 {
-  "schemaSha256": "dfec9f42b67f0e74de393fc1c4f1702ec024678a2303de23101f999e5311e50e",
+  "schemaSha256": "437ae771b6d5882ee8a0aac1fb0cbe22b3bec4d7b18a467b4afb7f129a05bcc1",
   "models": [
     {
       "name": "User",
@@ -6521,6 +6521,1240 @@
           "relationToFields": [
             "id"
           ]
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmCustomer",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "email",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "phone",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "company",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "lead",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "source",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "manual",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "businessId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmDeal",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "stage",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "lead",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "valueCents",
+          "type": "Int",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": 0,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "currency",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "EUR",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "expectedCloseAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "closedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmAd",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "businessId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "draft",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "startsAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "endsAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "budgetCents",
+          "type": "Int",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": 0,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "currency",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "EUR",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "expiryNotifiedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmInvoice",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "number",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "dealId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "amountCents",
+          "type": "Int",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": 0,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "currency",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "EUR",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "draft",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "dueAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "paidAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmTask",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "notes",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "dueAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "remindAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "open",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "relatedType",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "relatedId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "reminderSentAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "completedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmTicket",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "subject",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "body",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "customerId",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "open",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "priority",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "normal",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "resolvedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "updatedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": true,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmNotification",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "body",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "href",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "dedupeKey",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "readAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmJobRun",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "job",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "runKey",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": "running",
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "attempts",
+          "type": "Int",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": 1,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "error",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "result",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "startedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "finishedAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "nextRetryAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": false,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        }
+      ],
+      "primaryKey": null
+    },
+    {
+      "name": "CrmReport",
+      "fields": [
+        {
+          "name": "id",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": true,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "cuid",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "period",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "key",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "payload",
+          "type": "String",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": false,
+          "relationFromFields": [],
+          "relationToFields": []
+        },
+        {
+          "name": "createdAt",
+          "type": "DateTime",
+          "kind": "scalar",
+          "isList": false,
+          "isRequired": true,
+          "isId": false,
+          "isUpdatedAt": false,
+          "hasDefaultValue": true,
+          "default": {
+            "name": "now",
+            "args": []
+          },
+          "relationFromFields": [],
+          "relationToFields": []
         }
       ],
       "primaryKey": null

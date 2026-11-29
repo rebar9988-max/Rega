@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-19T14:58:33.419Z",
+  "generatedAt": "2026-11-29T18:28:04.389Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -65,6 +65,15 @@
     "ContactMessage",
     "Country",
     "CountryTranslation",
+    "CrmAd",
+    "CrmCustomer",
+    "CrmDeal",
+    "CrmInvoice",
+    "CrmJobRun",
+    "CrmNotification",
+    "CrmReport",
+    "CrmTask",
+    "CrmTicket",
     "EventDetails",
     "FeatureFlag",
     "GuideDetails",
@@ -111,7 +120,8 @@
     "20261022120000_admin_sign_in_codes",
     "20261029120000_search_query_daily",
     "20261114120000_smart_request",
-    "20261114131500_business_social_links"
+    "20261114131500_business_social_links",
+    "20261129120000_rega24_crm"
   ],
   "locales": [
     "ar",
@@ -226,6 +236,7 @@
   "apiRoutes": [
     "src/app/api/auth/[...nextauth]/route.ts",
     "src/app/api/health/route.ts",
+    "src/app/api/internal/crm-cron/route.ts",
     "src/app/api/v1/address/route.ts",
     "src/app/api/v1/ai/chat/route.ts",
     "src/app/api/v1/businesses/[id]/route.ts",

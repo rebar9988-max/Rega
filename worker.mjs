@@ -3,9 +3,20 @@
 import openNext from "./.open-next/worker.js";
 import { withPreviewIsolation } from "./src/lib/preview-isolation";
 import { withEdgeCache } from "./src/lib/edge-cache";
+import { CRON_HEADER, CRON_PATH, signCron } from "./src/features/crm/cron-auth";
+
+const handle = withPreviewIsolation(withEdgeCache((request, env, ctx) => openNext.fetch(request, env, ctx)));
 
 const worker = {
-  fetch: withPreviewIsolation(withEdgeCache((request, env, ctx) => openNext.fetch(request, env, ctx))),
+  fetch: handle,
+  // Cloudflare Cron Trigger (wrangler.jsonc "triggers.crons"): runs the CRM automation through the same Worker as a signed
+  // internal request (src/features/crm/cron-auth.ts). Without AUTH_SECRET nothing is sent; a failure never throws out of the handler.
+  async scheduled(_controller, env, ctx) {
+    if (!env.AUTH_SECRET) return;
+    const host = env.CANONICAL_HOST || "www.rega24.com";
+    const request = new Request(`https://${host}${CRON_PATH}`, { method: "POST", headers: { [CRON_HEADER]: await signCron(env.AUTH_SECRET) } });
+    ctx.waitUntil(handle(request, env, ctx).then((r) => r.text()).catch((e) => console.error("crm-cron failed", e instanceof Error ? e.message : String(e))));
+  },
 };
 
 export default worker;
