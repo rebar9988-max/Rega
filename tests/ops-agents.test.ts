@@ -274,9 +274,11 @@ test("agents are read-only: no collector calls a write method, a model or an ext
   assert.match(store, /key: "ops\.lock\.|ops\.lock\./);
 });
 
-test("no new infrastructure: no cron trigger, queue, extra Worker, binding or paid service was added", () => {
+test("no new infrastructure: no queue, extra Worker, binding or paid service; the only cron is the owner-approved CRM tick", () => {
   const wrangler = readFileSync("wrangler.jsonc", "utf8");
-  assert.doesNotMatch(wrangler, /"triggers"|"crons"|"queues"|"durable_objects"|"services"\s*:/);
+  assert.doesNotMatch(wrangler, /"queues"|"durable_objects"|"services"\s*:/);
+  // Owner instruction 2026-11-29 (Rega24 CRM): one Cloudflare Cron Trigger, no other schedule.
+  assert.deepEqual([...wrangler.matchAll(/"crons"\s*:\s*(\[[^\]]*\])/g)].map((m) => JSON.parse(m[1])), [["*/15 * * * *"]]);
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   for (const dep of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) assert.doesNotMatch(dep, /sentry|datadog|newrelic|lighthouse-ci|posthog|mixpanel|segment/i);
 });

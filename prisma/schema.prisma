@@ -821,3 +821,155 @@ model GuideDetails {
   readMinutes Int?
   listing     Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
+
+// ----------------------------------------------------------------- Rega24 CRM (owner-only, /dr/crm)
+// Additive and relation-free (string ids), like Smart Request. Money is stored in minor units (cents), never floats.
+// Payments & Invoices is record keeping only: no payment is taken or processed anywhere in the CRM.
+
+model CrmCustomer {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  status     String   @default("lead") // lead | active | inactive
+  source     String   @default("manual") // manual | business (auto-registered from a new listing)
+  /// Set once for customers auto-registered from a Business: makes the registration idempotent.
+  businessId String?  @unique
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model CrmDeal {
+  id              String    @id @default(cuid())
+  title           String
+  customerId      String?
+  stage           String    @default("lead") // lead | qualified | proposal | negotiation | won | lost
+  valueCents      Int       @default(0)
+  currency        String    @default("EUR")
+  expectedCloseAt DateTime?
+  closedAt        DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([stage, createdAt])
+  @@index([customerId])
+}
+
+model CrmAd {
+  id               String    @id @default(cuid())
+  title            String
+  customerId       String?
+  businessId       String?
+  status           String    @default("draft") // draft | active | paused | expired
+  startsAt         DateTime?
+  endsAt           DateTime?
+  budgetCents      Int       @default(0)
+  currency         String    @default("EUR")
+  /// Set when the pre-expiry notification was written: one notification per advertisement.
+  expiryNotifiedAt DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, endsAt])
+  @@index([customerId])
+}
+
+model CrmInvoice {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  customerId  String?
+  dealId      String?
+  amountCents Int       @default(0)
+  currency    String    @default("EUR")
+  status      String    @default("draft") // draft | sent | paid | overdue | void
+  dueAt       DateTime?
+  paidAt      DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, dueAt])
+  @@index([customerId])
+}
+
+model CrmTask {
+  id             String    @id @default(cuid())
+  title          String
+  notes          String?
+  dueAt          DateTime?
+  remindAt       DateTime?
+  status         String    @default("open") // open | done
+  relatedType    String?
+  relatedId      String?
+  reminderSentAt DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, dueAt])
+  @@index([remindAt])
+}
+
+model CrmTicket {
+  id         String    @id @default(cuid())
+  subject    String
+  body       String?
+  customerId String?
+  status     String    @default("open") // open | pending | resolved | closed
+  priority   String    @default("normal") // low | normal | high
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+model CrmNotification {
+  id        String    @id @default(cuid())
+  kind      String
+  title     String
+  body      String?
+  href      String?
+  /// Unique per event: the same condition can never write the same notification twice.
+  dedupeKey String    @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
+}
+
+model CrmJobRun {
+  id          String    @id @default(cuid())
+  job         String
+  /// job + period (for example "reports.daily:2026-11-29"): one successful run per key, enforced by the unique index.
+  runKey      String    @unique
+  status      String    @default("running") // running | ok | failed
+  attempts    Int       @default(1)
+  error       String?
+  result      String?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  nextRetryAt DateTime?
+
+  @@index([job, startedAt])
+  @@index([status, nextRetryAt])
+}
+
+model CrmReport {
+  id        String   @id @default(cuid())
+  period    String // daily | weekly | monthly
+  /// "daily:2026-11-29", "weekly:2026-W48", "monthly:2026-11": one report per period.
+  key       String   @unique
+  payload   String // JSON text of the counters at generation time
+  createdAt DateTime @default(now())
+
+  @@index([period, createdAt])
+}

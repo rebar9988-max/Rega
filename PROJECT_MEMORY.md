@@ -1763,3 +1763,14 @@ the updated travel E2E spec. Release requires the normal PR and Cloudflare CI ga
 ### 2026-11-22 — Localized homepage artwork copy
 
 The previous design displayed English lettering from the reference bitmap even after the locale changed. The homepage now uses the existing title, accent and lead translations as visible HTML over a text-free crop of the same artwork. The existing search anchor remains the red banner control. The responsive browser suite checks visible copy in all 11 locales.
+
+### 2026-11-29 — Rega24 CRM at /dr/crm (owner P0, branch `claude/rega24-crm-p0`)
+
+- Scope (owner instruction): an owner-only CRM inside the existing `/dr` dashboard on the existing Next.js, Cloudflare Workers, D1 and Cron Triggers. No new service, no AI, no paid licence; payments and invoices are record keeping only (nothing is charged).
+- Data: nine additive, relation-free tables `Crm*` (migration `0007_rega24_crm.sql` for D1, `20261129120000_rega24_crm` for the PostgreSQL rollback provider; both schemas and `src/lib/d1-models.json` updated). Rollback SQL is in the migration header. No production row is created: a fresh database shows empty states and zero counters.
+- Authorization: every page and server action requires `operations.manage`, held by SUPER_ADMIN alone (the owner address). RBAC, SUPER_ADMIN rules, routes and APIs are unchanged. Mutations are audited (`crm.*` actions in AuditLog).
+- Automation: `src/features/crm/automation.ts`, eight idempotent jobs (register new businesses, ad expiry notices, task reminders, overdue invoices, daily/weekly/monthly reports, health check). Each run is claimed through the unique `runKey` (job + period); failed runs retry with back-off up to five attempts; a crashed "running" row is taken over after ten minutes.
+- Scheduler: `wrangler.jsonc` `triggers.crons` `*/15 * * * *`; `worker.mjs` `scheduled` signs a timestamp with the existing `AUTH_SECRET` and calls the internal POST `/api/internal/crm-cron` (invisible 404 without a valid signature; no new secret). `tests/ops-agents.test.ts` was updated: it still forbids queues, Durable Objects and extra services, and now pins the single CRM cron.
+- Interface text lives in `src/features/crm/i18n.ts` (Sorani and English complete; other locales fall back to English, right-to-left locales to Sorani). Design reuses the existing dashboard tokens (brand-lock rule, no new visual language).
+- Tests: `tests/crm.test.ts` (unit, wiring, guards) and `tests/d1/crm.test.ts` (real SQLite, all migrations, real automation).
+- Environment limit of the authoring session: the package registry was unreachable, so no local typecheck, lint, test or build was possible; GitHub CI is the first execution of this change.
