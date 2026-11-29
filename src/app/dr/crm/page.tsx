@@ -14,8 +14,8 @@ function Growth({ points, label }: { points: { label: string; count: number }[];
   const xy = points.map((p, i) => [pad + (i * (w - 2 * pad)) / Math.max(1, points.length - 1), h - pad - (p.count / max) * (h - 2 * pad)] as const);
   const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
-    <figure>
-      <svg viewBox={`0 0 ${w} ${h + 24}`} role="img" aria-label={label} className="w-full" dir="ltr">
+    <figure dir="ltr">
+      <svg viewBox={`0 0 ${w} ${h + 24}`} role="img" aria-label={label} className="w-full">
         <polyline points={`${pad},${h - pad} ${line} ${w - pad},${h - pad}`} className="fill-brand/10 stroke-none" />
         <polyline points={line} className="fill-none stroke-brand" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.5} className="fill-brand" />)}
