@@ -18,6 +18,7 @@ import { dashboardShellCopy } from "@/components/dr/shell-copy";
 import { PRIVATE_BETA } from "@/lib/private-beta";
 import { crmT } from "@/features/crm/i18n";
 import { travelManagementCopy } from "@/features/travel-management/i18n";
+import { adminCopy as smartlifeAdminCopy } from "@/features/smartlife/admin-i18n";
 import { SessionRenewal } from "@/features/auth/SessionRenewal";
 import { SignInForm } from "./SignInForm";
 
@@ -59,7 +60,7 @@ export default async function DrLayout({ children }: { children: React.ReactNode
             <DrShell
               items={[
                 ...DR_NAV.filter((i) => can(user.role, i.permission) && !(user.role === "BUSINESS_OWNER" && i.href === "/dr"))
-                  .map((i) => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
+                  .map((i) => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : i.key === "smartlifeRevenue" ? smartlifeAdminCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
                 // Rega24 CRM: owner only (operations.manage is held by SUPER_ADMIN alone).
                 ...(can(user.role, "operations.manage") ? [{ href: "/dr/crm", label: crmT(locale, meta.dir === "rtl")("title"), icon: "users" as const, group: "work" }] : []),
                 ...contentNav().filter((i) => can(user.role, i.permission))
