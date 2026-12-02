@@ -23,6 +23,7 @@ export const DR_NAV: { key: string; href: string; permission: Permission; icon: 
   { key: "searchAnalytics", href: "/dr/search-analytics", permission: "analytics.read", icon: "search", group: "system" },
   { key: "auditLogs", href: "/dr/audit", permission: "audit.read", icon: "auditLogs", group: "system" },
   { key: "operations", href: "/dr/operations", permission: "operations.manage", icon: "operations", group: "system" },
+  { key: "travelManagement", href: "/dr/travel", permission: "operations.manage", icon: "services", group: "system" },
 ];
 
 /** Dashboard entries of the enabled content sections (jobs, events, guides), generated from the section registry. `key` is a `nav.*` message. */
