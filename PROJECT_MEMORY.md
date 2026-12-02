@@ -1775,13 +1775,13 @@ The previous design displayed English lettering from the reference bitmap even a
 - Tests: `tests/crm.test.ts` (unit, wiring, guards) and `tests/d1/crm.test.ts` (real SQLite, all migrations, real automation).
 - Environment limit of the authoring session: the package registry was unreachable, so no local typecheck, lint, test or build was possible; GitHub CI is the first execution of this change.
 
-## 2026-12-02 — Travel Management dashboard entry (local candidate)
+## 2026-12-02 — Travel Management dashboard entry (PR #220)
 
 - Request: add an owner-only `/dr/travel` area for partner APIs, partners, commission, clicks, bookings and revenue reports.
 - Audit: Rega24Travel already exists as a public discovery page and category scope; the current source has no travel-partner integration or affiliate event/report store. Do not invent provider metrics or seed partner records.
 - Change: added `/dr/travel` to the existing owner-only `operations.manage` navigation, with Sorani/English copy and honest empty states for API connections, partners, commission, click, booking and revenue data. API secrets are explicitly kept out of the dashboard. No schema, provider, secret, public route or production behavior changed.
 - Files: `src/app/dr/travel/page.tsx`, `src/features/travel-management/i18n.ts`, `src/components/dr/nav.ts`, `src/app/dr/layout.tsx`.
-- Checks: `npm run typecheck` passed; targeted ESLint and `git diff --check` passed. No test suite was added or run.
-- Cloudflare: public production `/api/v1/health` returned HTTP 200 with D1/migrations/auth/storage/email healthy on 2026-12-02. Exact active Worker version was not independently verified. No deploy or migration performed.
-- Status: local branch `feat/travel-management-dashboard`, not pushed or opened as a PR. This is the dashboard entry and empty-state surface only; provider-specific API connections, configuration writes and data ingestion remain unimplemented because no provider list or credentials were supplied.
-- Next safe continuation: once the selected partner networks and their allowed API data are known, add their server-side adapters and persistence using the existing D1/Worker architecture; keep secret values in Worker secrets and keep live monetization inactive until explicitly configured.
+- Checks: production dependency audit (`--omit-dev`) and all-dependency high-severity audit pass after minimal security updates; `npm run db:generate`, `npm run typecheck`, `npm run lint` (0 errors; one pre-existing unused eslint-disable warning), and Cloudflare `npm run build` pass. CI must also pass its required jobs before merge/deploy. No local test suite was added or run.
+- Security-gate updates in this PR: OpenNext Cloudflare 1.20.19, Wrangler 4.170.0, patched `glob`, `terser`, `ws` and `cross-spawn` overrides; these clear the audit findings without suppressing the audit.
+- PR: https://github.com/rebar9988-max/Rega/pull/220 (`feat/travel-management-dashboard`). Deployment remains gated on green PR/main CI and the normal Cloudflare workflow. Production health had returned HTTP 200 before the feature; exact active Worker version was not independently verified.
+- This is the dashboard entry and empty-state surface only; provider-specific API connections, configuration writes and data ingestion remain unimplemented because no provider list or credentials were supplied. Keep secret values in Worker secrets and live monetization inactive until explicitly configured.
