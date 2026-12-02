@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId, useState } from "react";
+import { useId, useState, type RefObject } from "react";
 import { Logo, LogoMark } from "@/components/ui/Logo";
 import { DrIcon, type DrIconName } from "./icons";
 import { containTabFocus } from "./containTabFocus";
@@ -10,7 +10,7 @@ import { containTabFocus } from "./containTabFocus";
 export type DrNavItem = { href: string; label: string; icon: DrIconName; group: string };
 
 /** Shared dashboard navigation rendered as a compactable desktop rail or a mobile drawer. */
-export function DrSidebar({ items, groups, email, labels, siteHref, collapsed, onToggle, mobileOpen, onClose }: {
+export function DrSidebar({ items, groups, email, labels, siteHref, collapsed, onToggle, mobileOpen, onClose, closeMenuRef }: {
   items: DrNavItem[];
   groups: [string, string][];
   email: string;
@@ -20,6 +20,7 @@ export function DrSidebar({ items, groups, email, labels, siteHref, collapsed, o
   onToggle: () => void;
   mobileOpen: boolean;
   onClose: () => void;
+  closeMenuRef: RefObject<HTMLButtonElement | null>;
 }) {
   const pathname = usePathname();
   const navId = useId();
@@ -80,7 +81,7 @@ export function DrSidebar({ items, groups, email, labels, siteHref, collapsed, o
         <aside className="absolute inset-y-0 end-0 flex w-[min(21rem,88vw)] flex-col border-s border-line bg-surface shadow-lift" role="dialog" aria-modal="true" aria-label={labels.nav} onKeyDown={containTabFocus}>
           <div className="flex h-[4.25rem] items-center justify-between border-b border-line px-4">
             <Link href="/dr" className="rounded-xl"><Logo /></Link>
-            <button type="button" onClick={onClose} aria-label={labels.close} className="grid size-10 place-items-center rounded-xl border border-line text-muted hover:bg-surface-2"><DrIcon name="close" /></button>
+            <button ref={closeMenuRef} type="button" onClick={onClose} aria-label={labels.close} className="grid size-10 place-items-center rounded-xl border border-line text-muted hover:bg-surface-2"><DrIcon name="close" /></button>
           </div>
           {nav(true)}{footer(true)}
         </aside>

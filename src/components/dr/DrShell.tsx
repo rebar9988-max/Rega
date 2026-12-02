@@ -79,7 +79,7 @@ export function DrShell({ children, items, groups, email, siteHref, labels, canC
   return (
     <div className={`dr-shell min-h-dvh bg-bg lg:grid ${collapsed ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]" : "lg:grid-cols-[15.5rem_minmax(0,1fr)]"}`}>
       <DrSidebar items={items} groups={groups} email={email} labels={labels} siteHref={siteHref}
-        collapsed={collapsed} onToggle={() => setCollapsed((v) => {
+        collapsed={collapsed} closeMenuRef={closeMenuRef} onToggle={() => setCollapsed((v) => {
           const next = !v;
           window.localStorage.setItem("rega24-dr-sidebar", next ? "collapsed" : "expanded");
           return next;

@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 export default async function DrLayout({ children }: { children: React.ReactNode }) {
   const locale = (await getLocale()) as Locale;
   const meta = LOCALE_META[locale];
-  const [messages, t, tn, ta, user] = await Promise.all([getMessages(), getTranslations("dashboard"), getTranslations("nav"), getTranslations("drAdmin"), currentAccount().catch(() => null)]);
+  const [messages, t, tn, ta, rootT, user] = await Promise.all([getMessages(), getTranslations("dashboard"), getTranslations("nav"), getTranslations("drAdmin"), getTranslations(), currentAccount().catch(() => null)]);
   const signedIn = user ?? (await currentUser().catch(() => null));
   // Signed out: sign in here, with a code to the address on the account. /owner-login keeps its
   // password form, so an e-mail outage never locks the dashboard.
@@ -71,7 +71,7 @@ export default async function DrLayout({ children }: { children: React.ReactNode
                 nav: t("title"), menu: ta("menu"), close: ta("closeMenu"), signedIn: t("signed"), site: t("back"),
                 collapse: dashboardShellCopy(locale).collapse, expand: dashboardShellCopy(locale).expand,
                 search: dashboardShellCopy(locale).search, searchPlaceholder: dashboardShellCopy(locale).placeholder,
-                newBusiness: t("bizForm.new"),
+                newBusiness: rootT("bizForm.new"),
               }}
               canCreateBusiness={can(user.role, "business.write")}
               siteHref={`/${locale}`}
