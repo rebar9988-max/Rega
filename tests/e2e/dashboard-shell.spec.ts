@@ -21,8 +21,9 @@ test("admin dashboard shell keeps mobile navigation and global search usable", a
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
   const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
-  const drawerRight = await drawer.evaluate((element) => element.getBoundingClientRect().right);
-  expect(drawerRight).toBeGreaterThanOrEqual(viewportWidth - 1);
+  const drawerBounds = await drawer.evaluate((element) => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right }));
+  expect(drawerBounds.left).toBeGreaterThan(0);
+  expect(drawerBounds.right).toBeGreaterThanOrEqual(viewportWidth - 1);
   await expect(drawer.getByRole("button").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
