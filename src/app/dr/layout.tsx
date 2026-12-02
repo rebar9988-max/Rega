@@ -16,6 +16,7 @@ import { DR_NAV, DR_NAV_GROUPS, contentNav } from "@/components/dr/nav";
 import { DrSidebar, type DrNavItem } from "@/components/dr/DrSidebar";
 import { PRIVATE_BETA } from "@/lib/private-beta";
 import { crmT } from "@/features/crm/i18n";
+import { travelManagementCopy } from "@/features/travel-management/i18n";
 import { SessionRenewal } from "@/features/auth/SessionRenewal";
 import { SignInForm } from "./SignInForm";
 
@@ -58,7 +59,7 @@ export default async function DrLayout({ children }: { children: React.ReactNode
               <DrSidebar
                 items={[
                   ...DR_NAV.filter((i) => can(user.role, i.permission) && !(user.role === "BUSINESS_OWNER" && i.href === "/dr"))
-                    .map((i): DrNavItem => ({ href: i.href, label: t(i.key), icon: i.icon, group: i.group })),
+                    .map((i): DrNavItem => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
                   // Rega24 CRM: owner only (operations.manage is held by SUPER_ADMIN alone).
                   ...(can(user.role, "operations.manage") ? [{ href: "/dr/crm", label: crmT(locale, meta.dir === "rtl")("title"), icon: "users", group: "work" } as DrNavItem] : []),
                   ...contentNav().filter((i) => can(user.role, i.permission))

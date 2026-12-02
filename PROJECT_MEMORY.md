@@ -1774,3 +1774,14 @@ The previous design displayed English lettering from the reference bitmap even a
 - Interface text lives in `src/features/crm/i18n.ts` (Sorani and English complete; other locales fall back to English, right-to-left locales to Sorani). Design reuses the existing dashboard tokens (brand-lock rule, no new visual language).
 - Tests: `tests/crm.test.ts` (unit, wiring, guards) and `tests/d1/crm.test.ts` (real SQLite, all migrations, real automation).
 - Environment limit of the authoring session: the package registry was unreachable, so no local typecheck, lint, test or build was possible; GitHub CI is the first execution of this change.
+
+## 2026-12-02 — Travel Management dashboard entry (local candidate)
+
+- Request: add an owner-only `/dr/travel` area for partner APIs, partners, commission, clicks, bookings and revenue reports.
+- Audit: Rega24Travel already exists as a public discovery page and category scope; the current source has no travel-partner integration or affiliate event/report store. Do not invent provider metrics or seed partner records.
+- Change: added `/dr/travel` to the existing owner-only `operations.manage` navigation, with Sorani/English copy and honest empty states for API connections, partners, commission, click, booking and revenue data. API secrets are explicitly kept out of the dashboard. No schema, provider, secret, public route or production behavior changed.
+- Files: `src/app/dr/travel/page.tsx`, `src/features/travel-management/i18n.ts`, `src/components/dr/nav.ts`, `src/app/dr/layout.tsx`.
+- Checks: `npm run typecheck` passed; targeted ESLint and `git diff --check` passed. No test suite was added or run.
+- Cloudflare: public production `/api/v1/health` returned HTTP 200 with D1/migrations/auth/storage/email healthy on 2026-12-02. Exact active Worker version was not independently verified. No deploy or migration performed.
+- Status: local branch `feat/travel-management-dashboard`, not pushed or opened as a PR. This is the dashboard entry and empty-state surface only; provider-specific API connections, configuration writes and data ingestion remain unimplemented because no provider list or credentials were supplied.
+- Next safe continuation: once the selected partner networks and their allowed API data are known, add their server-side adapters and persistence using the existing D1/Worker architecture; keep secret values in Worker secrets and keep live monetization inactive until explicitly configured.
