@@ -96,3 +96,10 @@ test("SmartLife on a real D1 database", async (t) => {
     assert.deepEqual([wise?.logo_url, wise?.logo_verified, wise?.health_status], ["/partners/wise.svg", 1, "healthy"]);
   });
 });
+
+test("postback lookups: partner by slug and click by sub-id", async () => {
+  assert.equal((await repo.partnerBySlug(db, "telekom"))?.id, "ap_telekom");
+  assert.equal(await repo.partnerBySlug(db, "nope"), null);
+  assert.equal((await repo.clickBySubid(db, "11111111-aaaa"))?.partner_id, "ap_telekom");
+  assert.equal(await repo.clickBySubid(db, "missing-subid"), null);
+});
