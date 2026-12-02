@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T07:54:53.080Z",
+  "generatedAt": "2026-12-02T14:30:06.855Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -218,6 +218,11 @@
       "enabledInSource": true
     },
     {
+      "key": "smartlife",
+      "path": "/smartlife",
+      "enabledInSource": true
+    },
+    {
       "key": "smartRequest",
       "path": "/smart-request",
       "enabledInSource": true
@@ -230,6 +235,11 @@
     {
       "key": "travel",
       "path": "/travel",
+      "enabledInSource": true
+    },
+    {
+      "key": "welcome",
+      "path": "/welcome",
       "enabledInSource": true
     }
   ],
