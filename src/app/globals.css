@@ -1521,6 +1521,19 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 }
 @media (min-width: 1024px) { .rega-banner .rb-city-field { font-size: 16px; gap: 6px; } }
 
+/* /dr control center: shared polish stays scoped to the dashboard and reuses Rega24 tokens. */
+.dr-content .border-line.bg-surface {
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dr-content :is(a, button, input, select, textarea) { scroll-margin-block: 1rem; }
+.dr-content :is(a, button):focus-visible,
+.dr-shell :is(a, button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .dr-content *, .dr-shell * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
 /* Inner pages keep the menu available without repeating the home banner. */
 .rega-header.rega-header-compact { position: relative; }
 .rega-header.rega-header-compact::after { display: none; }
