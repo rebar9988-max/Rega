@@ -66,13 +66,14 @@ export default async function WelcomePage({ params }: Props) {
                     {SOURCE_NAMES[s]}<SmartIcon name="external" className="size-3.5" />
                   </a>
                 ))}
-                {meta.category && (
-                  <Link href={`/smartlife?c=${meta.category}`} className="ms-auto inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline">
-                    {t.related}: {copy.categories[meta.category]}
-                    <span className="rounded-full border border-line px-1.5 text-[10px] text-muted">{copy.disclosure}</span>
-                  </Link>
-                )}
               </div>
+              {meta.category && (
+                <p className="mt-3 text-sm">
+                  <Link href={`/smartlife?c=${meta.category}`} className="inline-flex items-center gap-1 font-semibold text-ink hover:underline">
+                    {t.related}: {copy.categories[meta.category]}
+                  </Link>
+                </p>
+              )}
             </section>
           );
         })}
