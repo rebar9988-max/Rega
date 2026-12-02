@@ -1371,8 +1371,11 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   line-height: 1.15;
   border-radius: 3px;
 }
-/* The language pill sits in the left part of the bar at every width, so its menu opens from the pill's left edge. */
-.rega-reference-language > details > ul { left: 0; right: auto; }
+/* The menu hangs from the pill's right edge; below 900 px the pill sits too close to the left screen edge for the
+   224 px menu, so it opens from the pill's left edge instead. */
+@media (max-width: 900px) {
+  .rega-reference-language > details > ul { left: 0; right: auto; }
+}
 .rega-reference-hero {
   position: relative;
   container-type: inline-size;
