@@ -1299,32 +1299,31 @@ h1, h2 { letter-spacing: -0.02em; }
 [dir="ltr"] .rega-home .rh-tile-label { font-weight: 600; letter-spacing: -0.015em; }
 /* Phones under 360 px: slightly tighter tile spacing so Arabic-script labels (which cannot be hyphenated) fit. */
 @media (max-width: 359.98px) { .rega-home .rh-tiles { gap: 6px; } .rega-home .rh-tile { padding-inline: 2px; } }
-/* The supplied 1107 × 1421 WebP is split at row 190 so the real header and main landmarks share one composition. */
+/* Owner reference 2026-12-02 (Rega24-banner, 1672 × 941 landscape): the approved banner is used 1:1. The text-free
+   master is split at row 132 so the real header and main landmarks share one composition: the header shows the
+   glass control bar (1672 × 132), the hero the rest (1672 × 809). Copy stays real, translatable HTML laid over the
+   painted title space and red pill, positioned in container units so it scales with the picture. No crop, no
+   distortion; the search panel below uses the same 1107 px width. */
 .rega-reference-header, .rega-reference-hero {
-  width: min(100%, var(--rh-max));
+  width: min(100%, 1107px);
   margin-inline: auto;
-  background: #b9cbf1 url("/brand/rega24-home-reference.webp") center top / 100% auto no-repeat;
+  background: #a9c4f5 url("/brand/rega24-home-banner.webp") center top / 100% auto no-repeat;
 }
-/* Owner instruction 2026-12-02 (compact header & hero, "no crop, resize only"): the painted reference keeps its exact
-   1107 × 1421 proportions; only its display width is capped per screen class, so header and hero shrink together
-   (~45–50 % on tablet/laptop/desktop) and search + categories appear sooner. Phones keep enough width for readable
-   copy and 44 px tap targets. */
-:root { --rh-max: 340px; }
-@media (min-width: 640px) { :root { --rh-max: 480px; } }
-@media (min-width: 1024px) { :root { --rh-max: 520px; } }
-@media (min-width: 1280px) { :root { --rh-max: 560px; } }
-.rega-header.rega-reference-header { position: relative; aspect-ratio: 1107 / 190; }
+@media (max-width: 640px) {
+  .rega-reference-header, .rega-reference-hero { background-image: url("/brand/rega24-home-banner-1280.webp"); }
+}
+.rega-header.rega-reference-header { position: relative; aspect-ratio: 1672 / 132; }
 .rega-reference-header::after { display: none; }
 .rega-reference-controls { position: absolute; inset: 0; display: block; }
 .rega-reference-controls > :is(a, .rega-header-pill, .rega-header-menu) {
   position: absolute;
-  top: 58%;
+  top: 51.5%;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
   width: var(--control-width);
   min-width: 44px;
-  height: 45%;
+  height: 58%;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -1335,14 +1334,14 @@ h1, h2 { letter-spacing: -0.02em; }
 }
 .rega-reference-controls > :is(a, .rega-header-menu) svg,
 .rega-reference-language-trigger svg { opacity: 0; }
-.rega-reference-updates { left: 9.3%; --control-width: 9%; }
-.rega-reference-controls > .rega-header-pill { left: 25.5%; --control-width: 18%; }
-.rega-reference-controls > .rega-header-menu { left: 79.2%; right: auto; --control-width: 10%; }
+.rega-reference-updates { left: 9.5%; --control-width: 6.2%; }
+.rega-reference-controls > .rega-header-pill { left: 20.8%; --control-width: 12.6%; }
+.rega-reference-controls > .rega-header-menu { left: 80.6%; right: auto; --control-width: 8.6%; }
 .rega-reference-controls > .rega-header-menu:active { transform: translate(-50%, -50%); }
-.rega-reference-account { left: 90.5%; --control-width: 10%; }
-.rega-reference-controls > :is(.rega-header-menu, .rega-reference-account) { min-width: min(44px, 11vw); }
+.rega-reference-account { left: 90%; --control-width: 8.6%; }
+.rega-reference-controls > :is(.rega-header-menu, .rega-reference-account) { min-width: min(44px, 10vw); }
 .rega-reference-language > details { width: 100%; height: 100%; }
-.rega-reference-language > details > ul { max-height: calc(100dvh - min(17.2vw, var(--rh-max) * .172) - 18px); }
+.rega-reference-language > details > ul { max-height: calc(100dvh - min(7.9vw, 88px) - 18px); }
 .rega-reference-language > details > summary {
   display: grid;
   place-items: center;
@@ -1359,7 +1358,7 @@ h1, h2 { letter-spacing: -0.02em; }
 .rega-reference-language-trigger svg { position: absolute; right: 12%; }
 .rega-reference-language-trigger span {
   position: absolute;
-  left: 35%;
+  left: 36%;
   width: 34%;
   text-align: center;
   color: transparent;
@@ -1367,22 +1366,21 @@ h1, h2 { letter-spacing: -0.02em; }
 html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   background: linear-gradient(#c53437, #a60008);
   color: #fff;
-  font-size: clamp(.625rem, 2.1vw, calc(var(--rh-max) * .021));
+  font-size: clamp(.5rem, 1.45vw, 1rem);
   font-weight: 800;
   line-height: 1.15;
   border-radius: 3px;
 }
-@media (max-width: 680px) {
+/* The menu hangs from the pill's right edge; below 900 px the pill sits too close to the left screen edge for the
+   224 px menu, so it opens from the pill's left edge instead. */
+@media (max-width: 900px) {
   .rega-reference-language > details > ul { left: 0; right: auto; }
 }
 .rega-reference-hero {
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 1107 / 1231;
-  background-image: url("/brand/rega24-home-art.webp"), url("/brand/rega24-home-reference.webp");
-  background-position: center top, center bottom;
-  background-size: 100% auto;
-  background-repeat: no-repeat;
+  aspect-ratio: 1672 / 809;
+  background-position: center bottom;
 }
 .rega-reference-hero h1 { position: absolute; inset: 0; pointer-events: none; }
 .rega-reference-title, .rega-reference-cta, .rega-reference-lead {
@@ -1396,30 +1394,30 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   color: #0b1020;
 }
 .rega-reference-title {
-  inset: 5% 5% auto;
-  height: 11%;
-  font-size: 6.2cqw;
+  inset: 0 8% auto;
+  height: 9.4%;
+  font-size: 4.65cqw;
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.1;
 }
 .rega-reference-cta {
-  inset: 16.4% 21.7% auto;
-  height: 11.2%;
-  min-height: 44px;
+  inset: 12.5% 29.9% auto;
+  height: 13.6%;
+  min-height: 24px;
   border-radius: 999px;
   color: white;
-  font-size: 6cqw;
+  font-size: 4.45cqw;
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.1;
   text-decoration: none;
   pointer-events: auto;
 }
 .rega-reference-lead {
-  inset: 29.4% 10% auto;
-  min-height: 7%;
-  font-size: max(3.05cqw, 11px);
+  inset: 27.6% 30% auto;
+  min-height: 10.6%;
+  font-size: max(2.05cqw, 7.5px);
   font-weight: 650;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .rega-reference-controls :is(a, button, summary):focus-visible,
 .rega-reference-cta:focus-visible { outline: 3px solid #121526; outline-offset: 3px; }
