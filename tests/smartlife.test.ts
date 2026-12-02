@@ -131,3 +131,44 @@ test("routes: owner-only /dr pages, no-store redirect, /go bypasses locale middl
   assert.match(go, /status: 302/);
   assert.match(readFileSync("src/middleware.ts", "utf8"), /pathname\.startsWith\("\/go\/"\)/);
 });
+
+test("every site language has its own complete SmartLife/Welcome copy (no cross-language fallback)", async () => {
+  const { LOCALES } = await import("../src/config/locales");
+  const { publicCopy } = await import("../src/features/smartlife/i18n");
+  const flat = (o: unknown, p = ""): [string, unknown][] => (o && typeof o === "object" && !Array.isArray(o) ? Object.entries(o).flatMap(([k, v]) => flat(v, `${p}.${k}`)) : Array.isArray(o) ? o.flatMap((v, i) => flat(v, `${p}[${i}]`)) : [[p, o]]);
+  const ref = flat(publicCopy("en")).map(([k]) => k).sort();
+  const seen = new Set<unknown>();
+  for (const l of LOCALES) {
+    const c = publicCopy(l);
+    assert.ok(!seen.has(c), `${l} reuses another language's copy`);
+    seen.add(c);
+    const entries = flat(c);
+    assert.deepEqual(entries.map(([k]) => k).sort(), ref, l);
+    for (const [k, v] of entries) assert.ok(typeof v === "string" && v.trim(), `${l}${k}`);
+  }
+  for (const l of ["ckb", "ar", "fa"] as const) assert.match(publicCopy(l).welcome.title, /[؀-ۿ]/, `${l} is in Arabic script`);
+});
+
+test("official sources: https government/federal sites only", async () => {
+  const { OFFICIAL_SOURCES, PILLAR_META } = await import("../src/features/smartlife/i18n");
+  const allowed = ["www.gesetze-im-internet.de", "www.make-it-in-germany.com", "www.arbeitsagentur.de", "www.anerkennung-in-deutschland.de", "www.bamf.de", "www.bundesgesundheitsministerium.de"];
+  for (const u of Object.values(OFFICIAL_SOURCES)) assert.ok(allowed.includes(new URL(u).host) && u.startsWith("https://"), u);
+  for (const m of Object.values(PILLAR_META)) for (const s of m.sources) assert.ok(OFFICIAL_SOURCES[s], s);
+});
+
+test("postback: status mapping, parameter aliases, constant-time secret, secret name", async () => {
+  const { mapStatus, normalizePostback, sameSecret, secretName } = await import("../src/features/smartlife/postback");
+  assert.equal(secretName("check24"), "SMARTLIFE_POSTBACK_SECRET_CHECK24");
+  assert.equal(secretName("my-partner"), "SMARTLIFE_POSTBACK_SECRET_MY_PARTNER");
+  assert.deepEqual(["open", "Confirmed", "paid", "declined", "2", undefined, "weird"].map((s) => mapStatus(s)), ["pending", "approved", "paid", "rejected", "rejected", "pending", null]);
+  const n = normalizePostback({ Transaction_ID: "T-9", commission: "12.5", Status: "confirmed", clickref: "11111111-2222-3333-4444-555555555555" }, "ap_awin", "2026-12-02");
+  assert.deepEqual(n, { partner_id: "ap_awin", external_tx_id: "T-9", subid: "11111111-2222-3333-4444-555555555555", offer_id: "", amount_eur: "12.5", currency: "EUR", status: "approved", recorded_date: "2026-12-02" });
+  assert.ok(!validateCommission(normalizePostback({ tx: "1", amount: "1", status: "bogus" }, "p", "2026-12-02")).ok, "unknown status is refused");
+  assert.equal(await sameSecret("abc", "abc"), true);
+  assert.equal(await sameSecret("abd", "abc"), false);
+  assert.equal(await sameSecret("", ""), false);
+  const route = readFileSync("src/app/api/v1/smartlife/postback/[partner]/route.ts", "utf8");
+  assert.match(route, /if \(!secret\) return reply\(404/);
+  assert.match(route, /is_approved !== 1/);
+  assert.match(route, /sameSecret\(token, secret\)/);
+});

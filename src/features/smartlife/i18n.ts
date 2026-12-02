@@ -1,10 +1,10 @@
 /**
- * Copy for SmartLife (/smartlife) and Welcome (/welcome). Full text in Sorani (default), German and English; the other
- * site languages use the closest same-direction copy (Arabic/Persian -> Sorani, Kurmanji/Turkish/others -> English),
- * so an RTL page never shows LTR copy and the reverse.
+ * Copy for SmartLife (/smartlife) and Welcome (/welcome): Sorani (default), German and English here, the other eight
+ * site languages in ./i18n-more.ts. Every locale has its own full translation.
  */
 import type { Locale } from "@/config/locales";
 import type { CategorySlug, WelcomePillar } from "./config";
+import { MORE_COPY } from "./i18n-more";
 
 type Guide = { title: string; summary: string; steps: string[] };
 export type PublicCopy = {
@@ -19,20 +19,33 @@ export type PublicCopy = {
   welcome: { title: string; lead: string; progress: string; done: string; sources: string; related: string; disclaimer: string; pillars: Record<WelcomePillar, Guide> };
 };
 
-const OFFICIAL = { bamf: "https://www.bamf.de/", miig: "https://www.make-it-in-germany.com/", ba: "https://www.arbeitsagentur.de/", law: "https://www.gesetze-im-internet.de/" } as const;
-/** Official sources per pillar (owner-specified government domains only) and the SmartLife category it links to. */
+/** Official sources, each URL checked on 2026-12-02 (title confirmed). Government or federal-agency sites only. */
+const OFFICIAL = {
+  bmg17: "https://www.gesetze-im-internet.de/bmg/__17.html",
+  miig: "https://www.make-it-in-germany.com/",
+  ba: "https://www.arbeitsagentur.de/",
+  anerkennung: "https://www.anerkennung-in-deutschland.de/",
+  integrationskurs: "https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/integrationskurse-node.html",
+  bamf: "https://www.bamf.de/",
+  gg: "https://www.gesetze-im-internet.de/gg/",
+  bmgHealth: "https://www.bundesgesundheitsministerium.de/",
+} as const;
+/** Official sources per pillar and the SmartLife category it links to. */
 export const PILLAR_META: Record<WelcomePillar, { sources: (keyof typeof OFFICIAL)[]; category?: CategorySlug }> = {
-  housing: { sources: ["miig", "law"], category: "energy" },
-  jobs: { sources: ["ba", "miig"] },
-  language: { sources: ["bamf"], category: "language" },
+  housing: { sources: ["bmg17", "miig"], category: "energy" },
+  jobs: { sources: ["ba", "anerkennung"] },
+  language: { sources: ["integrationskurs"], category: "language" },
   integration: { sources: ["bamf", "miig"] },
-  government: { sources: ["bamf", "law"] },
-  health: { sources: ["miig"], category: "insurance" },
+  government: { sources: ["bmg17", "bamf"] },
+  health: { sources: ["bmgHealth", "miig"], category: "insurance" },
   everyday: { sources: ["miig"], category: "mobile" },
-  rights: { sources: ["law", "bamf"] },
+  rights: { sources: ["gg", "bamf"] },
 };
 export const OFFICIAL_SOURCES = OFFICIAL;
-export const SOURCE_NAMES: Record<keyof typeof OFFICIAL, string> = { bamf: "bamf.de", miig: "make-it-in-germany.com", ba: "arbeitsagentur.de", law: "gesetze-im-internet.de" };
+export const SOURCE_NAMES: Record<keyof typeof OFFICIAL, string> = {
+  bmg17: "BMG § 17 (Anmeldung)", miig: "make-it-in-germany.com", ba: "arbeitsagentur.de", anerkennung: "anerkennung-in-deutschland.de",
+  integrationskurs: "BAMF Integrationskurse", bamf: "bamf.de", gg: "Grundgesetz", bmgHealth: "bundesgesundheitsministerium.de",
+};
 
 const en: PublicCopy = {
   title: "Rega24 SmartLife", lead: "Compare everyday contracts and services in Germany — only verified partner offers, clearly labelled.",
@@ -143,8 +156,8 @@ const ckb: PublicCopy = {
   },
 };
 
+const COPY: Record<Locale, PublicCopy> = { ckb, de, en, ...MORE_COPY };
+/** Full copy for every site language (no fallback between languages). */
 export function publicCopy(locale: Locale): PublicCopy {
-  if (locale === "ckb" || locale === "ar" || locale === "fa") return ckb;
-  if (locale === "de") return de;
-  return en;
+  return COPY[locale] ?? en;
 }

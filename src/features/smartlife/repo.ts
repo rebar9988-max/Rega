@@ -200,3 +200,8 @@ export const exportOffers = (db: D1Connection) => all<Record<string, unknown>>(d
   `SELECT ${["id", ...OFFER_COLS].map((c) => `o.${q(c)}`).join(", ")} FROM "AffiliateOffer" o ORDER BY o.updated_at DESC LIMIT 5000`);
 export const OFFER_CSV_COLUMNS = ["id", ...OFFER_COLS] as const;
 export const COMMISSION_CSV_COLUMNS = ["partner_id", "external_tx_id", "subid", "offer_id", "amount_eur", "currency", "status", "recorded_date"] as const;
+
+/* ---------- postbacks ---------- */
+
+export const partnerBySlug = (db: D1Connection, slug: string) => first<Partner>(db, `SELECT * FROM "AffiliatePartner" WHERE slug = ?`, slug);
+export const clickBySubid = (db: D1Connection, subid: string) => first<{ offer_id: string; partner_id: string }>(db, `SELECT offer_id, partner_id FROM "AffiliateClick" WHERE subid = ?`, subid);

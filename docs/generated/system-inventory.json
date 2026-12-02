@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:30:06.855Z",
+  "generatedAt": "2026-12-02T16:07:46.029Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -260,6 +260,7 @@
     "src/app/api/v1/media/upload-url/route.ts",
     "src/app/api/v1/nearby/route.ts",
     "src/app/api/v1/search/route.ts",
+    "src/app/api/v1/smartlife/postback/[partner]/route.ts",
     "src/app/api/v1/views/route.ts"
   ],
   "topLevel": [
