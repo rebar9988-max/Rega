@@ -172,3 +172,11 @@ test("postback: status mapping, parameter aliases, constant-time secret, secret 
   assert.match(route, /is_approved !== 1/);
   assert.match(route, /sameSecret\(token, secret\)/);
 });
+
+test("home page links to SmartLife and Welcome below the travel banner (header untouched)", () => {
+  const home = readFileSync("src/app/[locale]/page.tsx", "utf8");
+  assert.ok(home.indexOf("<SmartLifeHomeEntry") > home.indexOf("<TravelBanner"), "entry sits after the travel banner");
+  const entry = readFileSync("src/features/smartlife/HomeEntry.tsx", "utf8");
+  assert.match(entry, /href: "\/smartlife"/);
+  assert.match(entry, /href: "\/welcome"/);
+});

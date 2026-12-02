@@ -21,6 +21,7 @@ import { NoEdgeCache } from "@/components/ui/NoEdgeCache";
 import { TRAVEL_ROOT_KEYS } from "@/config/travel";
 import { TravelBanner } from "@/components/travel/TravelBanner";
 import { sectionEnabled } from "@/config/sections";
+import { SmartLifeHomeEntry } from "@/features/smartlife/HomeEntry";
 
 /** The landing page must render even if the database is briefly unavailable. */
 async function homeData() {
@@ -257,6 +258,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </section>
         )}
+
+        {/* ---------- SmartLife + Welcome entry (owner 2026-12-02): below the travel banner, header/top banner untouched ---------- */}
+        <SmartLifeHomeEntry locale={locale} className={`${BAND} rh-section`} />
       </div>
 
       {/* Below the frame: unchanged REGA section. */}
