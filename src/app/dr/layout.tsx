@@ -4,16 +4,17 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/vazirmatn";
 import type { Metadata } from "next";
 import { SITE_ASSETS } from "@/lib/seo";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { currentAccount, currentUser } from "@/lib/auth-helpers";
 import { can, canEnterDashboard } from "@/lib/rbac";
 import { LOCALE_META, type Locale } from "@/i18n/locales";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { DR_NAV, DR_NAV_GROUPS, contentNav } from "@/components/dr/nav";
-import { DrSidebar, type DrNavItem } from "@/components/dr/DrSidebar";
+import { DrShell } from "@/components/dr/DrShell";
+import { dashboardShellCopy } from "@/components/dr/shell-copy";
 import { PRIVATE_BETA } from "@/lib/private-beta";
 import { crmT } from "@/features/crm/i18n";
 import { travelManagementCopy } from "@/features/travel-management/i18n";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 export default async function DrLayout({ children }: { children: React.ReactNode }) {
   const locale = (await getLocale()) as Locale;
   const meta = LOCALE_META[locale];
-  const [messages, t, tn, ta, user] = await Promise.all([getMessages(), getTranslations("dashboard"), getTranslations("nav"), getTranslations("drAdmin"), currentAccount().catch(() => null)]);
+  const [messages, t, tn, ta, rootT, user] = await Promise.all([getMessages(), getTranslations("dashboard"), getTranslations("nav"), getTranslations("drAdmin"), getTranslations(), currentAccount().catch(() => null)]);
   const signedIn = user ?? (await currentUser().catch(() => null));
   // Signed out: sign in here, with a code to the address on the account. /owner-login keeps its
   // password form, so an e-mail outage never locks the dashboard.
@@ -55,23 +56,26 @@ export default async function DrLayout({ children }: { children: React.ReactNode
               <Link href={`/${locale}`} className="mt-6 inline-block font-semibold text-brand-text hover:underline">{t("back")}</Link>
             </main>
           ) : (
-            <div className="min-h-dvh bg-bg lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-              <DrSidebar
-                items={[
-                  ...DR_NAV.filter((i) => can(user.role, i.permission) && !(user.role === "BUSINESS_OWNER" && i.href === "/dr"))
-                    .map((i): DrNavItem => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
-                  // Rega24 CRM: owner only (operations.manage is held by SUPER_ADMIN alone).
-                  ...(can(user.role, "operations.manage") ? [{ href: "/dr/crm", label: crmT(locale, meta.dir === "rtl")("title"), icon: "users", group: "work" } as DrNavItem] : []),
-                  ...contentNav().filter((i) => can(user.role, i.permission))
-                    .map((i): DrNavItem => ({ href: i.href, label: tn(i.key), icon: "content", group: "content" })),
-                ]}
-                groups={DR_NAV_GROUPS.map((g): [string, string] => [g, ta(`group_${g}`)])}
-                email={user.email}
-                labels={{ nav: t("title"), menu: ta("menu"), close: ta("closeMenu"), signedIn: t("signed"), site: t("back") }}
-                siteHref={`/${locale}`}
-              />
-              <main className="mx-auto w-full min-w-0 max-w-[90rem] px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">{children}</main>
-            </div>
+            <DrShell
+              items={[
+                ...DR_NAV.filter((i) => can(user.role, i.permission) && !(user.role === "BUSINESS_OWNER" && i.href === "/dr"))
+                  .map((i) => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
+                // Rega24 CRM: owner only (operations.manage is held by SUPER_ADMIN alone).
+                ...(can(user.role, "operations.manage") ? [{ href: "/dr/crm", label: crmT(locale, meta.dir === "rtl")("title"), icon: "users" as const, group: "work" }] : []),
+                ...contentNav().filter((i) => can(user.role, i.permission))
+                  .map((i) => ({ href: i.href, label: tn(i.key), icon: "content" as const, group: "content" })),
+              ]}
+              groups={DR_NAV_GROUPS.map((g): [string, string] => [g, ta(`group_${g}`)])}
+              email={user.email}
+              labels={{
+                nav: t("title"), menu: ta("menu"), close: ta("closeMenu"), signedIn: t("signed"), site: t("back"),
+                collapse: dashboardShellCopy(locale).collapse, expand: dashboardShellCopy(locale).expand,
+                search: dashboardShellCopy(locale).search, searchPlaceholder: dashboardShellCopy(locale).placeholder,
+                newBusiness: rootT("bizForm.new"),
+              }}
+              canCreateBusiness={can(user.role, "business.write")}
+              siteHref={`/${locale}`}
+            >{children}</DrShell>
           )}
         </NextIntlClientProvider>
       </body>
