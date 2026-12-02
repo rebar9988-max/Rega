@@ -27,7 +27,7 @@ for (const locale of LOCALES) {
       const bannerHeader = page.locator("header.rega-reference-header");
       const menu = await bannerHeader.locator(".rega-header-menu").boundingBox();
       expect(menu && menu.x >= 0 && menu.x + menu.width <= width).toBeTruthy();
-      await expect(bannerHeader).toHaveCSS("background-image", /rega24-home-reference\.webp/);
+      await expect(bannerHeader).toHaveCSS("background-image", /rega24-home-banner(-1280)?\.webp/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       const hero = page.locator(".rega-editorial-hero");
       await expect(hero.getByRole("searchbox")).toBeVisible();
