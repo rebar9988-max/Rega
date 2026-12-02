@@ -1301,10 +1301,18 @@ h1, h2 { letter-spacing: -0.02em; }
 @media (max-width: 359.98px) { .rega-home .rh-tiles { gap: 6px; } .rega-home .rh-tile { padding-inline: 2px; } }
 /* The supplied 1107 × 1421 WebP is split at row 190 so the real header and main landmarks share one composition. */
 .rega-reference-header, .rega-reference-hero {
-  width: min(100%, 1107px);
+  width: min(100%, var(--rh-max));
   margin-inline: auto;
   background: #b9cbf1 url("/brand/rega24-home-reference.webp") center top / 100% auto no-repeat;
 }
+/* Owner instruction 2026-12-02 (compact header & hero, "no crop, resize only"): the painted reference keeps its exact
+   1107 × 1421 proportions; only its display width is capped per screen class, so header and hero shrink together
+   (~45–50 % on tablet/laptop/desktop) and search + categories appear sooner. Phones keep enough width for readable
+   copy and 44 px tap targets. */
+:root { --rh-max: 340px; }
+@media (min-width: 640px) { :root { --rh-max: 480px; } }
+@media (min-width: 1024px) { :root { --rh-max: 520px; } }
+@media (min-width: 1280px) { :root { --rh-max: 560px; } }
 .rega-header.rega-reference-header { position: relative; aspect-ratio: 1107 / 190; }
 .rega-reference-header::after { display: none; }
 .rega-reference-controls { position: absolute; inset: 0; display: block; }
@@ -1334,7 +1342,7 @@ h1, h2 { letter-spacing: -0.02em; }
 .rega-reference-account { left: 90.5%; --control-width: 10%; }
 .rega-reference-controls > :is(.rega-header-menu, .rega-reference-account) { min-width: min(44px, 11vw); }
 .rega-reference-language > details { width: 100%; height: 100%; }
-.rega-reference-language > details > ul { max-height: calc(100dvh - min(15vw, 166px) - 18px); }
+.rega-reference-language > details > ul { max-height: calc(100dvh - min(17.2vw, var(--rh-max) * .172) - 18px); }
 .rega-reference-language > details > summary {
   display: grid;
   place-items: center;
@@ -1359,7 +1367,7 @@ h1, h2 { letter-spacing: -0.02em; }
 html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   background: linear-gradient(#c53437, #a60008);
   color: #fff;
-  font-size: clamp(.625rem, 2.1vw, 1.625rem);
+  font-size: clamp(.625rem, 2.1vw, calc(var(--rh-max) * .021));
   font-weight: 800;
   line-height: 1.15;
   border-radius: 3px;
@@ -1409,7 +1417,7 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 .rega-reference-lead {
   inset: 29.4% 10% auto;
   min-height: 7%;
-  font-size: 3.05cqw;
+  font-size: max(3.05cqw, 11px);
   font-weight: 650;
   line-height: 1.4;
 }
@@ -1435,7 +1443,7 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   container-type: inline-size;
   width: min(100%, 1107px);
   margin-inline: auto;
-  padding: 16px clamp(12px, 4vw, 36px);
+  padding: 12px clamp(12px, 3vw, 28px);
   background: #e7e8fb;
 }
 #home-search, #home-latest { scroll-margin-block-start: 16px; }
@@ -1511,7 +1519,7 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 @media (prefers-reduced-motion: reduce) { .rega-banner .rb-card { transition: none; } }
 
 /* The category tiles below used to ride up over the old dark hero; the banner ends on its own ribbon, so they sit under it. */
-.rega-home .rega-banner + .rh-tiles-band { margin-top: 20px; }
+.rega-home .rega-banner + .rh-tiles-band { margin-top: 16px; }
 
 /* City selector field inside the banner search (CityFilter keeps its own hidden select and form contract). */
 .rega-banner .rb-city-field {
