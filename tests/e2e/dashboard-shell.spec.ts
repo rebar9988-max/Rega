@@ -28,5 +28,7 @@ test("admin dashboard shell keeps mobile navigation and global search usable", a
   await expect(palette).toBeVisible();
   await expect(palette.locator("input")).toBeFocused();
   await palette.locator("input").fill("Unternehmen");
-  await expect(palette.getByRole("link", { name: "Unternehmen", exact: true })).toBeVisible();
+  const businessSearch = palette.getByRole("link", { name: /Unternehmen/ }).first();
+  await expect(businessSearch).toBeVisible();
+  await expect(businessSearch).toHaveAttribute("href", "/dr/businesses?q=Unternehmen");
 });
