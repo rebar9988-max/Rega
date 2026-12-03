@@ -1,3 +1,5 @@
+import { TRANSPORT_TYPES, parseServiceAreas, writeTravelTags } from "@/config/travel";
+import { databaseTransaction } from "@/lib/database-transaction";
 /**
  * Admin write-side for businesses: one place that creates/updates a business together with its primary location,
  * resolves city and country, and decides whether it may be published. Server-only; callers check permissions.
@@ -6,10 +8,10 @@ import "server-only";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { slugify } from "@/lib/api";
+import { slugify } from "@/lib/slug";
 import { geocodeCity } from "@/lib/geocoder";
 import { isValidCoordinate } from "@/lib/coordinates";
-import { WEEK, parseOpeningHours, type OpeningHours } from "@/lib/opening-hours";
+import { WEEK, composeOpeningHours, parseHoursExceptions, parseOpeningHours, type OpeningHours } from "@/lib/opening-hours";
 import { reindexBusinessTree } from "@/lib/search-index";
 import { LOCALES } from "@/config/locales";
 import { BUSINESS_CATEGORY, lockBusiness, publicationSelect, businessReadiness } from "@/lib/business-publication";
@@ -22,8 +24,16 @@ export const FORM_COUNTRIES = ["DE", "AT", "CH", "NL", "BE", "LU", "FR", "GB", "
 
 /** Most gallery photos per business. */
 export const MAX_PHOTOS = 10;
+/**
+ * Profile gallery: the cover image plus this many further images. Listings saved before the limit may keep up to
+ * MAX_PHOTOS stored images (nothing is deleted); they can reorder or remove them but add a new one only below the limit.
+ */
+export const GALLERY_PHOTOS = 3;
 
 const httpsUrl = z.union([z.literal(""), z.string().trim().max(500).url().refine((u) => u.startsWith("https://"))]).optional().transform((v) => v || undefined);
+const socialUrl = (platform: string) => z.union([z.literal(""), z.string().trim().max(300).url().refine((value) => {
+  try { const url = new URL(value); return url.protocol === "https:" && (url.hostname === platform || url.hostname.endsWith(`.${platform}`)); } catch { return false; }
+})]).optional().transform((v) => v || undefined);
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
 /** Optional text that may arrive as "" (an untouched wizard step): empty means "not entered". */
 const loose = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
@@ -44,6 +54,11 @@ export const businessFormSchema = z.object({
   descriptionTr: optionalText(8000),
   descriptionEn: optionalText(8000),
   descriptionFa: optionalText(8000),
+  /** Rega24Travel details (shown for travel categories): declared transport types and served areas, kept in `tags`. */
+  transportTypes: z.array(z.enum(TRANSPORT_TYPES)).max(TRANSPORT_TYPES.length).default([]),
+  serviceAreas: optionalText(600),
+  /** "1" when the form carried the travel fields block, so their absence means "cleared", not "not sent". */
+  travelDetails: z.enum(["1"]).optional(),
   /** Languages spoken at the business. */
   languages: z.array(z.enum(LOCALES)).max(LOCALES.length).default([]),
   phone: optionalText(50),
@@ -51,6 +66,10 @@ export const businessFormSchema = z.object({
   whatsapp: optionalText(50),
   email: z.union([z.literal(""), z.string().trim().email().max(200)]).optional().transform((v) => v || undefined),
   website: z.union([z.literal(""), z.string().trim().url().max(300).refine((u) => /^https?:\/\//i.test(u))]).optional().transform((v) => v || undefined),
+  instagramUrl: socialUrl("instagram.com"),
+  snapchatUrl: socialUrl("snapchat.com"),
+  facebookUrl: socialUrl("facebook.com"),
+  tiktokUrl: socialUrl("tiktok.com"),
   addressLine1: loose(300),
   postalCode: optionalText(20),
   city: loose(120),
@@ -65,6 +84,11 @@ export const businessFormSchema = z.object({
   /** Gallery photos: https URLs of files the person uploaded (checked against the media table on save). */
   photoUrls: z.array(z.string().trim().max(500).url().refine((u) => u.startsWith("https://"))).max(MAX_PHOTOS).default([]),
   ...Object.fromEntries(WEEK.map((d) => [`hours_${d}`, z.string().trim().max(120).optional()])) as Record<`hours_${(typeof WEEK)[number]}`, z.ZodOptional<z.ZodString>>,
+  /** "1": closed on official public holidays (lib/holidays.ts). */
+  hoursMode: z.enum(["always", "five", "custom", "appointment"]).optional(),
+  holidaysClosed: z.enum(["1"]).optional(),
+  /** Date exceptions (closures, special hours) as JSON from the hours editor; validated in superRefine. */
+  hoursExceptions: z.string().max(20_000).optional(),
   // "draft" (wizard): saves the steps filled in so far without changing the status; only the name is required.
   intent: z.enum(["save", "publish", "submit", "draft"]).default("save"),
 }).superRefine((v, ctx) => {
@@ -85,12 +109,19 @@ export const businessFormSchema = z.object({
   if (hasLat && hasLng && !isValidCoordinate(v.latitude, v.longitude)) ctx.addIssue({ code: "custom", path: ["latitude"], message: "invalid" });
   const hours = parseOpeningHours(Object.fromEntries(WEEK.map((d) => [d, v[`hours_${d}`] ?? ""])));
   if (!hours.ok) for (const d of hours.invalid) ctx.addIssue({ code: "custom", path: [`hours_${d}`], message: "invalid" });
+  if (!formExceptions(v.hoursExceptions).ok) ctx.addIssue({ code: "custom", path: ["hoursExceptions"], message: "invalid" });
 });
 
-/** Opening hours from the validated form (null = none entered = unknown). */
+function formExceptions(json: string | undefined) {
+  if (!json) return parseHoursExceptions([]);
+  try { return parseHoursExceptions(JSON.parse(json)); } catch { return { ok: false as const, invalid: [-1] }; }
+}
+
+/** Opening hours from the validated form: weekly hours, holiday setting and date exceptions (null = nothing entered = unknown). */
 export function formHours(input: BusinessForm): OpeningHours | null {
   const parsed = parseOpeningHours(Object.fromEntries(WEEK.map((d) => [d, input[`hours_${d}`] ?? ""])));
-  return parsed.ok ? parsed.value : null;
+  const exceptions = formExceptions(input.hoursExceptions);
+  return composeOpeningHours({ ...(parsed.ok ? parsed.value : {}), ...(input.hoursMode ? { mode: input.hoursMode } : {}) }, input.holidaysClosed === "1", exceptions.ok ? exceptions.value : []);
 }
 export type BusinessForm = z.infer<typeof businessFormSchema>;
 
@@ -152,7 +183,7 @@ export async function saveBusiness(input: BusinessForm, actor: { id: string }, p
 }
 
 async function save(input: BusinessForm, actor: { id: string }, { canPublish, canCreateCity }: SavePerms): Promise<SaveResult> {
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await databaseTransaction(async (tx) => {
     // A draft may not have a location yet; every other intent was validated to have one.
     const loc = input.addressLine1 && input.city && input.countryCode ? { addressLine1: input.addressLine1, city: input.city, countryCode: input.countryCode } : null;
 
@@ -176,6 +207,7 @@ async function save(input: BusinessForm, actor: { id: string }, { canPublish, ca
     if (input.intent === "draft" && before && (before.status !== "draft" || before.archivedAt)) return { ok: false as const, error: "draft_changed" as const };
     if (before && before.status !== "draft" && before.categoryId !== (input.categoryId ?? null) && !canPublish) throw new CategoryInvalid();
     const photos = [...new Set(input.photoUrls)];
+    if (photos.length > GALLERY_PHOTOS && photos.some((url) => !(before?.photos ?? []).includes(url))) throw new MediaInvalid();
     await assertOwnMedia(tx, [...photos, input.logoUrl ?? "", input.coverUrl ?? ""], actor.id, [...(before?.photos ?? []), before?.logoUrl ?? "", before?.coverUrl ?? ""]);
     const country = loc ? await ensureCountry(tx, loc.countryCode) : null;
     const resolved = loc && country ? await resolveCity(tx, country.id, loc.city, canCreateCity) : null;
@@ -189,7 +221,10 @@ async function save(input: BusinessForm, actor: { id: string }, { canPublish, ca
       descriptionDe: input.descriptionDe ?? null, descriptionAr: input.descriptionAr ?? null, descriptionTr: input.descriptionTr ?? null,
       languages: input.languages,
       phone: input.phone ?? null, whatsapp: whatsapp?.ok ? whatsapp.value : null, email: input.email ?? null, website: input.website ?? null,
+      instagramUrl: input.instagramUrl ?? null, snapchatUrl: input.snapchatUrl ?? null, facebookUrl: input.facebookUrl ?? null, tiktokUrl: input.tiktokUrl ?? null,
       logoUrl: input.logoUrl ?? null, coverUrl: input.coverUrl ?? null, photos,
+      // Travel details live in tags (other tags kept); only touched when the form carried the travel block.
+      ...(input.travelDetails ? { tags: writeTravelTags(before?.tags, input.transportTypes, parseServiceAreas(input.serviceAreas)) } : {}),
     };
     let business;
     if (before) {

@@ -4,23 +4,43 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ── REGA design tokens ─────────────────────────────────────────────
-   Clean white + cool neutrals with the REGA red (#D90000, the brand colour of the official logo) as the single
+   Clean white + neutrals with one vivid red sampled from the supplied official artwork as the single
    accent; amber only for rating stars. Components use semantic tokens only, never raw palette values. */
 :root {
-  --bg: #fbfbfc;
+  /* Typography of the migrated 3D glass design (see end of file). */
+  --font-display: "Plus Jakarta Sans Variable", "DM Sans Variable", "Vazirmatn Variable", system-ui, sans-serif;
+  --font-rtl: "Vazirmatn Variable", "DM Sans Variable", system-ui, Tahoma, sans-serif;
+  --bg: #f8f7f6;          /* pearl white */
   --surface: #ffffff;
   --surface-2: #f7f7f8;
-  --ink: #17191d;
-  --muted: #6f737a;
-  --line: #e7e8eb;
-  --brand: #dc0201; /* the red of the official REGA artwork */
-  --brand-hover: #b80000;
+  --ink: #171f29;
+  --muted: #676b72; /* AA (>= 4.9:1) on the pearl ground and on white */
+  --line: #e8edf2;
+  /* Current visual source: the official REGA24 logo (owner instruction 2026-10-30, "colours from the logo").
+     #d42a20 is the logo's core red; white action ink meets AA (5.06:1). The deep shades are the logo's own
+     shadow tones, used for the header, hero and banners. Derived text/control tokens stay shared. */
+  --brand: #d42a20;
+  --brand-glow: #e53832;   /* logo highlight: decoration and large text on deep red only */
+  --brand-deep: #9b1f15;   /* logo mid shadow */
+  --brand-deeper: #6b120a; /* logo deep shadow */
+  --brand-night: #2b0805;  /* darkest edge of the logo backdrop */
+  --logo-surface: #dc0201; /* Asset-matching backing only: official artwork stays unchanged. */
+  --brand-text-light: color-mix(in srgb, var(--brand) 78%, black);
+  --brand-text: var(--brand-text-light);
+  --brand-control: var(--brand);
+  --brand-hover: color-mix(in srgb, var(--brand) 98%, black);
   --brand-ink: #ffffff;
-  --brand-soft: #fff1f1;
+  --brand-soft: color-mix(in srgb, var(--brand) 6%, white);
   --sun: oklch(0.8 0.16 80);
-  --ring: #dc0201;
-  --shadow: 0 1px 2px rgb(17 24 39 / 0.05), 0 10px 26px -16px rgb(17 24 39 / 0.18);
-  --shadow-hover: 0 2px 4px rgb(17 24 39 / 0.07), 0 18px 36px -18px rgb(227 6 19 / 0.24);
+  --ring: var(--brand);
+  /* Premium soft-3D depth (2026-11-19): a contact shadow, a short ambient layer and a long warm falloff. */
+  --shadow: 0 1px 1px rgb(17 24 39 / 0.04), 0 2px 6px -2px rgb(17 24 39 / 0.06), 0 14px 30px -20px rgb(43 8 5 / 0.3);
+  --shadow-hover: 0 1px 2px rgb(17 24 39 / 0.06), 0 6px 14px -6px rgb(17 24 39 / 0.1), 0 24px 44px -22px color-mix(in srgb, var(--brand) 36%, transparent);
+  --action-gradient: linear-gradient(180deg, var(--brand), var(--brand-deep));
+  --action-gradient-hover: linear-gradient(180deg, var(--brand-hover), var(--brand-deep));
+  --action-shadow: inset 0 1px 0 rgb(255 255 255 / .24), inset 0 -2px 0 rgb(0 0 0 / .14), 0 8px 18px -10px color-mix(in srgb, var(--brand) 70%, transparent);
+  --action-shadow-pressed: inset 0 2px 4px rgb(0 0 0 / .18);
+  --control-highlight: inset 0 1px 0 rgb(255 255 255 / .55);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -30,14 +50,12 @@
   --ink: oklch(0.96 0.005 265);
   --muted: oklch(0.74 0.015 265);
   --line: oklch(0.31 0.015 265);
-  --brand: oklch(0.6 0.22 27);
-  --brand-hover: oklch(0.66 0.21 27);
-  --brand-ink: oklch(1 0 0);
-  --brand-soft: oklch(0.28 0.07 27);
+  --brand-text: color-mix(in srgb, var(--brand) 60%, white);
+  --brand-soft: color-mix(in srgb, var(--brand) 20%, black);
   --sun: oklch(0.82 0.14 82);
-  --ring: oklch(0.7 0.19 27);
   --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 10px 28px -12px oklch(0 0 0 / 0.55);
-  --shadow-hover: 0 2px 4px oklch(0 0 0 / 0.35), 0 18px 36px -14px oklch(0.5 0.2 27 / 0.4);
+  --shadow-hover: 0 2px 4px oklch(0 0 0 / 0.35), 0 18px 36px -14px color-mix(in srgb, var(--brand) 40%, transparent);
+  --control-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
   color-scheme: dark;
 }
 
@@ -49,14 +67,21 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-control: var(--brand-control);
+  --color-logo-surface: var(--logo-surface);
   --color-brand-hover: var(--brand-hover);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-glow: var(--brand-glow);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-deeper: var(--brand-deeper);
+  --color-brand-night: var(--brand-night);
   --color-sun: var(--sun);
   --shadow-card: var(--shadow);
   --shadow-lift: var(--shadow-hover);
-  --font-sans: "Inter Variable", "Vazirmatn Variable", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --radius-card: 0.875rem;
+  --font-sans: "DM Sans Variable", "Vazirmatn Variable", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --radius-card: 1rem;
 }
 
 @layer base {
@@ -73,11 +98,26 @@
   [dir="rtl"] body { line-height: 1.85; }
   [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.5; letter-spacing: 0; }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 0.375rem; }
-  ::selection { background: var(--brand-soft); }
+  ::selection { background: var(--brand-soft); color: var(--ink); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-control); }
+}
+
+@layer components {
+  .rega-control-primary {
+    background-image: var(--action-gradient);
+    box-shadow: var(--action-shadow);
+  }
+  .rega-control-primary:hover { background-image: var(--action-gradient-hover); }
+  .rega-control-primary:active { box-shadow: var(--action-shadow-pressed); }
+  .rega-control-secondary {
+    background-image: linear-gradient(180deg, var(--surface), var(--surface-2));
+    box-shadow: var(--control-highlight), var(--shadow);
+  }
+  .rega-control-secondary:active { box-shadow: var(--action-shadow-pressed); }
 }
 
 @layer utilities {
-  .container-page { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
+  .container-page { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 640px) { .container-page { padding-inline: 1.5rem; } }
   /* Mirror directional icons (arrows, chevrons) in RTL. */
   [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
@@ -109,24 +149,22 @@
 
 /* ── Figma design frame 204:912 (header + home page) ────────────────
    `.figma` wraps the header and the home page. Light theme takes the frame's exact colours; dark theme keeps the
-   existing dark tokens (the frame has no dark variant). Arabic-script text uses Noto Sans Arabic as in the frame,
+   existing dark tokens (the frame has no dark variant). Arabic-script text uses the bundled Vazirmatn face from the current handoff,
    Latin text Inter. Unlayered on purpose: the frame's sizes, weights and line heights must win over the global
-   Arabic-script adjustments above, so inside `.figma` those adjustments roll back to the utility classes (headings
-   therefore carry an explicit leading utility, otherwise the base layer's heading line height would come back). */
-.figma { font-family: "Inter Variable", var(--font-noto-arabic), system-ui, sans-serif; line-height: normal; --placeholder: #a7abb1; --map: #e9edf0; }
+   Arabic-script adjustments above. Current components declare their own heading sizes and line heights. */
+.figma { font-family: var(--font-sans); line-height: normal; --placeholder: #a7abb1; --map: #e9edf0; }
 /* The approved concept is a light red/white surface. Keep it even when the phone is in dark mode. */
 .figma {
-  --brand: #dc0201; --brand-hover: #b80000; --brand-soft: #fff1f1; --ring: #dc0201;
-  --ink: #17191d; --muted: #5c6168; --line: #e6e7eb; --surface: #ffffff; --surface-2: #f6f7f8; --bg: #ffffff;
-  color: #17191d;
+  --control-highlight: inset 0 1px 0 rgb(255 255 255 / .55);
+  --brand-text: var(--brand-text-light);
+  --brand-soft: color-mix(in srgb, var(--brand) 6%, white);
+  --ink: #171f29; --muted: #5c6168; --line: #e6e7eb; --surface: #ffffff; --surface-2: #f6f7f8; --bg: #ffffff;
+  color: var(--ink);
   background: #ffffff;
 }
-/* The frame's Arabic-script text boxes use Noto Sans Arabic's own line height (2.112 x size). The site loads Noto only
-   for Arabic-script glyphs, so "normal" would come from Inter; RTL pages therefore set it explicitly. */
+/* Legacy editorial sections retain roomy RTL line boxes; the current home sets its own below. */
 [dir="rtl"] .figma { line-height: 2.112; }
-[dir="rtl"] .figma :is(h1, h2, h3, h4, .font-extrabold, .font-bold, .font-semibold, .text-xs) {
-  font-size: revert-layer; font-weight: revert-layer; line-height: revert-layer; letter-spacing: revert-layer;
-}
+
 
 
 /* Approved REGA red/white concept - shared visual primitives. */
@@ -158,17 +196,18 @@
 .rega-red-panel {
   background:
     radial-gradient(circle at 78% 18%, rgb(255 255 255 / .15), transparent 30%),
-    linear-gradient(135deg, #ef0717 0%, #d9000d 72%, #bf0009 100%);
+    linear-gradient(135deg, var(--brand) 0%, var(--brand-hover) 72%, var(--brand-text-light) 100%);
 }
 .rega-card {
   border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 2px rgb(17 24 39 / .04);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface) 70%, var(--surface-2) 100%);
+  border-radius: 1rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 1px 2px rgb(17 24 39 / .04), 0 10px 24px -20px rgb(43 8 5 / .28);
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
-.rega-card:hover, .rega-card:focus-within { border-color: rgb(227 6 19 / .34); box-shadow: var(--shadow); }
+.rega-card:hover, .rega-card:focus-within { border-color: color-mix(in srgb, var(--brand) 34%, transparent); box-shadow: var(--shadow); }
 /* Home hero: photograph plus a brand-red panel wide enough for the official lockup at retina size. */
-.rega-hero-frame { background: #dc0201; }
+.rega-hero-frame { background: var(--logo-surface); }
 .rega-hero-brand {
   position: absolute;
   z-index: 2;
@@ -179,7 +218,7 @@
   align-items: center;
   justify-content: center;
   width: min(62%, 300px);
-  background: #dc0201;
+  background: var(--logo-surface);
   clip-path: polygon(0 0, 78% 0, 100% 100%, 0 100%);
   padding-inline: 0.65rem 18%;
 }
@@ -195,6 +234,1405 @@
   content: ""; position: absolute; top: .1875rem; inset-inline-start: .1875rem; width: 1.125rem; height: 1.125rem;
   border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(17 24 39 / .25); transition: inset-inline-start .15s ease;
 }
-.rega-switch:checked { background: var(--brand); }
+.rega-switch:checked { background: var(--brand-control); }
 .rega-switch:checked::after { inset-inline-start: 1.1875rem; }
 .rega-switch:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* Figma enQ8cs8Yd2xxZ5bajyk6rI — one visual system, responsive geometry.
+   Use the current Figma foundation red with accessible white action ink. */
+.rega-home {
+  --bg: #f8f7f6;
+  --surface-2: #f9fafb;
+  --ink: #171f29;
+  --line: #e8edf2;
+  background: var(--bg);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+[dir="rtl"] .rega-home { line-height: 1.8; }
+.rega-home h1 { font-weight: 700; }
+.rega-home :is(h1, h2, h3) { overflow-wrap: anywhere; }
+.rega-home .rega-card { border-radius: 16px; }
+.rega-home-search input { font-size: 1rem; }
+.rega-directory-card { border-radius: 14px; box-shadow: none; }
+/* The add-business frame is a visual shell over the existing validated wizard. */
+.rega-business-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  min-height: 3.5rem;
+  border-radius: 14px;
+}
+.rega-profile { box-shadow: none; }
+.rega-profile > :is(div, section) { min-width: 0; }
+
+@media (min-width: 1024px) { .container-page { padding-inline: 3.5rem; } }
+/* A stretched profile link needs a visible keyboard focus indicator around its whole card. */
+.rega-home-business:focus-within { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+/* ── REGA24 home — owner reference v2 (2026-10-30): deep-red world hero, colours from the official logo ──
+   Desktop and mobile share one system: logo reds (tokens above), white cards, Vazirmatn/Inter, logical (RTL-mirrored)
+   geometry. Unlayered and scoped under .rega-home so these sizes beat the global Arabic-script heading rules above. */
+.rega-home .rh-hero {
+  position: relative; isolation: isolate; overflow: hidden; color: #fff; padding-block: 32px 96px;
+  background: linear-gradient(180deg, var(--brand-night) 0%, var(--brand-deeper) 100%);
+}
+.rega-home .rh-hero-art { position: absolute; inset-block: 0; inset-inline-end: 0; width: max(100%, 1000px); z-index: -2; }
+/* Phones: the copy sits over the art, so the shade runs top-to-bottom and the skyline stays visible. */
+@media (max-width: 767.98px) {
+  .rega-home .rh-hero-shade, [dir="rtl"] .rega-home .rh-hero-shade {
+    background: linear-gradient(180deg, rgb(43 8 5 / .78) 0%, rgb(43 8 5 / .45) 45%, rgb(43 8 5 / .35) 70%, rgb(43 8 5 / .7) 100%);
+  }
+}
+.rega-home .rh-hero-svg { display: block; width: 100%; height: 100%; }
+[dir="rtl"] .rega-home .rh-hero-svg { transform: scaleX(-1); }
+/* Readability: the copy side is darkened (logo night red), the art stays luminous on the other side. */
+.rega-home .rh-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgb(43 8 5 / .55) 0%, rgb(43 8 5 / 0) 30%, rgb(43 8 5 / 0) 70%, rgb(43 8 5 / .55) 100%),
+    linear-gradient(90deg, rgb(43 8 5 / .92) 0%, rgb(43 8 5 / .7) 30%, rgb(43 8 5 / .12) 62%, rgb(43 8 5 / 0) 80%);
+}
+[dir="rtl"] .rega-home .rh-hero-shade {
+  background:
+    linear-gradient(180deg, rgb(43 8 5 / .55) 0%, rgb(43 8 5 / 0) 30%, rgb(43 8 5 / 0) 70%, rgb(43 8 5 / .55) 100%),
+    linear-gradient(270deg, rgb(43 8 5 / .92) 0%, rgb(43 8 5 / .7) 30%, rgb(43 8 5 / .12) 62%, rgb(43 8 5 / 0) 80%);
+}
+.rega-home .rh-hero-inner { position: relative; }
+.rega-home .rh-hero-copy { max-width: 40rem; }
+.rega-home .rh-eyebrow { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: rgb(255 255 255 / .92); }
+[dir="rtl"] .rega-home .rh-eyebrow { letter-spacing: 0; font-size: 15px; }
+.rega-home .rh-h1 { margin: 0; font-size: clamp(2.25rem, 1.2rem + 4.1vw, 4.4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.025em; color: #fff; text-shadow: 0 2px 18px rgb(43 8 5 / .45); }
+[dir="rtl"] .rega-home .rh-h1 { line-height: 1.35; letter-spacing: 0; }
+.rega-home .rh-h1-accent { display: block; color: var(--brand-glow); }
+.rega-home .rh-lead { margin-top: 14px; max-width: 36rem; font-size: clamp(15px, .82rem + .4vw, 19px); font-weight: 500; line-height: 1.6; color: rgb(255 255 255 / .92); }
+
+/* Search: phone = keyword row + (region | category filter | search); ≥768 px = one white pill as in the reference. */
+.rega-home .rh-search {
+  margin-top: 22px; max-width: 66rem; display: grid; gap: 6px; padding: 8px;
+  grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "q q q" "loc cat btn";
+  background: #fff; color: var(--ink); border-radius: 20px;
+  box-shadow: 0 2px 6px rgb(43 8 5 / .2), 0 24px 48px -20px rgb(43 8 5 / .6);
+}
+.rega-home .rh-search-q, .rega-home .rh-search-loc, .rega-home .rh-search-cat {
+  position: relative; display: flex; align-items: center; min-width: 0; min-height: 52px; border-radius: 14px;
+}
+.rega-home .rh-search-q { grid-area: q; gap: 12px; padding-inline: 14px; border-bottom: 1px solid var(--line); border-radius: 14px 14px 0 0; }
+.rega-home .rh-search-loc { grid-area: loc; gap: 8px; padding-inline: 12px; }
+.rega-home .rh-search-cat { grid-area: cat; justify-content: center; width: 48px; border-inline-start: 1px solid var(--line); border-radius: 0; }
+.rega-home .rh-search-cat-icon, .rega-home .rh-search-chevron { display: none; }
+.rega-home .rh-search-select {
+  position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; color: var(--ink); background: #fff;
+}
+.rega-home :is(.rh-search-q, .rh-search-loc, .rh-search-cat):focus-within { box-shadow: inset 0 0 0 2px var(--ring); }
+.rega-home .rh-search-input { min-width: 0; flex: 1; background: transparent; font-size: 1rem; color: var(--ink); outline: none; }
+.rega-home .rh-search-input::placeholder { color: #80858c; }
+.rega-home .rh-search-btn {
+  grid-area: btn; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding-inline: 18px;
+  border-radius: 999px; background: var(--action-gradient); color: var(--brand-ink); font-size: 16px; font-weight: 700;
+  box-shadow: var(--action-shadow); transition: background-color .15s ease, box-shadow .15s ease;
+}
+.rega-home .rh-search-btn:hover { background: var(--action-gradient-hover); box-shadow: var(--action-shadow); }
+.rega-home :is(.rh-search-btn, .rh-btn-red, .rh-act):active { box-shadow: var(--action-shadow-pressed); }
+
+@media (min-width: 768px) {
+  .rega-home .rh-hero { padding-block: 64px 120px; }
+  .rega-home .rh-search {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, .5fr) minmax(11rem, .5fr) auto; grid-template-areas: "q loc cat btn";
+    gap: 0; padding: 7px; border-radius: 999px;
+  }
+  .rega-home :is(.rh-search-q, .rh-search-loc, .rh-search-cat) { min-height: 56px; border: 0; border-radius: 999px; }
+  .rega-home .rh-search-q { padding-inline: 22px 12px; }
+  .rega-home :is(.rh-search-loc, .rh-search-cat) { border-inline-start: 1px solid var(--line); border-radius: 0; padding-inline: 18px 12px; }
+  .rega-home .rh-search-cat { width: auto; justify-content: flex-start; gap: 8px; }
+  .rega-home .rh-search-cat-icon, .rega-home .rh-search-chevron { display: block; }
+  .rega-home .rh-search-filter-icon { display: none; }
+  .rega-home .rh-search-select {
+    position: static; opacity: 1; min-width: 0; flex: 1; min-height: 44px; appearance: none; background: transparent; border: 0; font-size: 15px; outline: none;
+  }
+  .rega-home .rh-search-btn { min-height: 56px; padding-inline: 34px; font-size: 17px; }
+}
+
+/* Category tiles: white cards across the hero edge (8 on phones, 12 on wide screens). */
+.rega-home .rh-tiles-band { position: relative; margin-top: -64px; }
+.rega-home .rh-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rega-home .rh-tiles > li { min-width: 0; }
+.rega-home .rh-tiles .rh-tile-extra { display: none; }
+.rega-home .rh-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; min-height: 84px; padding: 10px 4px;
+  border: 1px solid rgb(17 24 39 / .06); border-radius: 12px; background: #fff; color: var(--ink); text-align: center;
+  box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 12px 24px -16px rgb(43 8 5 / .45); transition: transform .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.rega-home .rh-tile:hover { transform: translateY(-2px); color: var(--brand-text); box-shadow: 0 2px 4px rgb(17 24 39 / .08), 0 18px 30px -16px color-mix(in srgb, var(--brand) 55%, transparent); }
+.rega-home .rh-tile-icon { width: 28px; height: 28px; flex-shrink: 0; color: var(--brand); stroke-width: 1.8; }
+.rega-home .rh-tile-label { display: block; max-width: 100%; font-size: 11.5px; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+@media (max-width: 399.98px) { .rega-home .rh-tile { padding-inline: 2px; } .rega-home .rh-tile-label { font-size: 11px; } }
+[dir="rtl"] .rega-home .rh-tile-label { line-height: 1.5; }
+@media (min-width: 768px) {
+  .rega-home .rh-tiles-band { margin-top: -78px; }
+  .rega-home .rh-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .rega-home .rh-tiles .rh-tile-extra { display: block; }
+  .rega-home .rh-tile { min-height: 92px; }
+  .rega-home .rh-tile-label { font-size: 12.5px; }
+}
+@media (min-width: 1280px) { .rega-home .rh-tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+
+/* Home refinement (owner brief 2026-11-14: soft 3D depth, pearl search panel, premium category cards). Existing
+   colours only: the pearl steps are the header pill's own (#fff, #f7f6f6), reds come from the tokens. No layout change. */
+.rega-home .rh-search {
+  border: 1px solid rgb(255 255 255 / .9);
+  background: linear-gradient(180deg, #fff 0%, #fff 58%, #f7f6f6 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 5px rgb(43 8 5 / .06), 0 2px 6px rgb(43 8 5 / .2), 0 24px 48px -20px rgb(43 8 5 / .6);
+}
+.rega-home .rh-search-btn, .rega-home .rh-search-btn:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 -2px 0 rgb(0 0 0 / .16), 0 8px 16px -8px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.rega-home .rh-tile {
+  gap: 8px; min-height: 98px; padding: 12px 4px 10px; border-radius: 16px;
+  background: linear-gradient(180deg, #fff 0%, #fff 60%, #f7f6f6 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(17 24 39 / .06), 0 14px 26px -16px rgb(43 8 5 / .5);
+}
+.rega-home .rh-tile-icon {
+  width: 42px; height: 42px; padding: 9px; border-radius: 13px; background: var(--brand-soft);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px color-mix(in srgb, var(--brand) 9%, transparent);
+}
+@media (min-width: 768px) { .rega-home .rh-tile { min-height: 108px; } }
+
+/* Owner reference image 2026-11-14 (Figma 5h9pkPCkGHznr4z0JApqVT): soft-3D category artwork on taller pearl cards,
+   bold labels, and the empty state as a card with a shop illustration. Same tokens; geometry stays logical (RTL/LTR). */
+.rega-home .rh-tile { gap: 6px; min-height: 112px; padding: 12px 4px; border-radius: 22px; }
+.rega-home .rh-tile-art { width: 50px; height: 50px; flex-shrink: 0; filter: drop-shadow(0 4px 5px rgb(43 8 5 / .14)); }
+.rega-home .rh-tile-label { font-weight: 700; }
+@media (min-width: 400px) { .rega-home .rh-tile-label { font-size: 12.5px; } }
+@media (min-width: 768px) {
+  .rega-home .rh-tile { min-height: 126px; }
+  .rega-home .rh-tile-art { width: 58px; height: 58px; }
+  .rega-home .rh-tile-label { font-size: 13px; }
+}
+.rega-home .rh-explore-fallback.rh-explore-art { background: linear-gradient(180deg, #fff 0%, #f7f6f6 100%); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Sections */
+.rega-home .rh-section { padding-top: 36px; }
+.rega-home .rh-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.rega-home .rh-h2 { margin: 0; font-size: clamp(21px, 1rem + .7vw, 28px); font-weight: 800; line-height: 1.2; color: var(--ink); }
+[dir="rtl"] .rega-home .rh-h2 { line-height: 1.5; }
+.rega-home .rh-sub { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.rega-home .rh-more { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--brand-text); }
+.rega-home .rh-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Business filters */
+.rega-home .rh-tabs { display: flex; gap: 6px; margin: -4px -20px 14px; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.rega-home .rh-tabs::-webkit-scrollbar { display: none; }
+.rega-home .rh-tab {
+  display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; min-height: 40px; padding-inline: 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; transition: background-color .15s ease, color .15s ease;
+}
+.rega-home .rh-tab svg { color: var(--brand); }
+.rega-home .rh-tab:hover { background: var(--brand-soft); }
+.rega-home .rh-tab[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--brand) 80%, transparent); }
+.rega-home .rh-tab[aria-selected="true"] svg { color: currentColor; }
+.rega-home .rh-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rega-home .rh-tab-empty { padding: 28px 18px; border: 1px dashed var(--line); border-radius: 14px; text-align: center; color: var(--muted); font-size: 15px; }
+
+/* Business cards: horizontal swipe row on phones, 2/3/4-column grid from 640 px. */
+.rega-home .rh-bizgrid {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 76%); gap: 14px;
+  margin-inline: -20px; padding: 4px 20px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none;
+}
+.rega-home .rh-bizgrid::-webkit-scrollbar { display: none; }
+.rega-home .rh-bizcell { min-width: 0; scroll-snap-align: start; }
+@media (min-width: 640px) {
+  .rega-home .rh-bizgrid { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: 0; padding: 0; overflow: visible; }
+}
+@media (min-width: 1024px) { .rega-home .rh-bizgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+.rega-home .rh-biz {
+  position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 14px; background: #fff;
+  border: 1px solid rgb(17 24 39 / .07); box-shadow: 0 1px 2px rgb(17 24 39 / .05), 0 14px 30px -20px rgb(17 24 39 / .4);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.rega-home .rh-biz:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.rega-home .rh-biz-media { position: relative; aspect-ratio: 16 / 9.5; overflow: hidden; background: var(--brand-soft); }
+.rega-home .rh-biz-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.rega-home .rh-biz:hover .rh-biz-img { transform: scale(1.03); }
+.rega-home .rh-biz-fallback {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: radial-gradient(circle at 70% 20%, var(--brand-glow), var(--brand-deep) 55%, var(--brand-deeper));
+}
+.rega-home .rh-biz-shade { position: absolute; inset: auto 0 0; height: 55%; background: linear-gradient(0deg, rgb(20 4 2 / .62), transparent); pointer-events: none; }
+.rega-home .rh-verified {
+  position: absolute; inset-block-start: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding-inline: 8px;
+  border-radius: 999px; background: #fff; color: #15803d; font-size: 12px; font-weight: 700; box-shadow: 0 4px 10px -4px rgb(0 0 0 / .35);
+}
+.rega-home .rh-rating {
+  position: absolute; inset-block-end: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 15px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .5);
+}
+.rega-home .rh-rating-star { width: 18px; height: 18px; fill: #f5b301; stroke: #f5b301; }
+.rega-home .rh-open {
+  position: absolute; inset-block-end: 10px; inset-inline-end: 10px; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 12px;
+  border-radius: 999px; background: #15803d; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 4px 10px -4px rgb(0 0 0 / .4);
+}
+.rega-home .rh-biz-body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 12px 14px 14px; container-type: inline-size; }
+.rega-home .rh-biz-name { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+[dir="rtl"] .rega-home .rh-biz-name { font-weight: 700; line-height: 1.6; }
+.rega-home .rh-biz-icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--brand); stroke-width: 2; }
+.rega-home .rh-biz-name a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rega-home .rh-stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.rega-home .rh-stretch:focus-visible { outline: none; }
+.rega-home .rh-biz-meta { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: 0; font-size: 13px; color: var(--muted); }
+.rega-home .rh-biz-meta-item { min-width: 0; }
+.rega-home .rh-biz-meta-item + .rh-biz-meta-item::before { content: "•"; margin-inline: 6px; color: #b4b8be; }
+.rega-home .rh-biz-actions { position: relative; z-index: 2; display: flex; gap: 6px; margin-top: auto; padding-top: 10px; }
+.rega-home .rh-act {
+  display: inline-flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding-inline: 6px;
+  border: 1px solid var(--line); border-radius: 999px; background: linear-gradient(180deg, var(--surface), var(--surface-2)); box-shadow: var(--control-highlight); color: var(--ink); font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  transition: border-color .15s ease, color .15s ease;
+}
+.rega-home .rh-act:hover { border-color: color-mix(in srgb, var(--brand) 45%, transparent); color: var(--brand-text); }
+.rega-home .rh-act-wa { color: #128c4b; }
+/* Narrow cards (phone swipe row) keep Call and WhatsApp as in the reference; directions stay on the profile. */
+@container (max-width: 300px) { .rega-home .rh-act-dir { display: none; } }
+
+/* Explore by category: photo cards in one swipeable row with a "next" button on wider screens. */
+.rega-home .rh-scroller { position: relative; }
+.rega-home .rh-scroll-row { margin-inline: -20px; padding: 4px 20px 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none; }
+.rega-home .rh-scroll-row::-webkit-scrollbar { display: none; }
+.rega-home .rh-explore { display: flex; gap: 12px; width: max-content; }
+.rega-home .rh-explore > li { scroll-snap-align: start; }
+.rega-home .rh-explore-card { display: flex; flex-direction: column; gap: 8px; width: 136px; color: var(--ink); }
+.rega-home .rh-explore-media {
+  display: block; aspect-ratio: 16 / 10.5; overflow: hidden; border-radius: 12px; background: var(--brand-deep);
+  box-shadow: 0 10px 22px -16px rgb(17 24 39 / .6); transition: transform .15s ease, box-shadow .15s ease;
+}
+.rega-home .rh-explore-card:hover .rh-explore-media { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.rega-home .rh-explore-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rega-home .rh-explore-fallback {
+  display: grid; place-items: center; width: 100%; height: 100%; color: #fff;
+  background: radial-gradient(circle at 75% 15%, var(--brand-glow), var(--brand) 45%, var(--brand-deeper));
+}
+.rega-home .rh-explore-label { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.rega-home .rh-explore-card:hover .rh-explore-label { color: var(--brand-text); }
+.rega-home .rh-scroll-next { display: none; }
+@media (min-width: 768px) {
+  .rega-home .rh-explore-card { width: 168px; }
+  .rega-home .rh-scroll-next {
+    position: absolute; inset-inline-end: -8px; top: 34%; transform: translateY(-50%); display: grid; place-items: center; width: 48px; height: 48px;
+    border-radius: 999px; background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgb(17 24 39 / .08), 0 10px 24px -10px rgb(17 24 39 / .5);
+  }
+  .rega-home .rh-scroll-next:hover { color: var(--brand-text); }
+}
+
+/* Compact global map banner (logo reds); the full map opens only from its button. */
+.rega-home .rh-mapbanner {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 16px;
+  padding: 18px; border-radius: 16px; color: #fff;
+  background: radial-gradient(circle at 85% 0%, rgb(255 255 255 / .14), transparent 40%), linear-gradient(110deg, var(--brand-deeper) 0%, var(--brand-deep) 38%, var(--brand) 100%);
+  box-shadow: 0 18px 36px -24px var(--brand-deeper);
+}
+[dir="rtl"] .rega-home .rh-mapbanner { background: radial-gradient(circle at 15% 0%, rgb(255 255 255 / .14), transparent 40%), linear-gradient(250deg, var(--brand-deeper) 0%, var(--brand-deep) 38%, var(--brand) 100%); }
+.rega-home .rh-mapbanner-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .55; }
+.rega-home .rh-mapbanner-logo { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 0 2px rgb(255 255 255 / .85); }
+.rega-home .rh-mapbanner-title { margin: 0; font-size: clamp(18px, .95rem + .5vw, 24px); font-weight: 800; line-height: 1.25; color: #fff; }
+[dir="rtl"] .rega-home .rh-mapbanner-title { line-height: 1.55; }
+.rega-home .rh-mapbanner-sub { margin-top: 2px; font-size: 14px; line-height: 1.5; color: rgb(255 255 255 / .9); }
+.rega-home .rh-mapbanner-cta {
+  grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 20px;
+  border-radius: 999px; background: #fff; color: var(--brand-text-light); font-size: 16px; font-weight: 700;
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / .5); transition: transform .15s ease;
+}
+.rega-home .rh-mapbanner-cta:hover { transform: translateY(-1px); }
+@media (min-width: 768px) {
+  .rega-home .rh-mapbanner { grid-template-columns: auto minmax(0, 1fr) auto; padding: 20px 28px; }
+  .rega-home .rh-mapbanner-logo { width: 60px; height: 60px; }
+  .rega-home .rh-mapbanner-cta { grid-column: auto; justify-self: end; min-height: 54px; padding-inline: 26px; font-size: 17px; }
+}
+
+/* Empty state and small red button (kept from the previous home). */
+.rega-home .rh-empty {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff;
+}
+.rega-home .rh-btn-red { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 44px; padding-inline: 20px; border-radius: 12px; background: var(--action-gradient); color: var(--brand-ink); font-size: 14px; font-weight: 700; box-shadow: var(--action-shadow); }
+.rega-home .rh-btn-red:hover { background: var(--action-gradient-hover); }
+.rega-home .rh-empty {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "text art" "btn art"; gap: 14px 16px; padding: 20px;
+  border-radius: 22px; background: linear-gradient(180deg, #fff 0%, #fff 60%, #f7f6f6 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(17 24 39 / .05), 0 16px 30px -22px rgb(43 8 5 / .45);
+}
+.rega-home .rh-empty > div { grid-area: text; }
+.rega-home .rh-empty-art { grid-area: art; align-self: center; width: clamp(104px, 30vw, 210px); height: auto; }
+.rega-home .rh-empty .rh-btn-red { grid-area: btn; gap: 8px; min-height: 48px; border-radius: 14px; font-size: 15px; }
+@media (max-width: 519.98px) { .rega-home .rh-empty { grid-template-areas: "text art" "btn btn"; } }
+@media (min-width: 768px) { .rega-home .rh-empty { padding: 28px 32px; } .rega-home .rh-empty .rh-btn-red { justify-self: start; } }
+@media (min-width: 768px) {
+  .rega-home .rh-tabs, .rega-home .rh-scroll-row { margin-inline: -32px; padding-inline: 32px; scroll-padding-inline: 32px; }
+}
+@media (min-width: 1024px) {
+  .rega-home .rh-tabs { margin-inline: 0; padding-inline: 0; }
+  .rega-home .rh-scroll-row { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rega-home :is(.rh-tile, .rh-biz, .rh-biz-img, .rh-explore-media, .rh-mapbanner-cta) { transition: none; }
+}
+
+/* ── REGA24 premium header (owner brief 2026-11-19: world-class 2026 standard) ──────────────────────────────
+   One compact bar on every screen: official lockup at the start, pearl search pill, 3D menu key. Glossy logo red with a
+   soft top highlight and a hairline edge instead of the former 230 px banner. Phones: logo + menu on row one, search on
+   row two. The header row stays dir="ltr" (official lockup orientation); content rows follow the locale. */
+.rega-header {
+  --ring: #fff; isolation: isolate;
+  background:
+    radial-gradient(120% 140% at 12% -40%, rgb(255 255 255 / .22), transparent 55%),
+    linear-gradient(180deg, #d4141a 0%, #b80d12 55%, #96090d 100%);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / .12), 0 10px 28px -18px rgb(43 8 5 / .7);
+}
+.rega-header-art { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .28; mix-blend-mode: screen; background: url('/brand/rega24-header-backdrop.svg') center / cover no-repeat; }
+.rega-header-inner { position: relative; max-width: 1440px; margin: auto; padding: 10px 16px 12px; }
+.rega-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; min-height: 52px; }
+.rega-header-brand { display: block; flex-shrink: 0; border-radius: 12px; }
+.rega-header-lockup { display: flex; align-items: center; gap: 10px; }
+.rega-header-symbol { width: auto; height: 46px; border-radius: 12px; box-shadow: 0 0 0 1px rgb(255 255 255 / .35), 0 6px 14px -6px rgb(43 8 5 / .75); mask-image: none; }
+.rega-header-wordmark { width: auto; height: 26px; mask-image: none; filter: drop-shadow(0 2px 3px rgb(43 8 5 / .45)); }
+/* Row two on phones: search pill at full width; the menu key stays on row one (positioned at the end). */
+.rega-header-controls { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; order: 3; min-width: 0; }
+.rega-header-pill {
+  display: flex; align-items: center; flex: 1; min-width: 0; height: 48px; padding-inline-end: 4px; border: 1px solid rgb(255 255 255 / .9);
+  border-radius: 999px; color: #4a4d55; background: linear-gradient(180deg, #fff 0%, #fff 55%, #f6f4f3 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgb(43 8 5 / .06), 0 1px 2px rgb(43 8 5 / .25), 0 12px 24px -14px rgb(43 8 5 / .7);
+}
+.rega-header-search { display: flex; align-items: center; flex: 1; min-width: 0; }
+.rega-header-search button { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 44px; border-radius: 50%; color: var(--brand-text-light); }
+.rega-header-search input { width: 100%; min-width: 0; background: transparent; color: #2a2d33; font-size: 16px; outline-offset: -2px; border-radius: 6px; }
+.rega-header-pill details { flex-shrink: 0; }
+.rega-header-pill summary { min-height: 40px; width: 96px; border: 0; border-left: 1px solid #e3dcdc; border-radius: 0 999px 999px 0; background: transparent; color: #4a4d55; font-size: 14px; font-weight: 600; gap: 8px; }
+.rega-header-pill summary:hover { background: #f5efef; }
+.rega-header-pill :is(summary, input, button):focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
+.rega-header details > ul { --ring: var(--brand); color: var(--ink); max-height: min(32rem, calc(100dvh - 9rem)); }
+.rega-header-menu {
+  position: absolute; inset-block-start: 12px; right: 16px; display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px;
+  border-radius: 14px; border: 1px solid rgb(255 255 255 / .45); color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / .2) 0%, rgb(255 255 255 / .06) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 4px rgb(43 8 5 / .25), 0 8px 18px -10px rgb(43 8 5 / .8);
+  transition: background-color .15s ease, transform .15s ease;
+}
+.rega-header-menu:hover { background-color: rgb(255 255 255 / .14); }
+.rega-header-menu:active { transform: translateY(1px); }
+.rega-header-menu svg { width: 24px; height: 24px; }
+.rega-header-secondary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; margin-top: 10px; border-top: 1px solid rgb(255 255 255 / .16); }
+.rega-header-secondary nav { height: 44px; }
+.rega-header-secondary nav ul { gap: clamp(12px, 2vw, 28px); }
+.rega-header-secondary nav a > span:last-child { bottom: 2px; }
+@media (max-width: 1279px) { .rega-header-secondary { display: none; } }
+@media (min-width: 768px) {
+  .rega-header-inner { padding: 12px 32px; }
+  .rega-header-row { flex-wrap: nowrap; gap: 28px; min-height: 60px; }
+  .rega-header-symbol { height: 54px; border-radius: 14px; }
+  .rega-header-wordmark { height: 30px; }
+  .rega-header-controls { flex: 0 1 44rem; order: 0; gap: 14px; }
+  .rega-header-pill { height: 52px; }
+  .rega-header-menu { position: static; width: 52px; height: 52px; }
+}
+@media (min-width: 1024px) { .rega-header-inner { padding-inline: 56px; } .rega-header-symbol { height: 58px; } .rega-header-wordmark { height: 34px; } }
+@media (max-width: 359.98px) { .rega-header-wordmark { height: 22px; } .rega-header-symbol { height: 42px; } .rega-header-pill summary { width: 84px; } }
+/* Owner instruction 2026-11-21: on phones the header carries the menu key alone. The brand chip goes because the
+   banner right below it already shows the Rega24 mark, and the header search pill goes because the banner and the
+   bottom bar already offer search; the language switch moves into the menu sheet, where global apps keep it.
+   Tablet and desktop, which have no bottom bar, keep the brand, the search pill and the switcher. */
+@media (max-width: 767.98px) {
+  .rega-header-brand, .rega-header-pill { display: none; }
+  .rega-header-row { justify-content: flex-end; min-height: 48px; }
+  .rega-header-controls { flex: 0 0 auto; order: 0; justify-content: flex-end; }
+  .rega-header-menu { position: static; }
+  .rega-header-inner { padding: 8px 16px; }
+}
+
+/* Rega24Travel (owner mockup 2026-11-18): home tile + promotional card, /travel page. Brand tokens and the map-banner
+   gradient; the light accent #ffc9c4 keeps >= 3.4:1 on every red for the large titles. Logical properties for RTL/LTR. */
+.rega-home .rh-tile-travel { position: relative; border: 2px solid var(--brand); box-shadow: inset 0 1px 0 #fff, 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent), 0 14px 26px -14px color-mix(in srgb, var(--brand) 70%, transparent); }
+.rega-home .rh-tile-badge { position: absolute; inset-block-start: -9px; inset-inline-end: -4px; padding: 2px 10px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-size: 12px; font-weight: 800; line-height: 1.5; box-shadow: 0 4px 10px -4px var(--brand-deeper); }
+
+/* Banner (owner reference 2026-11-19): white card, photo fading in from the end, red wave along the bottom. Fixed
+   photo box (aspect-ratio) so nothing shifts while it loads. */
+.rt-hero { padding-top: 14px; }
+.rt-banner {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 52%) minmax(0, 1fr); align-items: center;
+  border-radius: 24px; background: linear-gradient(105deg, #fff 0%, #fff 38%, #f6f7f9 100%); color: #20242d;
+  box-shadow: 0 1px 2px rgb(17 24 39 / .06), 0 18px 34px -22px rgb(43 8 5 / .45);
+}
+.rt-banner-copy { position: relative; z-index: 2; min-width: 0; padding: 18px 0 26px 14px; text-align: left; }
+.rt-hero-head { position: relative; display: inline-block; padding-top: 14px; }
+.rt-title { margin: 0; font-size: clamp(21px, 6.2vw, 46px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: #20242d; white-space: nowrap; }
+.rt-title span { color: var(--brand); }
+.rt-plane { position: absolute; inset-inline-end: -6px; top: -4px; width: clamp(34px, 10vw, 64px); height: auto; aspect-ratio: 64 / 40; color: var(--brand); }
+.rt-sub { margin: 6px 0 0; font-size: clamp(11.5px, 3.2vw, 18px); font-weight: 700; line-height: 1.5; color: #20242d; }
+.rt-start {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; padding-inline: 6px 16px; border-radius: 999px;
+  background: var(--brand); color: var(--brand-ink); font-size: clamp(12px, 3.2vw, 16px); font-weight: 800; white-space: nowrap;
+  box-shadow: 0 10px 18px -10px color-mix(in srgb, var(--brand) 85%, transparent); transition: background .15s ease;
+}
+.rt-start:hover { background: var(--brand-hover); }
+.rt-start:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.rt-start-icon { display: grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid rgb(255 255 255 / .85); border-radius: 999px; }
+.rt-banner-photo { position: relative; z-index: 1; display: block; align-self: stretch; margin-inline-start: -12%; }
+.rt-banner-photo img { display: block; width: 100%; height: 100%; min-height: 150px; aspect-ratio: 530 / 334; object-fit: cover; object-position: 60% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%); mask-image: linear-gradient(90deg, transparent 0%, #000 28%); }
+.rt-banner-wave { position: absolute; z-index: 3; inset-inline: 0; bottom: 0; width: 100%; height: 14px; color: var(--brand); pointer-events: none; }
+@media (min-width: 768px) {
+  .rt-hero { padding-top: 22px; }
+  .rt-banner-copy { padding: 28px 0 40px 36px; }
+  .rt-banner { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
+  .rt-banner-photo { margin-inline-start: -80px; }
+  .rt-banner-photo img { max-height: 320px; }
+  .rt-banner-wave { height: 20px; }
+}
+.rt-panel { padding-top: 16px; }
+.rt-form { display: grid; gap: 10px; }
+.rt-search {
+  display: flex; align-items: center; gap: 8px; min-height: 54px; padding-inline: 18px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  box-shadow: 0 1px 2px rgb(17 24 39 / .05), 0 12px 24px -18px rgb(43 8 5 / .45);
+}
+.rt-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.rt-search-pin { display: grid; place-items: center; flex-shrink: 0; padding-inline-end: 10px; border-inline-end: 1px solid var(--line); color: var(--ink); }
+.rt-search-input { min-width: 0; flex: 1; min-height: 44px; background: transparent; font-size: 15px; outline: none; color: var(--ink); }
+.rt-search-input::placeholder { color: var(--muted); }
+.rt-search-btn { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--brand) 70%, transparent); }
+.rt-search-btn:hover { background: var(--brand-hover); }
+.rt-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.rt-pill { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding-inline: 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); }
+.rt-pill:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rt-pill-red { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--brand) 80%, transparent); }
+.rt-pill-select { min-width: 0; flex: 1; min-height: 44px; appearance: none; border: 0; background: transparent; color: inherit; font-size: 14px; font-weight: 800; outline: none; cursor: pointer; }
+.rt-pill-select option { color: var(--ink); background: var(--surface); }
+@media (min-width: 768px) { .rt-form { grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); align-items: center; } }
+/* Photo service cards (owner reference 2026-11-19): four equal white cards, real photo, label, red go-button. */
+.rt-cats-wrap { margin-top: 14px; }
+.rt-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rt-cat {
+  display: flex; height: 100%; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px 10px; border: 1px solid var(--line); border-radius: 18px;
+  background: #fff; color: #20242d; text-align: center; box-shadow: 0 1px 2px rgb(17 24 39 / .05), 0 12px 22px -18px rgb(43 8 5 / .45);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.rt-cat:hover, .rt-cat[aria-current="true"] { border-color: var(--brand); }
+.rt-cat:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rt-cat-photo { display: grid; place-items: center; width: 100%; aspect-ratio: 23 / 14; }
+.rt-cat-photo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.rt-cat-label { flex: 1; font-size: clamp(11.5px, 3.1vw, 15px); font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.rt-cat-go { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); }
+@media (min-width: 768px) { .rt-cats { gap: 14px; } .rt-cat { padding: 14px 12px; } .rt-cat-photo { max-width: 210px; } .rt-cat-go { width: 32px; height: 32px; } }
+:root[data-theme="dark"] .rt-banner, :root[data-theme="dark"] .rt-cat { border-color: transparent; }
+.rt-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rt-count { font-size: 14px; font-weight: 600; color: var(--ink); }
+.rt-sort { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 767.98px) {
+  .rt-toolbar { margin: 0; }
+  .rt-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rt-sort { display: none; }
+}
+.rt-list { display: grid; gap: 10px; }
+@media (min-width: 768px) { .rt-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+.rt-card {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 112px; align-items: center; gap: 6px; min-height: 92px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 1px 2px rgb(17 24 39 / .05), 0 10px 22px -18px rgb(43 8 5 / .5);
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.rt-card:hover { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.rt-card:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rt-card-save { position: relative; z-index: 1; display: grid; place-items: center; align-self: start; width: 44px; height: 44px; border-radius: 999px; color: var(--ink); }
+.rt-card-save:hover, .rt-card-save[aria-pressed="true"] { color: var(--brand); }
+.rt-card-body { min-width: 0; padding-block: 4px; }
+.rt-card-title { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15.5px; font-weight: 800; color: var(--ink); }
+.rt-card-link { outline: none; }
+.rt-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.rt-card-cat { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+.rt-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.rt-card-media { width: 112px; height: 76px; overflow: hidden; border-radius: 12px; background: var(--surface-2); }
+@media (prefers-reduced-motion: reduce) { .rt-card, .rt-cat, .rt-start { transition: none; } }
+
+/* Rega24Travel module (2026-11-19): nearby pill link and the travel-business registration strip. */
+.rt-pill-link { justify-content: center; }
+.rt-pill-link:hover { border-color: var(--brand); color: var(--brand-text); }
+.rt-register { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 10px 22px -18px rgb(43 8 5 / .5); }
+
+/* ── REGA24 premium 2026 layer (owner brief 2026-11-19) ─────────────────────────────────────────────────────────
+   One visual system on phone, tablet and desktop: pearl ground, logo reds, soft layered 3D depth, 16 px card radius,
+   pill actions. Visual only: no markup, route or behaviour depends on these rules. Kept last so it governs. */
+:root[data-theme="dark"] .rega-card { background: var(--surface); box-shadow: var(--shadow); }
+.rega-control-secondary:hover { box-shadow: var(--control-highlight), var(--shadow-hover); }
+.rega-shell { border-radius: 1.125rem; }
+.rega-search-shell { border-radius: 999px; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(17 24 39 / .05), 0 14px 30px -22px rgb(43 8 5 / .4); }
+:root[data-theme="dark"] .rega-search-shell { box-shadow: var(--shadow); }
+
+/* Home hero: compact, calm and readable (shorter band, tighter type scale). */
+.rega-home .rh-hero { padding-block: 26px 82px; }
+.rega-home .rh-h1 { font-size: clamp(2rem, 1.15rem + 3.3vw, 3.6rem); }
+.rega-home .rh-lead { margin-top: 10px; }
+.rega-home .rh-search { margin-top: 18px; }
+@media (min-width: 768px) {
+  .rega-home .rh-hero { padding-block: 48px 108px; }
+  .rega-home .rh-search { margin-top: 26px; }
+}
+/* Section rhythm and premium cards. */
+.rega-home .rh-section { padding-top: 32px; }
+@media (min-width: 768px) { .rega-home .rh-section { padding-top: 48px; } }
+.rega-home .rh-h2 { letter-spacing: -0.015em; }
+[dir="rtl"] .rega-home .rh-h2 { letter-spacing: 0; }
+.rega-home .rh-biz { border-radius: 18px; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(17 24 39 / .05), 0 16px 32px -22px rgb(43 8 5 / .45); }
+.rega-home .rh-explore-media { border-radius: 16px; }
+.rega-home .rh-tab { border: 1px solid transparent; }
+.rega-home .rh-tab:not([aria-selected="true"]) { border-color: var(--line); background: linear-gradient(180deg, #fff, #f8f7f6); box-shadow: inset 0 1px 0 #fff; }
+.rega-home .rh-tab:not([aria-selected="true"]):hover { border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--brand-soft); }
+.rega-home .rh-tab[aria-selected="true"] { background: var(--action-gradient); box-shadow: var(--action-shadow); }
+
+/* Mobile tab bar: pearl glass with a soft lift instead of a flat rule. */
+[data-testid="bottom-nav"] { box-shadow: 0 -10px 26px -18px rgb(43 8 5 / .35); }
+
+/* Home footer (home only, see HomeOnly): pearl band with a hairline brand accent. */
+.rega-footer { position: relative; background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%); }
+.rega-footer::before { content: ""; position: absolute; inset-inline: 0; top: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--brand) 20%, var(--brand) 80%, transparent); opacity: .85; }
+
+/* Inner-page title band: a quiet brand marker above the H1 so every page shares the home's hierarchy. */
+.rega-page-title::before { content: ""; display: block; width: 2.25rem; height: .25rem; margin-bottom: .75rem; border-radius: 999px; background: var(--action-gradient); }
+
+@media (prefers-reduced-motion: reduce) { .rega-header-menu, .rega-card { transition: none; } }
+
+/* ── REGA24 premium 2026 — site-wide component layer (owner brief 2026-11-19 21:41: every page, not only the home) ──
+   Upgrades the shared primitives every inner page already uses (token panels, form fields, outline and red buttons,
+   chips) so search, listings, profiles, travel, nearby, auth, account, AI and legal pages share the home's language.
+   Selectors match existing utility classes; no markup, route or behaviour changes. Unlayered so it beats utilities. */
+
+/* Panels and cards (radius-card / 2xl surfaces): pearl falloff instead of a flat white plate. */
+:is(main, dialog) :is([class*="rounded-[var(--radius-card)]"], .rounded-2xl, [class*="rounded-[14px]"]).bg-surface {
+  background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface) 62%, var(--surface-2) 100%);
+}
+:is(main, dialog) :is([class*="rounded-[var(--radius-card)]"], .rounded-2xl).border-line.bg-surface:not(.border-dashed) {
+  border-color: color-mix(in srgb, var(--line) 80%, transparent);
+}
+:is(main, dialog) .border-dashed.border-line { border-color: color-mix(in srgb, var(--brand) 22%, var(--line)); }
+
+/* Form fields: recessed 3D well, 14 px radius, a soft brand focus halo (keyboard and pointer). */
+:is(main, dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), select, textarea).border-line:not(.rounded-full) {
+  border-radius: 14px;
+}
+:is(main, dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), select, textarea).border-line {
+  background-color: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(17 24 39 / .06);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+:is(main, dialog) :is(input, select, textarea).border-line:hover { border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+:is(main, dialog) :is(input, select, textarea).border-line:focus {
+  border-color: var(--brand);
+  box-shadow: inset 0 1px 2px rgb(17 24 39 / .06), 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+/* Outline actions (links and buttons on a white plate): pearl pill with a top highlight. */
+main :is(a, button).inline-flex.border-line.bg-surface:is(.rounded-xl, .rounded-lg):not([class*="ring-"]):not([class*="shadow"]) { border-radius: 999px; }
+main :is(a, button).border-line.bg-surface:is(.rounded-xl, .rounded-lg, .rounded-full):not(.rega-control-secondary):not([class*="ring-"]):not([class*="shadow"]) {
+  background-image: linear-gradient(180deg, var(--surface), var(--surface-2));
+  box-shadow: var(--control-highlight), 0 1px 2px rgb(17 24 39 / .05);
+  transition: border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+main :is(a, button).border-line.bg-surface:is(.rounded-xl, .rounded-lg, .rounded-full):not([class*="ring-"]):not([class*="shadow"]):hover { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); box-shadow: var(--control-highlight), var(--shadow); }
+
+/* Red actions: the logo-red 3D gradient everywhere, pill-shaped. */
+main :is(a, button).bg-brand.text-brand-ink:not(.rega-control-primary):not([class*="ring-"]) { background-image: var(--action-gradient); box-shadow: var(--action-shadow); }
+main :is(a, button).bg-brand.text-brand-ink:not(.rega-control-primary):not([class*="ring-"]):hover { background-image: var(--action-gradient-hover); }
+main :is(a, button).bg-brand.text-brand-ink:is(.rounded-lg, .rounded-xl):not(.flex):not(.grid) { border-radius: 999px; }
+main :is(a, button).bg-brand.text-brand-ink:not([class*="ring-"]):active { box-shadow: var(--action-shadow-pressed); }
+
+/* Chips and pills share one soft edge. */
+main span.rounded-full.bg-surface-2 { box-shadow: inset 0 0 0 1px var(--line); }
+main span.rounded-full.bg-brand-soft { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 14%, transparent); }
+
+/* Media frames inside cards: rounder, with a hairline so photos sit in the card rather than on it. */
+main :is(.rega-card, [class*="rounded-[var(--radius-card)]"]) :is(img, div).rounded-xl.bg-surface-2 { border-radius: 14px; box-shadow: inset 0 0 0 1px rgb(17 24 39 / .04); }
+
+/* Inner-page headings: same tight, confident scale as the home. */
+main h1.rega-display { letter-spacing: -0.03em; }
+[dir="rtl"] main h1.rega-display { letter-spacing: 0; }
+main h2:is(.text-lg, .text-xl, .text-2xl).font-bold, main h2:is(.text-lg, .text-xl, .text-2xl).font-extrabold { letter-spacing: -0.01em; }
+[dir="rtl"] main h2 { letter-spacing: 0 !important; }
+
+/* Dark mode keeps the same structure with its own depth. */
+:root[data-theme="dark"] :is(main, dialog) :is([class*="rounded-[var(--radius-card)]"], .rounded-2xl, [class*="rounded-[14px]"]).bg-surface { background-image: none; }
+:root[data-theme="dark"] main :is(a, button).border-line.bg-surface { background-image: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(main, dialog) :is(input, select, textarea).border-line, main :is(a, button).border-line.bg-surface { transition: none; }
+}
+
+/* ── REGA24 Premium 3D Floating Glass 2026 (owner reference 2026-11-20; Figma K65dL136060U0Aq5ltRpCW) ──────────────
+   Ruby hero band → floating frosted header → frosted search → floating glass category tiles → glass listing cards.
+   Glass is always over an opaque ruby or pearl base so text contrast never depends on what is behind it. */
+:root { --glass: rgb(255 255 255 / .9); --glass-edge: rgb(255 255 255 / .95); --glass-blur: blur(18px) saturate(1.25);
+  /* Darkest-safe ruby: white body text stays >= 5:1 even under the glass bar and the soft highlights. */
+  --ruby-band: radial-gradient(90% 120% at 85% -20%, rgb(255 255 255 / .07), transparent 55%), radial-gradient(70% 90% at 0% 110%, rgb(255 80 80 / .16), transparent 60%), linear-gradient(160deg, #c20f16 0%, #a90b10 48%, #85070b 100%);
+  --float-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1px 2px rgb(43 8 5 / .08), 0 18px 36px -18px rgb(43 8 5 / .38); }
+
+/* Floating frosted header bar on the ruby band (all pages). */
+/* Header and the band below it share one vertical ruby ramp, so there is no seam between them. */
+.rega-header { display: flow-root; background: radial-gradient(70% 160% at 85% -30%, rgb(255 255 255 / .07), transparent 60%), linear-gradient(180deg, #c20f16 0%, #b30d13 100%); box-shadow: none; }
+.rega-header-art { opacity: .1; }
+.rega-header-inner {
+  margin: 10px 10px 0; max-width: 1400px; border-radius: 24px; border: 1px solid rgb(255 255 255 / .38);
+  background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .05));
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -1px 0 rgb(255 255 255 / .1), 0 18px 40px -22px rgb(43 8 5 / .85);
+}
+@media (min-width: 768px) { .rega-header-inner { margin: 14px 24px 0; border-radius: 28px; } }
+@media (min-width: 1448px) { .rega-header-inner { margin-inline: auto; } }
+.rega-header::after { content: ""; display: block; height: 10px; }
+.rega-header-symbol { box-shadow: 0 0 0 1px rgb(255 255 255 / .55), 0 8px 18px -8px rgb(43 8 5 / .8); }
+.rega-header-secondary { border-top-color: rgb(255 255 255 / .2); }
+
+/* Home hero: glossy ruby band with soft light waves; the skyline art is kept, tinted into the ruby. */
+.rega-home .rh-hero { background: radial-gradient(70% 90% at 0% 110%, rgb(255 80 80 / .16), transparent 60%), linear-gradient(180deg, #b30d13 0%, #9c0a0f 55%, #85070b 100%); border-end-start-radius: 28px; border-end-end-radius: 28px; }
+@media (min-width: 768px) { .rega-home .rh-hero { border-end-start-radius: 48px; border-end-end-radius: 48px; } }
+.rega-home .rh-hero-art { opacity: .55; mix-blend-mode: luminosity; }
+.rega-home .rh-hero-shade, [dir="rtl"] .rega-home .rh-hero-shade {
+  background:
+    radial-gradient(60% 80% at 20% 30%, rgb(255 255 255 / .12), transparent 60%),
+    linear-gradient(180deg, rgb(140 8 12 / .35) 0%, rgb(140 8 12 / 0) 35%, rgb(120 7 10 / .45) 100%);
+}
+.rega-home .rh-hero::after {
+  content: ""; position: absolute; inset: auto -10% -40% -10%; height: 70%; z-index: -1; pointer-events: none;
+  background: radial-gradient(50% 60% at 50% 0%, rgb(255 255 255 / .14), transparent 70%);
+}
+.rega-home .rh-h1 { text-shadow: 0 2px 14px rgb(70 4 6 / .45); }
+.rega-home .rh-h1-accent { color: #fff; opacity: .94; }
+
+/* Frosted search: a pearl glass capsule with a white rim. */
+.rega-home .rh-search {
+  border: 1px solid var(--glass-edge); background: linear-gradient(180deg, rgb(255 255 255 / .97), rgb(255 255 255 / .9));
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgb(70 4 6 / .2), 0 28px 56px -24px rgb(70 4 6 / .75);
+}
+
+/* Floating glass category tiles; the travel tile is the ruby "featured" tile. */
+.rega-home .rh-tiles { gap: 10px; }
+@media (min-width: 768px) { .rega-home .rh-tiles { gap: 14px; } }
+.rega-home .rh-tile {
+  border: 1px solid var(--glass-edge); border-radius: 22px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .96) 0%, rgb(255 255 255 / .82) 100%);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--float-shadow);
+}
+.rega-home .rh-tile:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgb(43 8 5 / .08), 0 24px 40px -18px color-mix(in srgb, var(--brand) 50%, transparent); }
+.rega-home .rh-tile-travel { border-color: rgb(255 255 255 / .55); background: linear-gradient(165deg, #c8111a 0%, #a90b10 60%, #85070b 100%); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .14), 0 20px 36px -18px rgb(150 9 13 / .8); }
+.rega-home .rh-tile-travel:hover { color: #fff; }
+.rega-home .rh-tile-travel .rh-tile-badge { background: #fff; color: var(--brand-text-light); box-shadow: 0 4px 10px -4px rgb(70 4 6 / .6); }
+.rega-home .rh-tile-travel .rh-tile-art { border-radius: 50%; background: radial-gradient(circle, #fff 0 64%, transparent 66%); padding: 3px; }
+
+/* Glass listing cards and section actions. */
+.rega-home .rh-biz { border-radius: 22px; border: 1px solid var(--glass-edge); background: linear-gradient(180deg, #fff 0%, #fff 70%, #f8f6f6 100%); box-shadow: var(--float-shadow); }
+.rega-home .rh-biz:hover { transform: translateY(-4px); }
+.rega-home .rh-more { padding-inline: 16px; border-radius: 999px; border: 1px solid var(--glass-edge); background: linear-gradient(180deg, #fff, #f6f3f3); box-shadow: var(--float-shadow); }
+.rega-home .rh-more:hover { text-decoration: none; box-shadow: inset 0 1px 0 #fff, 0 16px 30px -18px color-mix(in srgb, var(--brand) 55%, transparent); }
+.rega-home { background: radial-gradient(80% 40% at 50% 0%, rgb(212 20 26 / .06), transparent 70%), var(--bg); }
+
+/* Inner pages: the same ruby band under the header carries the page title (Figma "Ruby band"). */
+.rega-page-hero { margin-bottom: 24px; color: #fff; background: radial-gradient(60% 120% at 0% 120%, rgb(255 80 80 / .14), transparent 60%), linear-gradient(180deg, #b30d13 0%, #9a0a0f 60%, #85070b 100%); border-end-start-radius: 28px; border-end-end-radius: 28px; box-shadow: 0 20px 40px -30px rgb(70 4 6 / .8); }
+@media (min-width: 768px) { .rega-page-hero { margin-bottom: 32px; border-end-start-radius: 40px; border-end-end-radius: 40px; } }
+.rega-page-hero h1 { color: #fff; text-shadow: 0 2px 12px rgb(70 4 6 / .4); }
+.rega-page-hero .rega-page-title::before { background: #fff; opacity: .9; }
+.rega-page-hero p.text-muted, .rega-page-hero nav.text-muted, .rega-page-hero nav [aria-current="page"] { color: #fff; }
+.rega-page-hero nav a:hover { color: #fff; }
+.rega-page-hero :focus-visible { outline-color: #fff; }
+
+/* Inner glass panels: white rim + float shadow on token cards (search, listings, profile, auth, account, travel…). */
+main :is([class*="rounded-[var(--radius-card)]"], .rounded-2xl, [class*="rounded-[14px]"]).bg-surface.shadow-card { border-color: var(--glass-edge); box-shadow: var(--float-shadow); }
+main .rega-card { border-color: var(--glass-edge); border-radius: 20px; box-shadow: var(--float-shadow); }
+main .rega-search-shell { border: 1px solid var(--glass-edge); background: rgb(255 255 255 / .94); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--float-shadow); }
+/* Pages that start directly with content get the same ruby-to-pearl continuity under the header. */
+body:not(:has(.rega-page-hero, .rega-home)) main { background: linear-gradient(180deg, rgb(212 20 26 / .05), transparent 220px); }
+
+:root[data-theme="dark"] main :is(.rega-card, .rega-search-shell) { border-color: var(--line); box-shadow: var(--shadow); background: var(--surface); }
+@media (prefers-reduced-transparency: reduce) {
+  .rega-header-inner, .rega-home :is(.rh-search, .rh-tile), main .rega-search-shell { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rega-header-inner { background: rgb(150 9 13 / .92); }
+}
+@media (max-width: 767.98px) {
+  .rega-home .rh-hero-shade, [dir="rtl"] .rega-home .rh-hero-shade { background: linear-gradient(180deg, rgb(110 6 9 / .55) 0%, rgb(110 6 9 / .3) 50%, rgb(110 6 9 / .6) 100%); }
+}
+
+/* ── Figma parity pass (2026-11-20, Figma K65dL136060U0Aq5ltRpCW "Glass Header" / "Home") ─────────────────────── */
+/* Header nav: pill items with a deep-ruby 3D pill for the current page (Figma "سەرەکی" pill) instead of an underline. */
+.rega-header-secondary nav ul { align-items: center; gap: 6px; }
+.rega-header-secondary nav a { height: 36px; padding-inline: 14px; border-radius: 999px; transition: background-color .15s ease; }
+.rega-header-secondary nav a:hover { background-color: rgb(255 255 255 / .1); }
+.rega-header-secondary nav a > span[aria-hidden="true"] { display: none; }
+.rega-header-secondary nav a[aria-current="page"] {
+  background: linear-gradient(180deg, #9a0a0f 0%, #76060a 100%); color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 -2px 0 rgb(0 0 0 / .18), 0 8px 16px -8px rgb(43 8 5 / .9);
+}
+/* Header actions: account/sign-in = pearl pill (Figma primary action), post-an-ad = glass outline pill. */
+.rega-header-actions > a { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 16px; border-radius: 999px; white-space: nowrap; transition: box-shadow .15s ease, background-color .15s ease; }
+.rega-header-actions > a:first-child { color: var(--brand-text-light); background: linear-gradient(180deg, #fff, #f6f2f2); box-shadow: inset 0 1px 0 #fff, 0 8px 16px -8px rgb(43 8 5 / .9); }
+.rega-header-actions > a:last-child { color: #fff; border: 1px solid rgb(255 255 255 / .55); background: rgb(255 255 255 / .1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3); }
+.rega-header-actions > a:last-child:hover { background: rgb(255 255 255 / .18); }
+.rega-header-actions > a:focus-visible, .rega-header-secondary nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Home hero: the Figma ruby band — continuous with the header (same #b30d13 start), lighter skyline, no dark cap. */
+.rega-home .rh-hero-art { opacity: .32; }
+.rega-home .rh-hero-shade, [dir="rtl"] .rega-home .rh-hero-shade {
+  background: radial-gradient(55% 70% at 18% 35%, rgb(255 255 255 / .1), transparent 60%), linear-gradient(180deg, rgb(179 13 19 / .55) 0%, rgb(179 13 19 / 0) 30%, rgb(120 7 10 / .35) 100%);
+}
+@media (max-width: 767.98px) {
+  .rega-home .rh-hero-shade, [dir="rtl"] .rega-home .rh-hero-shade { background: linear-gradient(180deg, rgb(150 10 14 / .6) 0%, rgb(140 9 13 / .4) 55%, rgb(110 6 9 / .55) 100%); }
+}
+
+/* ══ REGA24 Premium 3D Floating Glassmorphism — final design migration (owner P0, 2026-11-20) ═════════════════════
+   Source of truth: rebar9988-max/Rega24-3D-Glass-Design (Google AI Studio). Pearl ambient canvas, frosted pearl glass
+   panels with a white specular rim, glossy ruby actions, brushed-silver icon wells, recessed glass inputs.
+   Brand red stays the official logo red (--brand #d42a20) and the official artwork is never recoloured: the white
+   wordmark sits on its own glossy ruby capsule, exactly as on the official badge. Glass is always over an opaque pearl
+   base, so text contrast never depends on what scrolls behind it. Unlayered on purpose: it supersedes earlier passes. */
+:root {
+  --glass-ink: #0f141d;
+  --glass-hairline: rgb(15 20 29 / .08);
+  --glass-fill: linear-gradient(145deg, rgb(255 255 255 / .88) 0%, rgb(255 255 255 / .7) 100%);
+  --glass-fill-strong: linear-gradient(145deg, rgb(255 255 255 / .94) 0%, rgb(255 255 255 / .8) 100%);
+  --glass-rim: rgb(255 255 255 / .88);
+  --glass-blur-panel: blur(22px) saturate(165%);
+  --glass-shadow: 0 20px 44px -20px rgb(15 20 29 / .14), 0 4px 14px -4px rgb(15 20 29 / .06), inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(15 20 29 / .055);
+  --glass-shadow-hover: 0 26px 56px -18px rgb(15 20 29 / .18), 0 8px 20px -6px color-mix(in srgb, var(--brand) 12%, transparent), inset 0 1px 0 #fff, 0 0 0 1px color-mix(in srgb, var(--brand) 16%, transparent);
+  --glass-ruby-shadow: 0 14px 28px -10px color-mix(in srgb, var(--brand) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--brand) 22%, transparent), inset 0 1px 0 rgb(255 255 255 / .35);
+  --glass-ruby-fill: linear-gradient(180deg, var(--brand) 0%, var(--brand-deep) 100%);
+  --glass-ease: cubic-bezier(.16, 1, .3, 1);
+  --float-shadow: var(--glass-shadow);
+}
+
+/* Pearl ambient architectural canvas (light). Dark theme keeps its own dark canvas with a faint ruby glow. */
+:root:not([data-theme="dark"]) body {
+  background-color: #f5f6fa;
+  background-image:
+    radial-gradient(64rem 42rem at 8% -6%, color-mix(in srgb, var(--brand) 8%, transparent), transparent 62%),
+    radial-gradient(56rem 38rem at 92% 4%, rgb(148 163 184 / .16), transparent 60%),
+    radial-gradient(48rem 34rem at 52% 100%, rgb(226 232 240 / .45), transparent 65%);
+  background-repeat: no-repeat;
+}
+:root[data-theme="dark"] body { background-image: radial-gradient(60rem 40rem at 8% -6%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 62%); background-repeat: no-repeat; }
+.figma.rega-home, .rega-home { background: transparent; }
+body:not(:has(.rega-page-hero, .rega-home)) main { background: none; }
+
+/* ── Reusable primitives (same names as the source design system) ── */
+.glass-panel, .glass-panel-interactive {
+  background: var(--glass-fill); border: 1px solid var(--glass-rim); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel);
+}
+.glass-panel-interactive { transition: transform .18s var(--glass-ease), box-shadow .18s var(--glass-ease); }
+.glass-panel-interactive:hover { transform: translateY(-3px); box-shadow: var(--glass-shadow-hover); }
+.glass-dark {
+  background: linear-gradient(145deg, rgb(20 26 38 / .84), rgb(12 16 24 / .78)); color: #fff; border: 1px solid rgb(255 255 255 / .14);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 24px 48px -18px rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .18);
+}
+.btn-rega-ruby { background: var(--glass-ruby-fill); color: #fff; border: 1px solid rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); transition: transform .16s var(--glass-ease), box-shadow .16s var(--glass-ease), filter .16s ease; }
+.btn-rega-ruby:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.btn-rega-glass { background: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(244 246 250 / .82)); color: var(--glass-ink); border: 1px solid rgb(15 20 29 / .09); box-shadow: 0 8px 18px -10px rgb(15 20 29 / .16), inset 0 1px 0 #fff; transition: transform .16s var(--glass-ease), box-shadow .16s var(--glass-ease), border-color .16s ease; }
+.btn-rega-glass:hover { border-color: color-mix(in srgb, var(--brand) 26%, transparent); transform: translateY(-1px); }
+:is(.btn-rega-ruby, .btn-rega-glass):active { transform: translateY(0) scale(.985); }
+.silver-icon-well { background: linear-gradient(145deg, #fff 0%, #e9eef5 100%); border: 1px solid rgb(255 255 255 / .95); box-shadow: 0 10px 22px -10px rgb(15 20 29 / .22), 0 2px 5px rgb(15 20 29 / .06), inset 0 1px 1px #fff; }
+.ruby-icon-well { background: var(--glass-ruby-fill); color: #fff; border: 1px solid rgb(255 255 255 / .28); box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--brand) 48%, transparent), inset 0 1px 1px rgb(255 255 255 / .45); }
+
+/* ── Shared controls (every page): glossy ruby primary, pearl glass secondary, recessed glass inputs ── */
+.rega-control-primary { background-image: var(--glass-ruby-fill); border: 1px solid rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); }
+.rega-control-primary:hover { background-image: var(--glass-ruby-fill); filter: brightness(1.04); }
+.rega-control-primary:active { box-shadow: var(--action-shadow-pressed); }
+:root:not([data-theme="dark"]) .rega-control-secondary { background-image: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(244 246 250 / .86)); border-color: rgb(15 20 29 / .09); box-shadow: 0 8px 18px -10px rgb(15 20 29 / .16), inset 0 1px 0 #fff; }
+:root:not([data-theme="dark"]) main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]), select, textarea).border-line {
+  background-color: rgb(255 255 255 / .86); border-color: rgb(15 20 29 / .1);
+  box-shadow: inset 0 2px 5px rgb(15 20 29 / .04), 0 1px 0 rgb(255 255 255 / .9);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+:root:not([data-theme="dark"]) main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="color"]), select, textarea).border-line:focus {
+  background-color: #fff; border-color: color-mix(in srgb, var(--brand) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent), inset 0 1px 2px rgb(15 20 29 / .03);
+}
+
+/* ── Floating pearl glass header (all pages) ──
+   Pearl tokens are scoped to the bar so it reads the same in both themes, like the light-only home frame. */
+.rega-header {
+  --ink: #171f29; --muted: #5c6168; --line: #e6e7eb; --surface: #fff; --surface-2: #f6f7f8; --ring: var(--brand);
+  --brand-text: var(--brand-text-light); --brand-soft: color-mix(in srgb, var(--brand) 6%, white);
+  color: var(--ink); background: transparent; box-shadow: none;
+}
+@media (min-width: 768px) { .rega-header { position: sticky; top: 0; } }
+.rega-header-art { display: none; }
+.rega-header::after { height: 6px; }
+.rega-header-inner {
+  margin: 10px 10px 0; border-radius: 22px; border: 1px solid var(--glass-rim);
+  background: linear-gradient(145deg, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .76) 100%);
+  -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel);
+  box-shadow: var(--glass-shadow);
+}
+@media (min-width: 768px) { .rega-header-inner { margin: 14px 24px 0; border-radius: 24px; padding-block: 10px; } }
+@media (min-width: 1448px) { .rega-header-inner { margin-inline: auto; } }
+/* Official lockup on its own glossy ruby capsule (the badge's own backdrop): artwork untouched and fully legible. */
+.rega-header-brand { padding: 4px 14px 4px 4px; border-radius: 16px; background: radial-gradient(120% 140% at 15% -30%, rgb(255 255 255 / .22), transparent 55%), var(--glass-ruby-fill); border: 1px solid rgb(255 255 255 / .3); box-shadow: var(--glass-ruby-shadow); }
+.rega-header-brand:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.rega-header-symbol { height: 40px; border-radius: 12px; box-shadow: 0 0 0 1px rgb(255 255 255 / .55); }
+.rega-header-wordmark { height: 22px; }
+@media (min-width: 768px) { .rega-header-symbol { height: 44px; } .rega-header-wordmark { height: 26px; } }
+@media (min-width: 1024px) { .rega-header-symbol { height: 46px; } .rega-header-wordmark { height: 28px; } }
+@media (max-width: 359.98px) { .rega-header-symbol { height: 36px; } .rega-header-wordmark { height: 19px; } }
+.rega-header-pill {
+  border: 1px solid rgb(15 20 29 / .1); background: rgb(255 255 255 / .86);
+  box-shadow: inset 0 2px 5px rgb(15 20 29 / .04), 0 1px 0 rgb(255 255 255 / .9);
+}
+.rega-header-pill:focus-within { background: #fff; border-color: color-mix(in srgb, var(--brand) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.rega-header-pill summary { border-left-color: rgb(15 20 29 / .09); }
+.rega-header-menu { color: var(--glass-ink); border: 1px solid rgb(255 255 255 / .95); background: linear-gradient(145deg, #fff 0%, #e9eef5 100%); box-shadow: 0 10px 22px -10px rgb(15 20 29 / .22), 0 2px 5px rgb(15 20 29 / .06), inset 0 1px 1px #fff; }
+.rega-header-menu:hover { background: linear-gradient(145deg, #fff 0%, #f1f4f9 100%); color: var(--brand-text); }
+.rega-header-menu:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rega-header-secondary { margin-top: 8px; border-top-color: var(--glass-hairline); }
+.rega-header-secondary nav a { height: 40px; padding-inline: 12px; border-radius: 12px; }
+.rega-header-secondary nav a:hover { background-color: rgb(15 20 29 / .04); }
+.rega-header-secondary nav a > span[aria-hidden="true"] { display: block; }
+.rega-header-secondary nav a[aria-current="page"] { background: none; box-shadow: none; color: var(--brand-text); }
+.rega-header-actions > a { min-height: 40px; border-radius: 12px; }
+.rega-header-actions > a:first-child { color: #fff; background: var(--glass-ruby-fill); border: 1px solid rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); }
+.rega-header-actions > a:last-child { color: var(--brand-text); background: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(244 246 250 / .86)); border: 1px solid rgb(15 20 29 / .09); box-shadow: 0 8px 18px -10px rgb(15 20 29 / .16), inset 0 1px 0 #fff; }
+.rega-header-actions > a:last-child:hover { background: #fff; border-color: color-mix(in srgb, var(--brand) 26%, transparent); }
+.rega-header-actions > a:focus-visible, .rega-header-secondary nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ── Home: glass hero panel, floating glass category cards, glass listing cards ── */
+.rega-home .rh-hero {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--ink);
+  margin: 8px 10px 0; padding-block: 26px 24px; border-radius: 26px; border: 1px solid var(--glass-rim);
+  background: var(--glass-fill-strong); box-shadow: var(--glass-shadow);
+}
+@media (min-width: 768px) { .rega-home .rh-hero { margin: 14px max(24px, calc((100% - 1400px) / 2)) 0; padding-block: 40px 36px; border-radius: 32px; } }
+.rega-home .rh-hero::before { content: ""; position: absolute; z-index: -1; inset-block-start: -7rem; inset-inline-end: -5rem; width: 24rem; height: 24rem; border-radius: 50%; background: color-mix(in srgb, var(--brand) 7%, transparent); filter: blur(48px); pointer-events: none; }
+.rega-home .rh-hero::after { content: none; }
+.rega-home .rh-eyebrow { margin-bottom: 10px; color: var(--brand-text); letter-spacing: .14em; font-size: 12px; }
+.rega-home .rh-h1 { color: var(--glass-ink); text-shadow: none; font-size: clamp(1.9rem, 1.1rem + 3vw, 2.9rem); line-height: 1.14; letter-spacing: -.02em; text-wrap: balance; }
+[dir="rtl"] .rega-home .rh-h1 { letter-spacing: 0; line-height: 1.45; }
+.rega-home .rh-h1-accent { display: inline; color: var(--brand-text); opacity: 1; }
+.rega-home .rh-lead { color: #475569; font-weight: 400; }
+.rega-home .rh-hero-mark { display: none; }
+@media (min-width: 1024px) {
+  .rega-home .rh-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) 260px; grid-template-areas: "copy mark" "search search"; column-gap: 40px; align-items: center; }
+  .rega-home .rh-hero-copy { grid-area: copy; }
+  .rega-home .rh-search { grid-area: search; }
+  .rega-home .rh-hero-mark { grid-area: mark; display: block; justify-self: end; width: 260px; aspect-ratio: 1; overflow: hidden; border-radius: 28px; background: var(--logo-surface); box-shadow: 0 24px 48px -18px color-mix(in srgb, var(--brand) 38%, transparent), 0 0 0 1px rgb(255 255 255 / .8); }
+  .rega-home .rh-hero-mark .rh-hero-mark-img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+}
+.rega-home .rh-search {
+  margin-top: 20px; border: 1px solid rgb(15 20 29 / .08); background: rgb(255 255 255 / .78);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 12px 28px -20px rgb(15 20 29 / .25);
+}
+.rega-home .rh-search-btn, .rega-home .rh-search-btn:hover { background: var(--glass-ruby-fill); border: 1px solid rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); }
+.rega-home .rh-search-btn:hover { filter: brightness(1.04); }
+.rega-home .rh-tiles-band { margin-top: 18px; }
+@media (min-width: 768px) { .rega-home .rh-tiles-band { margin-top: 24px; } }
+.rega-home .rh-tile { border: 1px solid var(--glass-rim); background: var(--glass-fill-strong); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--glass-shadow); transition: transform .18s var(--glass-ease), box-shadow .18s var(--glass-ease), color .18s ease; }
+.rega-home .rh-tile:hover { transform: translateY(-3px); box-shadow: var(--glass-shadow-hover); }
+.rega-home .rh-tile-travel { border-color: rgb(255 255 255 / .4); background: radial-gradient(120% 120% at 15% -20%, rgb(255 255 255 / .2), transparent 55%), var(--glass-ruby-fill); box-shadow: var(--glass-ruby-shadow); }
+.rega-home .rh-section { padding-top: 32px; }
+.rega-home .rh-h2 { color: var(--glass-ink); letter-spacing: -.015em; }
+[dir="rtl"] .rega-home .rh-h2 { letter-spacing: 0; }
+.rega-home .rh-biz { border: 1px solid var(--glass-rim); background: var(--glass-fill-strong); box-shadow: var(--glass-shadow); transition: transform .18s var(--glass-ease), box-shadow .18s var(--glass-ease); }
+.rega-home .rh-biz:hover { transform: translateY(-3px); box-shadow: var(--glass-shadow-hover); }
+.rega-home .rh-more { border: 1px solid rgb(15 20 29 / .09); background: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(244 246 250 / .86)); box-shadow: 0 8px 18px -10px rgb(15 20 29 / .16), inset 0 1px 0 #fff; }
+.rega-home .rh-more:hover { border-color: color-mix(in srgb, var(--brand) 26%, transparent); box-shadow: 0 12px 24px -10px rgb(15 20 29 / .2), inset 0 1px 0 #fff; }
+.rega-home .rh-tab { border: 1px solid rgb(15 20 29 / .08); background: rgb(255 255 255 / .8); box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgb(15 20 29 / .2); }
+.rega-home .rh-tab[aria-selected="true"] { background: var(--glass-ruby-fill); border-color: rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); }
+.rega-home .rh-empty { border: 1px solid var(--glass-rim); background: var(--glass-fill-strong); box-shadow: var(--glass-shadow); }
+.rega-home .rh-btn-red { background: var(--glass-ruby-fill); border: 1px solid rgb(255 255 255 / .22); box-shadow: var(--glass-ruby-shadow); }
+
+/* ── Inner pages: title on a floating pearl glass panel (no ruby band) ── */
+.rega-page-hero {
+  margin: 8px 10px 20px; color: var(--ink); border-radius: 24px; border: 1px solid var(--glass-rim);
+  background: var(--glass-fill-strong); box-shadow: var(--glass-shadow);
+}
+@media (min-width: 768px) { .rega-page-hero { margin: 14px max(24px, calc((100% - 1400px) / 2)) 28px; border-radius: 28px; } }
+.rega-page-hero h1 { color: var(--glass-ink); text-shadow: none; }
+.rega-page-hero .rega-page-title::before { background: var(--brand); opacity: 1; }
+.rega-page-hero p.text-muted, .rega-page-hero nav.text-muted { color: var(--muted); }
+.rega-page-hero nav [aria-current="page"] { color: var(--ink); }
+.rega-page-hero nav a:hover { color: var(--ink); }
+.rega-page-hero :focus-visible { outline-color: var(--ring); }
+.rega-page-hero > header { padding-block: 22px 24px; }
+@media (min-width: 640px) { .rega-page-hero > header { padding-block: 28px 30px; } }
+:root[data-theme="dark"] .rega-page-hero { color: var(--ink); background: color-mix(in srgb, var(--surface) 88%, transparent); border-color: var(--line); box-shadow: var(--shadow); }
+:root[data-theme="dark"] .rega-page-hero h1 { color: var(--ink); }
+
+/* ── Glass surfaces for the shared token cards on every page (light theme) ── */
+:root:not([data-theme="dark"]) main :is([class*="rounded-[var(--radius-card)]"], .rounded-2xl, .rounded-3xl, .rounded-xl, [class*="rounded-[14px]"]).bg-surface.shadow-card,
+:root:not([data-theme="dark"]) main .rega-card,
+:root:not([data-theme="dark"]) main .rega-shell,
+:root:not([data-theme="dark"]) main .rt-card,
+:root:not([data-theme="dark"]) main .rt-cat {
+  background: var(--glass-fill-strong); border-color: var(--glass-rim); box-shadow: var(--glass-shadow);
+}
+:root:not([data-theme="dark"]) main :is(.rega-card, .card-lift, .rt-card, .rt-cat) { transition: transform .18s var(--glass-ease), box-shadow .18s var(--glass-ease), border-color .18s ease; }
+:root:not([data-theme="dark"]) main :is(.rega-card, .card-lift, .rt-card, .rt-cat):is(:hover, :focus-within) { transform: translateY(-2px); box-shadow: var(--glass-shadow-hover); }
+:root:not([data-theme="dark"]) main .rega-search-shell { border: 1px solid var(--glass-rim); background: var(--glass-fill-strong); -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel); box-shadow: var(--glass-shadow); }
+
+/* ── Mobile tab bar: frosted pearl glass with the glossy ruby search key ── */
+:root:not([data-theme="dark"]) [data-testid="bottom-nav"] {
+  border-top-color: var(--glass-hairline); background: rgb(255 255 255 / .86);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 -14px 30px -22px rgb(15 20 29 / .22);
+}
+[data-testid="bottom-nav"] a > span.rounded-full { background: var(--glass-ruby-fill); box-shadow: var(--glass-ruby-shadow); }
+
+/* Footer: pearl glass base with a hairline top edge. */
+:root:not([data-theme="dark"]) .rega-footer { background: linear-gradient(180deg, rgb(255 255 255 / .72), rgb(255 255 255 / .9)); border-top-color: var(--glass-hairline); }
+
+/* Accessibility: no translucency for people who ask for it, no lift animation for reduced motion. */
+@media (prefers-reduced-transparency: reduce) {
+  .rega-header-inner, .glass-panel, .glass-panel-interactive, .glass-dark, main .rega-search-shell, [data-testid="bottom-nav"] { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .rega-header-inner { background: #fff; }
+  :root:not([data-theme="dark"]) [data-testid="bottom-nav"] { background: #fff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-panel-interactive, .rega-home :is(.rh-tile, .rh-biz), main :is(.rega-card, .card-lift, .rt-card, .rt-cat) { transition: none; }
+  .glass-panel-interactive:hover, .rega-home :is(.rh-tile, .rh-biz):hover, main :is(.rega-card, .card-lift, .rt-card, .rt-cat):hover { transform: none; }
+}
+
+/* ══ Glassmorphism coverage pass — every remaining surface (owner P0 "final 100%", 2026-11-20) ═══════════════════════
+   The first pass reached only `.bg-surface.shadow-card` cards. This pass maps the source primitives (glass-panel,
+   glass-panel-interactive, btn-rega-ruby, btn-rega-glass, silver-icon-well, ruby-icon-well, glass-dark) onto the shared
+   token utilities used by all other pages: inner pages, auth, account, saved, nearby/map, travel, business profiles,
+   popovers, dialogs and the /dr dashboard. CSS only: no markup, data, route or behaviour changes. Light theme only
+   except the ruby actions; the official logo red (--brand) is unchanged. Gradients always sit over a solid
+   background-color, so contrast never depends on the gradient. */
+:root:not([data-theme="dark"]) {
+  --bg: #f5f6fa; /* source pearl canvas */
+  --shadow: 0 20px 44px -20px rgb(15 20 29 / .14), 0 4px 14px -4px rgb(15 20 29 / .06), inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(15 20 29 / .055);
+  --shadow-hover: 0 26px 56px -18px rgb(15 20 29 / .18), 0 8px 20px -6px color-mix(in srgb, var(--brand) 12%, transparent), inset 0 1px 0 #fff, 0 0 0 1px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+/* glass-panel: cards and panels on every page (bordered or shadowed token surfaces, any card radius). */
+:root:not([data-theme="dark"]) main :is(div, section, article, aside, form, li, a, details, fieldset, figure, dl, ul, ol, nav, header, footer, label, table).bg-surface:is(.border, .shadow-card, .shadow-lift, .shadow-sm, .ring-1)[class*="rounded-"]:not(.rounded-full, .rounded-sm, .rounded-md, .border-brand, .ring-2),
+:root:not([data-theme="dark"]) main :is(div, section, article, aside, form, li).bg-surface\/95[class*="rounded-"],
+:root:not([data-theme="dark"]) main :is(div, section, article, aside, form, li).bg-surface\/70[class*="rounded-"] {
+  background-color: #fff; background-image: var(--glass-fill-strong); border-color: var(--glass-rim); box-shadow: var(--glass-shadow);
+}
+:root:not([data-theme="dark"]) main .bg-surface.border-dashed[class*="rounded-"] { border-color: rgb(15 20 29 / .14); }
+/* Keep the existing hover cue: the rim warms to the brand red, as the source hover ring does. */
+:root:not([data-theme="dark"]) main .bg-surface[class*="hover:border-brand"]:not(.border-brand):is(:hover, :focus-within) { border-color: color-mix(in srgb, var(--brand) 32%, transparent); }
+/* glass-panel-interactive: whole-card links lift like the source cards. */
+:root:not([data-theme="dark"]) main a.bg-surface:is(.border, .shadow-card, .ring-1)[class*="rounded-"]:not(.rounded-full, .rounded-sm, .rounded-md, .border-brand, .ring-2) { transition: transform .18s var(--glass-ease), box-shadow .18s var(--glass-ease), color .18s ease; }
+:root:not([data-theme="dark"]) main a.bg-surface:is(.border, .shadow-card, .ring-1)[class*="rounded-"]:not(.rounded-full, .rounded-sm, .rounded-md, .border-brand, .ring-2):is(:hover, :focus-visible) { transform: translateY(-3px); box-shadow: var(--glass-shadow-hover); }
+
+/* btn-rega-glass: bordered secondary buttons that do not use the shared Button component. */
+:root:not([data-theme="dark"]) :is(main, dialog) button.border.border-line:is(.bg-surface, .bg-bg, .bg-surface-2):not([role="tab"], [aria-pressed="true"], [aria-selected="true"]) {
+  background-color: #fff; background-image: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(244 246 250 / .86));
+  border-color: rgb(15 20 29 / .09); box-shadow: 0 8px 18px -10px rgb(15 20 29 / .16), inset 0 1px 0 #fff;
+}
+:root:not([data-theme="dark"]) :is(main, dialog) button.border.border-line:is(.bg-surface, .bg-bg, .bg-surface-2):not([role="tab"], [aria-pressed="true"], [aria-selected="true"]):hover:not(:disabled) { border-color: color-mix(in srgb, var(--brand) 26%, transparent); }
+
+/* Pearl glass chips and filter pills (no new pill shapes: only their surface changes). */
+:root:not([data-theme="dark"]) main .rounded-full.border.border-line:is(.bg-surface, .bg-surface-2, .bg-bg):not(.border-brand) {
+  background-color: rgb(255 255 255 / .78); border-color: rgb(15 20 29 / .09); box-shadow: inset 0 1px 0 #fff, 0 4px 10px -8px rgb(15 20 29 / .25);
+}
+:root:not([data-theme="dark"]) main :is(a, button).rounded-full.border.border-line:is(.bg-surface, .bg-surface-2, .bg-bg):hover { background-color: #fff; border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
+
+/* btn-rega-ruby: every brand-filled action, link and submit, in both themes. */
+:is(a, button, input[type="submit"], label).bg-brand:not(.rega-control-primary) {
+  background-color: var(--brand); background-image: var(--glass-ruby-fill); box-shadow: var(--glass-ruby-shadow);
+  transition: transform .16s var(--glass-ease), box-shadow .16s var(--glass-ease), filter .16s ease;
+}
+:is(a, button, input[type="submit"], label).bg-brand:not(.rega-control-primary):hover:not(:disabled) { filter: brightness(1.04); }
+:is(a, button, input[type="submit"], label).bg-brand:not(.rega-control-primary):active:not(:disabled) { transform: scale(.985); }
+/* ruby-icon-well: brand-filled avatars and number badges. */
+:is(span, div).bg-brand:is(.rounded-full, .rounded-xl, .rounded-2xl, .rounded-lg) { background-color: var(--brand); background-image: var(--glass-ruby-fill); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 48%, transparent), inset 0 1px 1px rgb(255 255 255 / .45); }
+
+/* silver-icon-well: soft-red icon tiles become brushed-silver wells with the ruby glyph, as in the source. */
+:root:not([data-theme="dark"]) :is(main, dialog, .rega-footer) :is(span, div).bg-brand-soft.place-items-center:is(.grid, .inline-grid):is(.rounded-full, .rounded-xl, .rounded-2xl, .rounded-lg, [class*="rounded-[var(--radius-card)]"]) {
+  background-color: #fff; background-image: linear-gradient(145deg, #fff 0%, #e9eef5 100%); border: 1px solid rgb(255 255 255 / .95);
+  box-shadow: 0 10px 22px -10px rgb(15 20 29 / .22), 0 2px 5px rgb(15 20 29 / .06), inset 0 1px 1px #fff;
+}
+
+/* Popovers, menus and suggestion lists anywhere (header menus included): elevated frosted glass. */
+:root:not([data-theme="dark"]) :is(.absolute, .fixed).bg-surface[class*="rounded-"]:not(.rounded-full) {
+  background-color: rgb(255 255 255 / .9); background-image: linear-gradient(145deg, rgb(255 255 255 / .96), rgb(255 255 255 / .84));
+  border-color: var(--glass-rim); box-shadow: 0 26px 56px -18px rgb(15 20 29 / .22), inset 0 1px 0 #fff, 0 0 0 1px rgb(15 20 29 / .06);
+  -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel);
+}
+
+/* GlassModal: dialogs float as pearl glass over a blurred ink scrim; the side menu gets the source's rounded start edge. */
+:root:not([data-theme="dark"]) dialog.bg-surface {
+  background-color: #fff; background-image: var(--glass-fill-strong); border: 1px solid var(--glass-rim); box-shadow: 0 30px 70px -24px rgb(15 20 29 / .35), inset 0 1px 0 #fff;
+}
+dialog.bg-surface[class*="rounded-"] { border-radius: 24px; }
+dialog.bg-surface.h-dvh { border-top-left-radius: 24px; border-bottom-left-radius: 24px; }
+dialog.bg-surface::backdrop { background: rgb(15 20 29 / .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:root:not([data-theme="dark"]) .fixed.inset-0.bg-black\/40 { background: rgb(15 20 29 / .4); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* /dr dashboard: pearl canvas shows through; the sidebar is a frosted pearl glass rail. */
+:root:not([data-theme="dark"]) .min-h-dvh.bg-bg { background: transparent; }
+:root:not([data-theme="dark"]) .bg-surface.lg\:h-dvh {
+  background-color: rgb(255 255 255 / .86); background-image: linear-gradient(160deg, rgb(255 255 255 / .94), rgb(255 255 255 / .74));
+  border-color: var(--glass-hairline); box-shadow: 0 20px 44px -26px rgb(15 20 29 / .22), inset -1px 0 0 rgb(255 255 255 / .9);
+  -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel);
+}
+:root:not([data-theme="dark"]) .bg-surface.lg\:h-dvh a[aria-current="page"] { background-color: #fff; color: var(--brand-text); box-shadow: 0 8px 18px -12px rgb(15 20 29 / .25), inset 0 1px 0 #fff, 0 0 0 1px rgb(15 20 29 / .06); }
+:root:not([data-theme="dark"]) main table thead { background-color: rgb(15 20 29 / .03); }
+
+/* glass-dark map HUD: floating map chips over the map canvas (white text on dark glass, AA in both themes). */
+button.pointer-events-auto.rounded-full.bg-surface.shadow-lift.ring-1 {
+  color: #fff; background-color: rgb(15 20 29 / .86); background-image: linear-gradient(145deg, rgb(20 26 38 / .9), rgb(12 16 24 / .84));
+  --tw-ring-color: rgb(255 255 255 / .14); box-shadow: 0 24px 48px -18px rgb(0 0 0 / .38), inset 0 1px 0 rgb(255 255 255 / .18), 0 0 0 1px rgb(255 255 255 / .14);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+button.pointer-events-auto.rounded-full.bg-surface.shadow-lift.ring-1:hover { color: #fff; filter: brightness(1.12); }
+:root:not([data-theme="dark"]) .maplibregl-ctrl-group { border-radius: 14px; overflow: hidden; background: rgb(255 255 255 / .9); box-shadow: 0 14px 30px -14px rgb(15 20 29 / .3), 0 0 0 1px rgb(15 20 29 / .06); -webkit-backdrop-filter: var(--glass-blur-panel); backdrop-filter: var(--glass-blur-panel); }
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.absolute, .fixed).bg-surface, .bg-surface.lg\:h-dvh, button.pointer-events-auto.rounded-full.bg-surface, .maplibregl-ctrl-group { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main a.bg-surface[class*="rounded-"], :is(a, button, input[type="submit"], label).bg-brand { transition: none; }
+  main a.bg-surface[class*="rounded-"]:hover, :is(a, button).bg-brand:active { transform: none; }
+}
+
+/* ── Source typography (Rega24-3D-Glass-Design, final migration pass) ─────────────────────────────────
+   Latin scripts: DM Sans body, Plus Jakarta Sans headings with the source's tight display tracking.
+   Arabic-script locales (ckb, ar, fa): Vazirmatn for body and headings, no letter-spacing — as in the source.
+   Self-hosted @fontsource packages (OFL), no external font requests. */
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+h1, h2 { letter-spacing: -0.02em; }
+[dir="rtl"] body, [dir="rtl"] .figma, [dir="rtl"] .rega-home { font-family: var(--font-rtl); }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] .font-display { font-family: var(--font-rtl); letter-spacing: 0; }
+/* DM Sans is wider than the previous face: keep long category words ("Administration") on one line in the tiles. */
+[dir="ltr"] .rega-home .rh-tile { padding-inline: 2px; }
+[dir="ltr"] .rega-home .rh-tile-label { font-weight: 600; letter-spacing: -0.015em; }
+/* Phones under 360 px: slightly tighter tile spacing so Arabic-script labels (which cannot be hyphenated) fit. */
+@media (max-width: 359.98px) { .rega-home .rh-tiles { gap: 6px; } .rega-home .rh-tile { padding-inline: 2px; } }
+/* Owner reference 2026-12-02 (Rega24-banner, 1672 × 941 landscape): the approved banner is used 1:1. The text-free
+   master is split at row 132 so the real header and main landmarks share one composition: the header shows the
+   glass control bar (1672 × 132), the hero the rest (1672 × 809). Copy stays real, translatable HTML laid over the
+   painted title space and red pill, positioned in container units so it scales with the picture. No crop, no
+   distortion; the search panel below uses the same 1107 px width. */
+.rega-reference-header, .rega-reference-hero {
+  width: min(100%, 1107px);
+  margin-inline: auto;
+  background: #a9c4f5 url("/brand/rega24-home-banner.webp") center top / 100% auto no-repeat;
+}
+@media (max-width: 640px) {
+  .rega-reference-header, .rega-reference-hero { background-image: url("/brand/rega24-home-banner-1280.webp"); }
+}
+.rega-header.rega-reference-header { position: relative; aspect-ratio: 1672 / 132; }
+.rega-reference-header::after { display: none; }
+.rega-reference-controls { position: absolute; inset: 0; display: block; }
+.rega-reference-controls > :is(a, .rega-header-pill, .rega-header-menu) {
+  position: absolute;
+  top: 51.5%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: var(--control-width);
+  min-width: 44px;
+  height: 58%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+.rega-reference-controls > :is(a, .rega-header-menu) svg,
+.rega-reference-language-trigger svg { opacity: 0; }
+.rega-reference-updates { left: 9.5%; --control-width: 6.2%; }
+.rega-reference-controls > .rega-header-pill { left: 20.8%; --control-width: 12.6%; }
+.rega-reference-controls > .rega-header-menu { left: 80.6%; right: auto; --control-width: 8.6%; }
+.rega-reference-controls > .rega-header-menu:active { transform: translate(-50%, -50%); }
+.rega-reference-account { left: 90%; --control-width: 8.6%; }
+.rega-reference-controls > :is(.rega-header-menu, .rega-reference-account) { min-width: min(44px, 10vw); }
+.rega-reference-language > details { width: 100%; height: 100%; }
+.rega-reference-language > details > ul { max-height: calc(100dvh - min(7.9vw, 88px) - 18px); }
+.rega-reference-language > details > summary {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  cursor: pointer;
+  list-style: none;
+  border: 0;
+  background: transparent;
+}
+.rega-reference-language > details > summary:hover { background: transparent; }
+.rega-reference-language-trigger::-webkit-details-marker { display: none; }
+.rega-reference-language-trigger svg { position: absolute; right: 12%; }
+.rega-reference-language-trigger span {
+  position: absolute;
+  left: 36%;
+  width: 34%;
+  text-align: center;
+  color: transparent;
+}
+html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
+  background: linear-gradient(#c53437, #a60008);
+  color: #fff;
+  font-size: clamp(.5rem, 1.45vw, 1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  border-radius: 3px;
+}
+/* The menu hangs from the pill's right edge; below 900 px the pill sits too close to the left screen edge for the
+   224 px menu, so it opens from the pill's left edge instead. */
+@media (max-width: 900px) {
+  .rega-reference-language > details > ul { left: 0; right: auto; }
+}
+.rega-reference-hero {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1672 / 809;
+  background-position: center bottom;
+}
+.rega-reference-hero h1 { position: absolute; inset: 0; pointer-events: none; }
+.rega-reference-title, .rega-reference-cta, .rega-reference-lead {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding-inline: .5em;
+  text-align: center;
+  text-wrap: balance;
+  color: #0b1020;
+}
+.rega-reference-title {
+  inset: 0 8% auto;
+  height: 9.4%;
+  font-size: 4.65cqw;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.rega-reference-cta {
+  inset: 12.5% 29.9% auto;
+  height: 13.6%;
+  min-height: 24px;
+  border-radius: 999px;
+  color: white;
+  font-size: 4.45cqw;
+  font-weight: 800;
+  line-height: 1.1;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.rega-reference-lead {
+  inset: 27.6% 30% auto;
+  min-height: 10.6%;
+  font-size: max(2.05cqw, 7.5px);
+  font-weight: 650;
+  line-height: 1.45;
+}
+.rega-reference-controls :is(a, button, summary):focus-visible,
+.rega-reference-cta:focus-visible { outline: 3px solid #121526; outline-offset: 3px; }
+@media (forced-colors: active) {
+  .rega-reference-header, .rega-reference-hero { background-image: none; }
+  .rega-reference-controls > :is(a, .rega-header-menu) svg,
+  .rega-reference-language-trigger svg { opacity: 1; }
+  .rega-reference-language-trigger span { color: ButtonText; }
+  .rega-reference-hero { aspect-ratio: auto; padding: 1rem; }
+  .rega-reference-hero h1 { position: static; }
+  .rega-reference-hero :is(.rega-reference-title, .rega-reference-cta, .rega-reference-lead) {
+    position: static; height: auto; margin-block: .25rem;
+  }
+}
+.rega-banner {
+  --rb-red: #e2211c;
+  --rb-red-deep: #b4100c;
+  --rb-ink: #0b0f16;
+}
+.rega-banner .rb-inner {
+  container-type: inline-size;
+  width: min(100%, 1107px);
+  margin-inline: auto;
+  padding: 12px clamp(12px, 3vw, 28px);
+  background: #e7e8fb;
+}
+#home-search, #home-latest { scroll-margin-block-start: 16px; }
+
+/* Search — real form: submit button, keyword field, existing city selector. */
+.rega-banner .rb-search {
+  display: flex; align-items: center; gap: 1.2cqw; padding: 0.95cqw;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / .85);
+  background: linear-gradient(180deg, rgb(255 255 255 / .94) 0%, rgb(255 255 255 / .82) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgb(43 8 5 / .12), 0 1.8cqw 3.6cqw -1.6cqw rgb(43 8 5 / .45);
+}
+.rega-banner .rb-search-btn {
+  order: 3; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: max(11.5cqw, 56px); height: max(7.6cqw, 44px); border-radius: max(2.1cqw, 12px);
+  background: linear-gradient(180deg, #ef2a22 0%, var(--rb-red) 45%, var(--rb-red-deep) 100%);
+  color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 .8cqw 1.6cqw -.6cqw rgb(180 16 12 / .7);
+}
+.rega-banner .rb-search-btn svg { width: 4.2cqw; height: 4.2cqw; stroke-width: 2.2; }
+.rega-banner .rb-search-q {
+  order: 2; display: flex; align-items: center; gap: 1.2cqw; flex: 1 1 auto; min-width: 0; min-height: 44px; padding-inline: 1.6cqw;
+}
+.rega-banner .rb-search-input {
+  flex: 1 1 auto; min-width: 0; background: transparent; outline: none; border: 0;
+  font-size: 3.4cqw; font-weight: 600; color: var(--rb-ink);
+}
+.rega-banner .rb-search-input::placeholder { color: #6b7280; font-weight: 600; }
+.rega-banner .rb-search-q-icon { width: 4cqw; height: 4cqw; flex: 0 0 auto; color: #6b7280; }
+.rega-banner .rb-search-loc {
+  order: 1; display: flex; align-items: center; gap: 1cqw; flex: 0 0 auto; max-width: 38%;
+  min-height: 44px; padding-inline: 1.8cqw 1.4cqw; border-inline-start: 2px solid rgb(226 33 28 / .55);
+}
+.rega-banner .rb-search-loc > div { min-width: 0; }
+.rega-banner .rb-search-pin { width: 4cqw; height: 4cqw; flex: 0 0 auto; color: var(--rb-red); }
+.rega-banner .rb-search-select,
+.rega-banner .rb-search-loc select {
+  min-width: 0; border: 0; background: transparent; outline: none; appearance: none;
+  font-size: 3.4cqw; font-weight: 700; color: var(--rb-ink);
+}
+.rega-banner :is(.rb-search-q, .rb-search-loc):focus-within { outline: 2px solid var(--rb-red); outline-offset: 2px; border-radius: 999px; }
+
+/* Six glass category cards — real routes from the existing category system. */
+.rega-banner .rb-cards {
+  margin-top: 2.4cqw; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqw 2.7cqw;
+}
+.rega-banner .rb-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1cqw;
+  min-height: max(13.6cqw, 56px); padding: 1.4cqw 0.8cqw; border-radius: max(2.4cqw, 14px);
+  border: 1px solid rgb(255 255 255 / .85);
+  background: linear-gradient(180deg, rgb(255 255 255 / .80) 0%, rgb(255 255 255 / .58) 100%);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1.2cqw 2.4cqw -1.2cqw rgb(43 8 5 / .4);
+  color: var(--rb-ink); text-align: center;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.rega-banner .rb-card:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 1.8cqw 3cqw -1.2cqw rgb(43 8 5 / .5); }
+.rega-banner .rb-card svg { width: 6cqw; height: 6cqw; color: var(--rb-red); stroke-width: 2; }
+.rega-banner .rb-card-label { font-size: 3.2cqw; font-weight: 700; line-height: 1.35; }
+
+@media (min-width: 1024px) {
+  .rega-banner .rb-search { gap: 8px; padding: 7px; }
+  .rega-banner .rb-search-btn { width: 74px; height: 52px; border-radius: 14px; }
+  .rega-banner .rb-search-btn svg { width: 22px; height: 22px; }
+  .rega-banner .rb-search-input, .rega-banner .rb-search-loc select, .rega-banner .rb-search-select { font-size: 16px; }
+  .rega-banner :is(.rb-search-q-icon, .rb-search-pin) { width: 20px; height: 20px; }
+  .rega-banner .rb-search-q { gap: 10px; padding-inline: 14px; }
+  .rega-banner .rb-search-loc { gap: 8px; max-width: 40%; padding-inline: 14px 10px; }
+  .rega-banner .rb-cards { margin-top: 16px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .rega-banner .rb-card { min-height: 88px; gap: 8px; border-radius: 16px; padding: 10px 4px; }
+  .rega-banner .rb-card svg { width: 28px; height: 28px; }
+  .rega-banner .rb-card-label { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .rega-banner .rb-card { transition: none; } }
+
+/* The category tiles below used to ride up over the old dark hero; the banner ends on its own ribbon, so they sit under it. */
+.rega-home .rega-banner + .rh-tiles-band { margin-top: 16px; }
+
+/* City selector field inside the banner search (CityFilter keeps its own hidden select and form contract). */
+.rega-banner .rb-city-field {
+  display: flex; align-items: center; gap: .8cqw; width: 100%; min-width: 0; min-height: 44px;
+  background: transparent; border: 0; outline: none;
+  font-size: 3.4cqw; font-weight: 700; color: var(--rb-ink); text-align: start;
+}
+@media (min-width: 1024px) { .rega-banner .rb-city-field { font-size: 16px; gap: 6px; } }
+
+/* /dr control center: shared polish stays scoped to the dashboard and reuses Rega24 tokens. */
+.dr-content .border-line.bg-surface {
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dr-content :is(a, button, input, select, textarea) { scroll-margin-block: 1rem; }
+.dr-content :is(a, button):focus-visible,
+.dr-shell :is(a, button, input):focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .dr-content *, .dr-shell * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Inner pages keep the menu available without repeating the home banner. */
+.rega-header.rega-header-compact { position: relative; }
+.rega-header.rega-header-compact::after { display: none; }
+.rega-header-compact .rega-header-inner {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rega-header-compact .rega-header-row { justify-content: flex-end; min-height: 0; }
+.rega-header-compact .rega-header-controls { flex: 0 0 auto; }
+
+/* ---------- Home glass cards: Travel, SmartLife, Welcome (owner Canva design 2026-12-03) ----------
+   Scoped to .rg-glass-*; no global token changes. Text sits on a smoked glass panel (≥ 0.72 opacity) so white copy
+   keeps ≥ 4.5:1 on any part of the photo; without backdrop-filter the panel turns near-solid. */
+.rg-glass-grid { display: grid; gap: 0.75rem; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .rg-glass-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.rg-glass-grid > li { display: flex; }
+.rg-glass-card {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; text-decoration: none; color: #fff;
+  border-radius: 1.1rem; border: 1px solid rgb(255 255 255 / 0.6); background: #262a35;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 18px 40px -18px rgb(23 31 41 / 0.45), 0 4px 14px -6px rgb(23 31 41 / 0.18);
+  transition: transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s ease;
+}
+.rg-glass-photo { display: block; width: 100%; flex: 1 1 0; height: 0; min-height: 4.75rem; object-fit: cover; z-index: -1; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
+.rg-glass-panel {
+  position: relative; flex: 1 1 auto; margin-top: -1.5rem; flex: 0 0 auto; display: flex; flex-direction: column; gap: 0.25rem;
+  padding: 0.7rem 1rem 0.85rem; color: #fff; text-align: start;
+  background: linear-gradient(180deg, rgb(48 53 66 / 0.74), rgb(30 34 44 / 0.86));
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid rgb(255 255 255 / 0.35); border-start-start-radius: 1.5rem 0.9rem;
+}
+.rg-glass-panel::before { /* thin REGA-red sweep along the panel edge, as in the reference */
+  content: ""; position: absolute; inset: -1px auto auto 0; width: 46%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand) 60%, transparent); opacity: 0.9;
+}
+[dir="rtl"] .rg-glass-panel::before { inset: -1px 0 auto auto; background: linear-gradient(270deg, transparent, var(--brand) 60%, transparent); }
+.rg-glass-chip {
+  position: absolute; top: -1.45rem; inset-inline-start: 0.9rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border-radius: 0.8rem; color: #fff; background: rgb(255 255 255 / 0.2); border: 1px solid rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 10px 24px -10px rgb(0 0 0 / 0.45);
+}
+.rg-glass-title { margin-top: 1.1rem; font-size: 1.1rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); }
+.rg-glass-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.82rem; line-height: 1.45; color: rgb(255 255 255 / 0.9); margin-bottom: 0.4rem; }
+.rg-glass-btn {
+  margin-top: auto; padding-top: 0; align-self: flex-end; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.25rem; padding: 0.2rem 0.9rem;
+  border-radius: 999px; font-weight: 700; font-size: 0.85rem; color: #fff;
+  background: linear-gradient(180deg, #d9363d 0%, #b5161d 100%); border: 1px solid rgb(255 255 255 / 0.35);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.45) inset, 0 8px 20px -8px rgb(181 22 29 / 0.7);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.rg-glass-card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 26px 50px -20px rgb(23 31 41 / 0.55), 0 6px 18px -6px rgb(23 31 41 / 0.2); }
+.rg-glass-card:hover .rg-glass-photo { transform: scale(1.04); }
+.rg-glass-card:hover .rg-glass-btn { box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 12px 26px -8px rgb(181 22 29 / 0.8); }
+.rg-glass-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rg-glass-panel { background: rgb(30 34 44 / 0.94); }
+  .rg-glass-chip { background: rgb(30 34 44 / 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-glass-card, .rg-glass-photo, .rg-glass-btn { transition: none; }
+  .rg-glass-card:hover { transform: none; }
+  .rg-glass-card:hover .rg-glass-photo { transform: none; }
+}
+@media (max-width: 380px) { .rg-glass-photo { min-height: 4.25rem; } .rg-glass-title { font-size: 1.05rem; } }
+@media (min-width: 640px) and (max-width: 1023px) { .rg-glass-panel { padding-inline: 0.9rem; } }
+
+/* ── Settings hub (/settings): compact frosted list panels, silver icon wells, ruby switch ── */
+.rega-set-panel { border-radius: 22px; overflow: hidden; }
+.rega-set-panel :is(ul > li, details, button[role="switch"]) + :is(li, details, button[role="switch"]) { border-top: 1px solid var(--glass-hairline); }
+.rega-set-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; transition: background-color .15s ease; }
+.rega-set-row:hover { background-color: color-mix(in srgb, var(--brand) 4%, transparent); }
+.rega-set-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 16px; }
+.rega-set-icon { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 13px; color: var(--brand-text); }
+.rega-set-switch { position: relative; flex-shrink: 0; width: 46px; height: 28px; border-radius: 999px; background: rgb(15 20 29 / .14); box-shadow: inset 0 1px 3px rgb(15 20 29 / .14); transition: background .2s var(--glass-ease); }
+.rega-set-switch > span { position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px rgb(15 20 29 / .25); transition: transform .2s var(--glass-ease); }
+.rega-set-switch.is-on { background: var(--glass-ruby-fill); }
+.rega-set-switch.is-on > span { transform: translateX(18px); }
+[dir="rtl"] .rega-set-switch.is-on > span { transform: translateX(-18px); }
+:root[data-theme="dark"] .rega-set-panel { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+:root[data-theme="dark"] .rega-set-panel :is(ul > li, details, button[role="switch"]) + :is(li, details, button[role="switch"]) { border-color: var(--line); }
+:root[data-theme="dark"] .rega-set-icon.silver-icon-well { background: var(--surface-2); border-color: var(--line); box-shadow: none; }
+:root[data-theme="dark"] .rega-set-switch:not(.is-on) { background: rgb(255 255 255 / .18); }
+@media (prefers-reduced-motion: reduce) { .rega-set-switch, .rega-set-switch > span { transition: none; } }
+/* The summary already names the list: hide the switcher's own repeated "Language" caption inside the hub. */
+.rega-set-details > div > div > p:first-child { display: none; }
+
+/* ── Expert services (/care): compact floating glass tiles reuse the settings-hub wells ── */
+.rega-care-tile { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border-radius: 20px; }
+.rega-care-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rega-care-count { flex-shrink: 0; min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface-2); }
+.rega-care-count.is-live { color: #fff; background: var(--glass-ruby-fill); }
+:root[data-theme="dark"] .rega-care-tile { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: reduce) { .rega-care-tile.glass-panel-interactive:hover { transform: none; } }

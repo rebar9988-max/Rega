@@ -1,15 +1,12 @@
+import { testDatabaseClient } from "./database-client";
 import { encode, decode } from "fast-png";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { ADMIN, EMPLOYEE } from "./global-setup";
 import { reindexBusinessTree } from "../../src/lib/search-index";
 
-const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
-});
+const db = testDatabaseClient();
 const stamp = Date.now().toString(36);
 const uploadedBusinessIds: string[] = [];
 async function login(page: Page, who = ADMIN) {
@@ -225,7 +222,7 @@ test("directory and category pages share responsive cards and preserve Kurdish R
     expect(overflow).toBe(false);
   }
   // A shared link to an active country with no public listings retains its selection and honest empty state.
-  await page.goto("/en/businesses?country=IQ&city=");
+  await page.goto("/en/businesses/legal?country=IQ&city=");
   await expect(page.locator("#f-country")).toHaveValue("IQ");
   const geo = await (await page.request.get("/api/v1/geo?country=IQ")).json();
   expect(geo.data.countries.some((c:{code:string}) => c.code === "IQ")).toBe(true);
@@ -392,6 +389,9 @@ test("owner completes registration and real image upload; approval publishes and
   await expect(page.getByTestId("draft-saved")).toBeVisible({ timeout: 10000 });
   const stale = await page.context().newPage();
   await stale.goto(`/dr/businesses/${await page.locator("input[name=id]").inputValue()}`);
+  // Keep the stale draft open, then return to the tab where the owner edits.
+  // Background tabs can defer canvas.toBlob's encoding callback in Chromium.
+  await page.bringToFront();
   await page.getByTestId("wizard-next").click();
   await expect(page.getByTestId("wizard-step-2")).toHaveAttribute(
     "aria-current",
@@ -408,6 +408,8 @@ test("owner completes registration and real image upload; approval publishes and
   expect(logoUrl).toContain("/business-images/");
   const draftId = await page.locator("input[name=id]").inputValue();
   await expect.poll(async () => (await db.business.findUniqueOrThrow({where:{id:draftId}})).logoUrl).toBe(logoUrl);
+  // Removing asks for confirmation first.
+  page.once("dialog", (dialog) => { expect(dialog.message()).toBe("Dieses Bild entfernen?"); void dialog.accept(); });
   await page.getByTestId("business-image-logoUrl").getByRole("button", {name:"Bild entfernen",exact:true}).click();
   await expect.poll(async () => (await db.business.findUniqueOrThrow({where:{id:draftId}})).logoUrl).toBeNull();
   await page.getByTestId("upload-logoUrl").setInputFiles({name:"replaced.png",mimeType:"image/png",buffer:image});
@@ -418,7 +420,8 @@ test("owner completes registration and real image upload; approval publishes and
   await page.getByTestId("image-editor").getByRole("button", {name:"Bild bestätigen"}).click();
   await expect(page.getByTestId("image-editor")).toHaveCount(0);
   const photo = await page.locator("input[name=photoUrls]").inputValue();
-  expect((await db.media.findFirstOrThrow({where:{url:photo}})).mimeType).toBe("image/jpeg");
+  // The stored URL announces its smaller copies in its query (features/business-images/variants.ts); the Media row holds the plain URL.
+  expect((await db.media.findFirstOrThrow({where:{url:photo.split("?")[0]}})).mimeType).toBe("image/jpeg");
   await page.getByTestId("wizard-next").click();
   await expect(page.getByTestId("wizard-review")).toContainText(name);
   await page.getByTestId("submit-review").click();
@@ -446,8 +449,10 @@ test("owner completes registration and real image upload; approval publishes and
   expect(await db.business.findUnique({where:{id:rows[0].id},select:{name:true,status:true,verified:true,logoUrl:true}})).toEqual({name,status:"published",verified:true,logoUrl});
   await page.goto(`/de/businesses/legal?q=${encodeURIComponent(name)}&city=`);
   await expect(page.getByRole("main").getByRole("link", {name,exact:true})).toBeVisible();
-  await expect(page.locator(`main article img[src="${logoUrl}"]`)).toHaveCSS("object-fit","contain");
-  await expect(page.locator(`main article img[src="${logoUrl}"]`)).toHaveJSProperty("naturalWidth",512);
+  // The logo is the 512 px original as src; its smaller copy is offered in srcset for the small card box.
+  const logo = page.locator(`main article img[src="${logoUrl.split("?")[0]}"]`);
+  await expect(logo).toHaveCSS("object-fit","contain");
+  await expect(logo).toHaveAttribute("srcset", new RegExp(`-w160\\.png 160w, .*\\.png 512w$`));
   await adminCtx.close(); await stale.close();
 
 });

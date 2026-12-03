@@ -53,6 +53,8 @@ export default async function middleware(request: NextRequest) {
     pathname.startsWith("/api/") ||
     pathname.startsWith("/dr") ||
     pathname.startsWith("/owner-login") ||
+    pathname.startsWith("/go/") || // SmartLife affiliate redirect (src/app/go): not a localized page
+
     pathname.startsWith("/_next") ||
     pathname.startsWith("/fonts") ||
     pathname === "/favicon.ico" ||

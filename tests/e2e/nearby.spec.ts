@@ -1,6 +1,25 @@
+import { testDatabaseClient } from "./database-client";
 import { expect, test } from "./fixtures";
 
 const BERLIN = { latitude: 52.5201, longitude: 13.4049 };
+
+test("nearby excludes placeholder coordinates without hiding the business profile", async ({ request, page, context }) => {
+  const db = testDatabaseClient();
+  const location = await db.location.findFirstOrThrow({ where: { business: { slug: "kurdistan-rechtsberatung" }, isPrimary: true } });
+  try {
+    await db.location.update({ where: { id: location.id }, data: { latitude: 0, longitude: 0 } });
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 0.001, longitude: 0.001 });
+    await stubBasemap(page);
+    await page.goto("/de/nearby");
+    await page.getByTestId("nearby-locate").click();
+    await expect(page.getByTestId("nearby-empty")).toBeVisible();
+    expect((await request.get("/de/business/kurdistan-rechtsberatung")).status()).toBe(200);
+  } finally {
+    await db.location.update({ where: { id: location.id }, data: { latitude: location.latitude, longitude: location.longitude } });
+    await db.$disconnect();
+  }
+});
 
 test("nearby API: distance-sorted, radius-bounded, validated", async ({ request }) => {
   const res = await request.get("/api/v1/nearby?lat=52.52&lng=13.405&radius=10");
@@ -23,6 +42,7 @@ test("nearby API: distance-sorted, radius-bounded, validated", async ({ request 
 test.describe("with location permission", () => {
   test.use({ geolocation: BERLIN, permissions: ["geolocation"] });
   test("Near Me finds nearby businesses with distance, filters and map/list views", async ({ page }) => {
+    await stubBasemap(page);
     await page.goto("/de/nearby");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("In der Nähe");
     await page.getByTestId("nearby-locate").click();
@@ -49,6 +69,9 @@ test.describe("with location permission", () => {
     await page.getByTestId("nearby-view-map").click();
     const map = page.getByTestId("discovery-map");
     await expect(map).toHaveAttribute("data-status", "ready", { timeout: 20_000 });
+    // Quick filters and the locate button float over the map; the default radius chip is active.
+    await expect(page.getByTestId("nearby-chip-10")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("map-locate")).toBeVisible();
     const pin = map.getByRole("button", { name: "Kurdistan Rechtsberatung" });
     // Nearby businesses may be clustered: open clusters until the marker itself is shown.
     for (let i = 0; i < 6 && !(await pin.isVisible()); i++) {
@@ -61,7 +84,14 @@ test.describe("with location permission", () => {
     await expect(preview).toContainText("Kurdistan Rechtsberatung");
     await expect(preview).toContainText("Recht"); // category from the database
     await expect(preview.getByRole("link", { name: "Details ansehen" })).toHaveAttribute("href", "/de/business/kurdistan-rechtsberatung");
+    await expect(preview.getByRole("link", { name: "Route planen" })).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=/);
+    await expect(preview).toContainText("km entfernt");
     await expect(pin).toHaveAttribute("aria-pressed", "true");
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      const selectedCard = page.getByTestId("nearby-map-list").getByRole("button", { name: /Kurdistan Rechtsberatung/ });
+      await expect(selectedCard).toHaveAttribute("aria-pressed", "true");
+      await expect(selectedCard).toBeInViewport();
+    }
     await page.keyboard.press("Escape");
     await expect(preview).toHaveCount(0);
     // Keyboard: the marker is a real button.
@@ -76,6 +106,21 @@ test.describe("with location permission", () => {
       await expect(preview).toBeVisible();
       await page.keyboard.press("Escape");
     }
+    // Phones: the nearest results slide over the bottom of the map; a tap opens the preview.
+    if ((page.viewportSize()?.width ?? 0) < 1024) {
+      await page.getByTestId("nearby-carousel").getByRole("button", { name: /Kurdistan Rechtsberatung/ }).click();
+      await expect(preview).toContainText("Kurdistan Rechtsberatung");
+      await page.keyboard.press("Escape");
+    }
+    // Quick filter chips drive the same filters as the form (radius select, open now).
+    await page.getByTestId("nearby-chip-25").click();
+    await expect(page.getByTestId("nearby-radius")).toHaveValue("25");
+    await page.getByTestId("nearby-chip-open").click();
+    await expect(page.getByTestId("nearby-open")).toBeChecked();
+    await page.getByTestId("nearby-chip-all").click();
+    await expect(page.getByTestId("nearby-open")).not.toBeChecked();
+    await expect(page.getByTestId("nearby-radius")).toHaveValue("100");
+    await page.getByTestId("nearby-chip-10").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // Moving the map offers a new search there. (On touch screens one finger scrolls the page and two fingers move
     // the map, so this is exercised with a mouse on desktop.)
@@ -166,9 +211,7 @@ test.describe("without location permission", () => {
 });
 
 test("only published providers appear; draft and deleted ones never do", async ({ request }) => {
-  const { PrismaClient } = await import("@prisma/client");
-  const { PrismaPg } = await import("@prisma/adapter-pg");
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+  const prisma = testDatabaseClient();
   const slugs = ["e2e-nearby-draft", "e2e-nearby-deleted"];
   try {
     for (const [i, slug] of slugs.entries()) {
@@ -223,4 +266,34 @@ test.describe("location unavailable", () => {
     await page.getByTestId("nearby-city").selectOption({ label: "Berlin" });
     await expect(page.getByTestId("nearby-results")).toContainText("Kurdistan Rechtsberatung");
   });
+});
+
+
+test("GPS requests a fresh precise fix while network coordinates remain coarse", async ({ page }) => {
+  await stubBasemap(page);
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = (ok, _error, options) => {
+      (window as unknown as { gpsOptions: PositionOptions }).gpsOptions = options!;
+      ok({ coords: { latitude: 52.520123, longitude: 13.404987, accuracy: 5 }, timestamp: Date.now() } as GeolocationPosition);
+    };
+  });
+  await page.goto("/de/nearby");
+  const request = page.waitForRequest(r => r.url().includes("/api/v1/nearby?"));
+  await page.getByTestId("nearby-locate").click();
+  const url = new URL((await request).url());
+  expect(url.searchParams.get("lat")).toBe("52.52");
+  expect(url.searchParams.get("lng")).toBe("13.405");
+  expect(await page.evaluate(() => (window as unknown as { gpsOptions: PositionOptions }).gpsOptions)).toEqual({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+});
+
+test("address autocomplete selects a verified postcode and centers its marker", async ({ page }) => {
+  await stubBasemap(page);
+  await page.route("**/api/v1/address?*", route => route.fulfill({ json: { ok: true, data: [{ lat: 52.5201, lng: 13.4049, label: "10178 Berlin", street: "", houseNumber: "", postalCode: "10178", city: "Berlin", countryCode: "DE" }] } }));
+  await page.goto("/de/nearby");
+  const search = page.getByRole("combobox", { name: "Ort, Postleitzahl oder Adresse suchen" });
+  await search.fill("10178");
+  await expect(page.getByRole("option", { name: "10178 Berlin" })).toBeVisible();
+  await search.press("ArrowDown"); await search.press("Enter");
+  await expect(page.getByTestId("nearby-place")).toHaveText("10178 Berlin");
+  await expect(page.getByRole("img", { name: "10178 Berlin" })).toBeVisible();
 });

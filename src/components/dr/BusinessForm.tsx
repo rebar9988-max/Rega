@@ -4,20 +4,25 @@
  * Admin create/edit form: business details, address and a confirmed map location. Everything is validated again
  * on the server (saveBusinessAction); this component only helps the admin fill it in correctly.
  *
- * Owners use three steps: information/location, images, then review. All panels stay mounted.
+ * Owners use three steps: business and location, contact/hours/photos/social links, then review. All panels stay mounted.
  * Valid draft progress is saved through the existing server action; staff keep the single-page form.
  */
 import dynamic from "next/dynamic";
 import { useCallback, useActionState, useMemo, useRef, useState, useTransition, useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { TRANSPORT_TYPES } from "@/config/travel";
 import { LOCALES, LOCALE_META, localeSuffix, type Locale } from "@/config/locales";
 import { isValidCoordinate } from "@/lib/coordinates";
-import type { GeocodeHit } from "@/lib/geocoder-parse";
-import { geocodeAction, saveBusinessAction, type BusinessFormState } from "@/app/dr/businesses/actions";
-import { WEEK, type WeekDay } from "@/lib/opening-hours";
+import { AddressSearch } from "@/components/location/AddressSearch";
+import type { AddressResult } from "@/lib/address-result";
+import { isCompletePostalCode, type GeocodeHit, type PostalHit } from "@/lib/geocoder-parse";
+import { geocodeAction, postalLookupAction, saveBusinessAction, type BusinessFormState } from "@/app/dr/businesses/actions";
+import { parseOpeningHours, WEEK, type HoursMode, type HoursException, type WeekDay } from "@/lib/opening-hours";
 import { normalizeWhatsapp } from "@/lib/whatsapp";
 import { BusinessImageField } from "./BusinessImageField";
 import { PhotosField } from "./PhotosField";
+import { BusinessHoursEditor } from "./BusinessHoursEditor";
+import { HoursExceptionsEditor } from "./HoursExceptionsEditor";
 
 const LocationPicker = dynamic(() => import("./LocationPicker").then((m) => m.LocationPicker), {
   ssr: false,
@@ -27,24 +32,28 @@ const LocationPicker = dynamic(() => import("./LocationPicker").then((m) => m.Lo
 export type FormCity = { id: string; name: string; names: string[]; countryCode: string; lat: number | null; lng: number | null };
 export type FormInitial = {
   id?: string; name?: string; nameCkb?: string; categoryId?: string; description?: string; descriptionCkb?: string;
-  phone?: string; whatsapp?: string; email?: string; website?: string; addressLine1?: string; postalCode?: string; city?: string; countryCode?: string;
+  phone?: string; whatsapp?: string; email?: string; website?: string; instagramUrl?: string; snapchatUrl?: string; facebookUrl?: string; tiktokUrl?: string; addressLine1?: string; postalCode?: string; city?: string; countryCode?: string;
   latitude?: number | null; longitude?: number | null; coordsSource?: string | null; coordsVerified?: boolean;
   status?: string;
-  hours?: Partial<Record<WeekDay, string>>; logoUrl?: string | null; coverUrl?: string | null; photos?: string[];
+  hoursMode?: HoursMode; hours?: Partial<Record<WeekDay, string>>; holidaysClosed?: boolean; hoursExceptions?: HoursException[]; logoUrl?: string | null; coverUrl?: string | null; photos?: string[];
   /** Description per language (key = locale code; field name is description<Suffix>). */
   translations?: Partial<Record<Locale, string>>;
   languages?: string[];
+  /** Rega24Travel details (from the business tags). */
+  transportTypes?: string[]; serviceAreas?: string[];
 };
 
 const input = "min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-brand aria-[invalid=true]:border-brand";
 
-export function BusinessForm({ initial, categories, countries, cities, canPublish, storageReady, maxPhotos }: {
+export function BusinessForm({ initial, categories, countries, cities, canPublish, storageReady, maxPhotos, travelCategoryIds = [] }: {
   initial: FormInitial; categories: { id: string; name: string }[]; countries: { code: string; name: string }[];
   cities: FormCity[]; canPublish: boolean; storageReady: boolean; maxPhotos: number;
+  /** Categories of Rega24Travel: choosing one shows the transport types and service areas. */
+  travelCategoryIds?: string[];
 }) {
   const t = useTranslations("bizForm");
-  const td = useTranslations("days");
   const tm = useTranslations("map");
+  const tt = useTranslations("travel");
   const locale = useLocale() as Locale;
   const dir = LOCALE_META[locale].dir;
   const [state, formAction, saving] = useActionState<BusinessFormState, FormData>(saveBusinessAction, undefined);
@@ -75,6 +84,42 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
   const [confirmed, setConfirmed] = useState(Boolean(initial.coordsVerified));
   const [lookup, setLookup] = useState<{ status: "idle" | "hits" | "not_found" | "unavailable"; hits: GeocodeHit[] }>({ status: "idle", hits: [] });
   const [finding, startFinding] = useTransition();
+  /** Postal code -> area: the map flies there and the city is suggested (filled in when empty or filled by an earlier lookup). */
+  const [postalHit, setPostalHit] = useState<PostalHit | null>(null);
+  const [postalBusy, setPostalBusy] = useState(false);
+  const lookedUp = useRef(`${initial.countryCode ?? "DE"}:${(initial.postalCode ?? "").trim()}`);
+  const autoCity = useRef<string | null>(null);
+  const cityRef = useRef(city);
+  cityRef.current = city;
+  const citiesRef = useRef(cities);
+  citiesRef.current = cities;
+  useEffect(() => {
+    const code = postal.trim();
+    const key = `${country}:${code}`;
+    if (key === lookedUp.current) return;
+    if (!isCompletePostalCode(code, country)) { lookedUp.current = ""; setPostalHit(null); return; }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      lookedUp.current = key;
+      setPostalBusy(true);
+      try {
+        const res = await postalLookupAction({ postalCode: code, countryCode: country });
+        if (stale) return;
+        setPostalHit(res.ok ? res.hit : null);
+        if (res.ok && res.hit.place && (!cityRef.current.trim() || cityRef.current === autoCity.current)) {
+          const known = citiesRef.current.find((c) => c.countryCode === country && c.names.some((n) => n.toLocaleLowerCase() === res.hit.place.toLocaleLowerCase()));
+          autoCity.current = known?.name ?? res.hit.place;
+          setCity(autoCity.current);
+          setDirtyAt(Date.now());
+        }
+      } catch {
+        if (!stale) setPostalHit(null); // the lookup is a convenience: the form works without it
+      } finally {
+        if (!stale) setPostalBusy(false);
+      }
+    }, 500);
+    return () => { stale = true; clearTimeout(timer); setPostalBusy(false); };
+  }, [postal, country]);
   const [, startSubmit] = useTransition();
   const bad = (f: string) => state?.fields?.includes(f) || stepErrors.includes(f) || undefined;
   /** The business as far as it is saved: a draft saved from this form carries its id, so the next save updates it. */
@@ -132,8 +177,28 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
     if (n === 1) return [
       ...(name.trim().length < 2 ? ["name"] : []), ...(categoryId ? [] : ["categoryId"]),
       ...(address.trim().length < 3 ? ["addressLine1"] : []), ...(cityMatch ? [] : ["city"]), ...(country ? [] : ["countryCode"]),
-      ...(coordsOk && confirmed ? [] : ["latitude"]), ...(waResult && !waResult.ok ? ["whatsapp"] : []),
+      ...(coordsOk && confirmed ? [] : ["latitude"]),
     ];
+    if (n === 2 && formRef.current) {
+      const data = new FormData(formRef.current);
+      const hours = parseOpeningHours(Object.fromEntries([
+        ...WEEK.map((day) => [day, String(data.get(`hours_${day}`) ?? "")] as const),
+        ["mode", String(data.get("hoursMode") ?? "custom")] as const,
+      ]));
+      const socialDomains: Record<string, string> = { instagramUrl: "instagram.com", snapchatUrl: "snapchat.com", facebookUrl: "facebook.com", tiktokUrl: "tiktok.com" };
+      const invalidUrls = ["website", ...Object.keys(socialDomains)].filter((key) => {
+        const field = formRef.current?.elements.namedItem(key);
+        if (!(field instanceof HTMLInputElement) || !field.value) return false;
+        if (!field.validity.valid) return true;
+        const domain = socialDomains[key];
+        if (!domain) return false;
+        try {
+          const url = new URL(field.value);
+          return url.protocol !== "https:" || !(url.hostname === domain || url.hostname.endsWith(`.${domain}`));
+        } catch { return true; }
+      });
+      return [...(waResult && !waResult.ok ? ["whatsapp"] : []), ...(hours.ok ? [] : hours.invalid.map((day) => day === "mode" ? "hoursMode" : `hours_${day}`)), ...invalidUrls];
+    }
     return [];
   }
 
@@ -141,7 +206,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
     if (n === 3 && formRef.current) {
       const data = new FormData(formRef.current);
       setReviewImages([data.get("logoUrl"), data.get("coverUrl"), ...data.getAll("photoUrls")].filter((v): v is string => typeof v === "string" && v.startsWith("https://")));
-      setReviewContact([data.get("phone"),data.get("email"),data.get("whatsapp"),data.get("website")].filter((v): v is string => typeof v === "string" && Boolean(v)));
+      setReviewContact(["phone", "email", "whatsapp", "website", "instagramUrl", "snapchatUrl", "facebookUrl", "tiktokUrl"].map((key) => data.get(key)).filter((v): v is string => typeof v === "string" && Boolean(v)));
     }
     setStep(n);
     setStepErrors([]);
@@ -162,6 +227,32 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
     goTo((step + 1) as 2 | 3);
   }
 
+  const reverseVersion = useRef(0);
+  const [reverseResults, setReverseResults] = useState<AddressResult[]>([]);
+  function selectAddress(result: AddressResult) {
+    ++reverseVersion.current;
+    setReverseResults([]);
+    if (result.countryCode && countries.some(c => c.code === result.countryCode)) setCountry(result.countryCode);
+    setAddress([result.street, result.houseNumber].filter(Boolean).join(" "));
+    setPostal(result.postalCode);
+    setCity(result.city);
+    setPostalHit(null);
+    lookedUp.current = `${result.countryCode || country}:${result.postalCode}`;
+    place(result, "geocoded");
+    setDirtyAt(Date.now());
+  }
+  async function pickMap(v: { lat: number; lng: number }) {
+    place(v, "manual");
+    const version = ++reverseVersion.current;
+    setReverseResults([]);
+    try {
+      const response = await fetch(`/api/v1/address?${new URLSearchParams({ lat: String(v.lat), lng: String(v.lng) })}`);
+      if (!response.ok) return;
+      const body = await response.json();
+      if (version === reverseVersion.current) setReverseResults(body.data);
+    } catch { /* Coordinates remain usable when reverse lookup is unavailable. */ }
+  }
+
   function place(v: { lat: number; lng: number }, how: "geocoded" | "manual") {
     setLat(String(v.lat));
     setLng(String(v.lng));
@@ -171,7 +262,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
   function find() {
     startFinding(async () => {
-      const res = await geocodeAction({ addressLine1: address, postalCode: postal || undefined, city, countryCode: country });
+      const res = await geocodeAction({ addressLine1: address, postalCode: postal.trim() || undefined, city: city.trim() || undefined, countryCode: country });
       if (!res.ok) return setLookup({ status: res.reason === "not_found" ? "not_found" : "unavailable", hits: [] });
       setLookup({ status: "hits", hits: res.hits });
       const best = res.hits.find((h) => h.precision === "address") ?? res.hits[0];
@@ -182,7 +273,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
   return (
     <form
       ref={formRef}
-      className="space-y-8"
+      className="rega-business-form max-w-[800px] space-y-8"
       // The wizard checks each step itself (hidden steps would otherwise block the browser's own validation).
       noValidate={wizard}
       aria-busy={saving}
@@ -194,8 +285,10 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         data.set("draftRevision", String(dirtyAt));
         if (wizard && data.get("intent") === "submit") {
-          const missing = missingOn(1);
-          if (missing.length) { goTo(1); setStepErrors(missing); return; }
+          const basicMissing = missingOn(1);
+          if (basicMissing.length) { goTo(1); setStepErrors(basicMissing); return; }
+          const detailsMissing = missingOn(2);
+          if (detailsMissing.length) { goTo(2); setStepErrors(detailsMissing); return; }
         }
         startSubmit(() => formAction(data));
       }}
@@ -203,12 +296,13 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       {businessId && <input type="hidden" name="id" value={businessId} />}
       {wizard && (
         <nav aria-label={t("wizard.steps")}>
-          <ol className="flex flex-wrap gap-2 text-sm font-semibold" data-testid="wizard-steps">
+          {/* One row of three equal steps at every width (mobile first); done steps show a check, order follows dir (RTL mirrors). */}
+          <ol className="grid grid-cols-3 gap-2 text-xs font-semibold sm:text-sm" data-testid="wizard-steps">
             {([1, 2, 3] as const).map((n) => (
               <li key={n} aria-current={step === n ? "step" : undefined} data-testid={`wizard-step-${n}`}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${step === n ? "border-brand bg-brand-soft text-ink" : "border-line text-muted"}`}>
-                <span aria-hidden="true" className={`grid size-6 place-items-center rounded-full text-xs font-bold ${step === n ? "bg-brand text-brand-ink" : "bg-surface-2"}`}>{n}</span>
-                {t(`wizard.step${n}`)}
+                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center sm:flex-row sm:gap-2 ${step === n ? "border-brand bg-brand-soft text-ink" : n < step ? "border-line text-ink" : "border-line text-muted"}`}>
+                <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${step >= n ? "bg-brand text-brand-ink" : "bg-surface-2"}`}>{n < step ? "✓" : n}</span>
+                <span className="leading-tight">{t(`wizard.step${n}`)}</span>
               </li>
             ))}
           </ol>
@@ -220,7 +314,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       <div ref={panelRef} tabIndex={-1} className="grid gap-8 outline-none">
       <div hidden={!show(1)}>
-      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:grid-cols-2">
+      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
         <legend className="px-1 text-base font-bold">{t("sectionBasics")}</legend>
         <label className="flex flex-col gap-1 text-sm font-semibold">{t("name")}
           <input name="name" required minLength={2} maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={input} aria-invalid={bad("name")} />
@@ -246,14 +340,36 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
           </select>
         </label>
         </div>
-        <details className="sm:col-span-2 rounded-xl border border-line p-3"><summary className="cursor-pointer text-sm font-semibold">{t("optionalDetails")}</summary>
-        <label className="mt-3 flex flex-col gap-1 text-sm font-semibold sm:col-span-2">{t("description")}
+        {/* Rega24Travel details: always marked as sent, so a business leaving travel clears its transport details. */}
+        <input type="hidden" name="travelDetails" value="1" />
+        {travelCategoryIds.includes(categoryId) && (
+          <fieldset className="grid gap-3 rounded-xl border border-line p-3" data-testid="travel-details">
+            <legend className="px-1 text-sm font-bold">{tt("detailsTitle")}</legend>
+            <div>
+              <p className="mb-2 text-sm font-semibold">{tt("transportTypesLabel")}</p>
+              <div className="flex flex-wrap gap-2">
+                {TRANSPORT_TYPES.map((type) => (
+                  <label key={type} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                    <input type="checkbox" name="transportTypes" value={type} defaultChecked={initial.transportTypes?.includes(type)} className="size-4 accent-brand-control" />
+                    {tt(`transport.${type}`)}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="flex flex-col gap-1 text-sm font-semibold">{tt("serviceAreasLabel")}
+              <textarea name="serviceAreas" rows={2} maxLength={600} defaultValue={initial.serviceAreas?.join(", ")} placeholder={tt("serviceAreasPlaceholder")} className={`${input} py-2`} />
+              <span className="text-xs font-normal text-muted">{tt("serviceAreasHint")}</span>
+            </label>
+          </fieldset>
+        )}
+        <details className=" rounded-xl border border-line p-3"><summary className="cursor-pointer text-sm font-semibold">{t("optionalDetails")}</summary>
+        <label className="mt-3 flex flex-col gap-1 text-sm font-semibold ">{t("description")}
           <textarea name="description" rows={3} maxLength={8000} defaultValue={initial.description} className={`${input} py-2`} />
         </label>
-        <details className="rounded-xl border border-line px-4 py-3 sm:col-span-2" open={LOCALES.some((l) => initial.translations?.[l])}>
+        <details className="rounded-xl border border-line px-4 py-3 " open={LOCALES.some((l) => initial.translations?.[l])}>
           <summary className="cursor-pointer text-sm font-semibold">{t("translations")}</summary>
           <p className="mt-2 text-xs text-muted">{t("translationsHint")}</p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid gap-4 ">
             {LOCALES.map((l) => (
               <label key={l} className="flex flex-col gap-1 text-sm font-semibold" lang={LOCALE_META[l].htmlLang}>
                 <span>{t("descriptionIn", { language: LOCALE_META[l].nativeName })}</span>
@@ -262,12 +378,12 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
             ))}
           </div>
         </details>
-        <fieldset className="sm:col-span-2">
+        <fieldset className="">
           <legend className="mb-2 text-sm font-semibold">{t("languagesSpoken")}</legend>
           <div className="flex flex-wrap gap-2">
             {LOCALES.map((l) => (
               <label key={l} className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                <input type="checkbox" name="languages" value={l} defaultChecked={initial.languages?.includes(l)} className="size-4 accent-[var(--brand)]" />
+                <input type="checkbox" name="languages" value={l} defaultChecked={initial.languages?.includes(l)} className="size-4 accent-brand-control" />
                 <span lang={LOCALE_META[l].htmlLang}>{LOCALE_META[l].nativeName}</span>
               </label>
             ))}
@@ -277,10 +393,10 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </fieldset>
       </div>
 
-      <div hidden={!show(1)}>
-      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:grid-cols-2">
+      <div hidden={!show(2)}>
+      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
         <legend className="px-1 text-base font-bold">{t("sectionContact")}</legend>
-        <p className="text-xs text-muted sm:col-span-2">{t("publicContactHint")}</p>
+        <p className="text-xs text-muted ">{t("publicContactHint")}</p>
         <label className="flex flex-col gap-1 text-sm font-semibold">{t("phone")}
           <input name="phone" type="tel" dir="ltr" maxLength={50} defaultValue={initial.phone} className={input} />
         </label>
@@ -289,7 +405,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
             <input name="whatsapp" type="tel" dir="ltr" maxLength={50} placeholder="+49 178 1234567" value={wa} onChange={(e) => setWa(e.target.value)} className={input}
               aria-invalid={bad("whatsapp") || (waResult && !waResult.ok ? true : undefined)} aria-describedby="whatsapp-hint" data-testid="whatsapp" />
           </label>
-          <span id="whatsapp-hint" className={`text-xs ${waResult && !waResult.ok ? "font-semibold text-brand" : "text-muted"}`} data-testid="whatsapp-hint">
+          <span id="whatsapp-hint" className={`text-xs ${waResult && !waResult.ok ? "font-semibold text-brand-text" : "text-muted"}`} data-testid="whatsapp-hint">
             {waResult && !waResult.ok ? t("whatsappInvalid") : waResult?.ok ? t("whatsappSaved", { number: waResult.value }) : t("whatsappHint")}
           </span>
         </div>
@@ -306,12 +422,13 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       <div hidden={!show(1)} className="grid gap-8">
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
         <legend className="px-1 text-base font-bold">{t("sectionLocation")}</legend>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <AddressSearch country={country} onSelect={selectAddress} />
+        <div className="grid gap-4  lg:grid-cols-4">
           <label className="flex flex-col gap-1 text-sm font-semibold lg:col-span-2">{t("address")}
             <input name="addressLine1" required minLength={3} maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} className={input} aria-invalid={bad("addressLine1")} />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("postalCode")}
-            <input name="postalCode" maxLength={20} dir="ltr" value={postal} onChange={(e) => setPostal(e.target.value)} className={input} />
+            <input name="postalCode" maxLength={20} dir="ltr" autoComplete="postal-code" value={postal} onChange={(e) => setPostal(e.target.value)} className={input} aria-busy={postalBusy || undefined} data-testid="postal-code" />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("country")}
             <select name="countryCode" required value={country} onChange={(e) => setCountry(e.target.value)} className={input} aria-invalid={bad("countryCode")}>
@@ -326,8 +443,8 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
             <datalist id="city-options">{countryCities.map((c) => <option key={c.id} value={c.name} />)}</datalist>
           </div>
           <div className="flex items-end lg:col-span-2">
-            <button type="button" onClick={find} disabled={finding || address.trim().length < 3 || !city.trim()} data-testid="find-location"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand hover:bg-brand hover:text-brand-ink disabled:opacity-50">
+            <button type="button" onClick={find} disabled={finding || address.trim().length < 3 || !(city.trim() || postal.trim())} data-testid="find-location"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand-text hover:bg-brand hover:text-brand-ink disabled:opacity-50">
               <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
               {finding ? t("finding") : t("findLocation")}
             </button>
@@ -335,6 +452,15 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         </div>
 
         <div aria-live="polite">
+          {postalHit && (
+            <p data-testid="postal-match" className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm">
+              <bdi className="min-w-0 flex-1 font-semibold">{[postal.trim(), postalHit.place].filter(Boolean).join(" · ")}</bdi>
+              {postalHit.place && postalHit.place.toLocaleLowerCase() !== city.trim().toLocaleLowerCase() && (
+                <button type="button" data-testid="postal-use-city" className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold hover:border-brand hover:text-brand-text"
+                  onClick={() => { autoCity.current = postalHit.place; setCity(postalHit.place); setDirtyAt(Date.now()); }}>{t("useSuggestion")}</button>
+              )}
+            </p>
+          )}
           {(lookup.status === "not_found" || lookup.status === "unavailable") && (
             <p role="alert" data-testid="geocode-message" className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-ink">{lookup.status === "not_found" ? t("notFound") : t("geocodeUnavailable")}</p>
           )}
@@ -344,8 +470,8 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
               <ul className="space-y-2">
                 {lookup.hits.map((h, i) => (
                   <li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm">
-                    <span className="min-w-0 flex-1"><bdi>{h.label}</bdi> <span className={`ms-1 text-xs font-semibold ${h.precision === "address" ? "text-[oklch(0.45_0.12_150)]" : "text-brand"}`}>· {t(`precision_${h.precision}`)}</span></span>
-                    <button type="button" className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold hover:border-brand hover:text-brand" onClick={() => place(h, "geocoded")}>{t("useSuggestion")}</button>
+                    <span className="min-w-0 flex-1"><bdi>{h.label}</bdi> <span className={`ms-1 text-xs font-semibold ${h.precision === "address" ? "text-[oklch(0.45_0.12_150)]" : "text-brand-text"}`}>· {t(`precision_${h.precision}`)}</span></span>
+                    <button type="button" className="min-h-9 rounded-lg border border-line px-3 text-xs font-semibold hover:border-brand hover:text-brand-text" onClick={() => place(h, "geocoded")}>{t("useSuggestion")}</button>
                   </li>
                 ))}
               </ul>
@@ -355,9 +481,10 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
         <p className="text-sm text-muted">{t("pickerHint")}</p>
         {/* Mounted only while its step is on screen: a map created in a hidden box would have no size. */}
-        {show(1) && <LocationPicker value={value} fallbackCenter={cityCentre} onPick={(v) => place(v, "manual")} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
+        {show(1) && reverseResults.length > 0 && <div className="rounded-xl border border-line bg-surface p-3"><p className="text-sm">{t("useSuggestion")}</p>{reverseResults.map((result, i) => <button key={i} type="button" className="block min-h-11 w-full p-3 text-start text-sm hover:bg-brand-soft" onClick={() => selectAddress(result)}>{result.label}</button>)}</div>}
+        {show(1) && <LocationPicker value={value} focus={postalHit} fallbackCenter={cityCentre} onPick={pickMap} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 ">
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("latitude")}
             <input name="latitude" inputMode="decimal" dir="ltr" value={lat} onChange={(e) => { setLat(e.target.value); setSource("manual"); setConfirmed(false); }} className={input} aria-invalid={(coordsGiven && !coordsOk) || bad("latitude")} data-testid="lat" />
           </label>
@@ -365,33 +492,37 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
             <input name="longitude" inputMode="decimal" dir="ltr" value={lng} onChange={(e) => { setLng(e.target.value); setSource("manual"); setConfirmed(false); }} className={input} aria-invalid={(coordsGiven && !coordsOk) || bad("longitude")} data-testid="lng" />
           </label>
         </div>
-        {coordsGiven && !coordsOk && <p role="alert" className="text-sm font-semibold text-brand" data-testid="coords-invalid">{t("coordsInvalid")}</p>}
+        {coordsGiven && !coordsOk && <p role="alert" className="text-sm font-semibold text-brand-text" data-testid="coords-invalid">{t("coordsInvalid")}</p>}
         <input type="hidden" name="coordsSource" value={source} />
         <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
-          <input type="checkbox" name="coordsConfirmed" value="1" checked={confirmed} disabled={!coordsOk} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-[var(--brand)]" data-testid="confirm-location" />
+          <input type="checkbox" name="coordsConfirmed" value="1" checked={confirmed} disabled={!coordsOk} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-brand-control" data-testid="confirm-location" />
           <span><span className="font-semibold">{t("confirm")}</span><br /><span className="text-muted">{t("confirmHint")}</span></span>
         </label>
       </fieldset>
+      </div>
 
-      <details open={canPublish} className="rounded-[var(--radius-card)] border border-line bg-surface p-5"><summary className="cursor-pointer text-sm font-semibold">{t("sectionHours")}</summary>
+      <div hidden={!show(2)} className="grid gap-8">
+      <details open={canPublish || WEEK.some((day) => bad(`hours_${day}`))} className="rounded-[var(--radius-card)] border border-line bg-surface p-5"><summary className="cursor-pointer text-sm font-semibold">{t("sectionHours")}</summary>
       <fieldset className="mt-3 space-y-4">
         <legend className="sr-only">{t("sectionHours")}</legend>
-        <p className="text-sm text-muted" id="hours-hint">{t("hoursHint")}</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {WEEK.map((d) => (
-            <label key={d} className="flex flex-col gap-1 text-sm font-semibold">{td(d)}
-              <input name={`hours_${d}`} defaultValue={initial.hours?.[d] ?? ""} dir="ltr" maxLength={120} placeholder="09:00–17:00" inputMode="text" autoComplete="off"
-                className={input} aria-invalid={bad(`hours_${d}`)} aria-describedby="hours-hint" data-testid={`hours-${d}`} />
-            </label>
-          ))}
-        </div>
+        <BusinessHoursEditor initial={initial.hours} mode={initial.hoursMode} invalid={bad} />
+        <HoursExceptionsEditor initial={initial.hoursExceptions ?? []} holidaysClosed={Boolean(initial.holidaysClosed)} invalid={bad("hoursExceptions")} />
       </fieldset>
       </details>
 
       </div>
 
       <div hidden={!show(2)} className="grid gap-8">
-      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:grid-cols-2">
+      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="business-social-links">
+        <legend className="px-1 text-base font-bold">{t("socialLinks")}</legend>
+        <p className="text-sm text-muted">{t("socialLinksHint")}</p>
+        {(["instagram", "snapchat", "facebook", "tiktok"] as const).map((platform) => (
+          <label key={platform} className="flex flex-col gap-1 text-sm font-semibold">{t(platform)}
+            <input name={`${platform}Url`} type="url" dir="ltr" maxLength={300} placeholder={`https://www.${platform}.com/...`} defaultValue={initial[`${platform}Url`]} className={input} aria-invalid={bad(`${platform}Url`)} />
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
         <legend className="px-1 text-base font-bold">{t("sectionMedia")}</legend>
         <BusinessImageField name="logoUrl" label={t("logo")} initial={initial.logoUrl ?? ""} businessId={businessId} storageReady={storageReady} invalid={bad("logoUrl")} onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
         <BusinessImageField name="coverUrl" label={t("cover")} initial={initial.coverUrl ?? ""} businessId={businessId} storageReady={storageReady} invalid={bad("coverUrl")} wide onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
@@ -403,7 +534,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       {wizard && (
         <section aria-labelledby="review-title" className="rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="wizard-review">
           <h2 id="review-title" className="mb-3 text-base font-bold">{t("wizard.review")}</h2>
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-2 text-sm ">
             <div><dt className="text-muted">{t("name")}</dt><dd className="font-semibold"><bdi>{name}</bdi></dd></div>
             <div><dt className="text-muted">{t("category")}</dt><dd className="font-semibold"><bdi>{categories.find((c) => c.id === categoryId)?.name ?? "—"}</bdi></dd></div>
             <div><dt className="text-muted">{t("address")}</dt><dd className="font-semibold"><bdi>{[address, postal, city, countries.find((c) => c.code === country)?.name].filter(Boolean).join(", ") || "—"}</bdi></dd></div>
@@ -422,16 +553,16 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       <div className="flex flex-wrap gap-3">
         {wizard && step > 1 && (
-          <button type="button" onClick={() => goTo((step - 1) as 1 | 2)} disabled={saving || mediaBusy > 0} data-testid="wizard-back" className="min-h-11 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand disabled:opacity-60">{t("wizard.back")}</button>
+          <button type="button" onClick={() => goTo((step - 1) as 1 | 2)} disabled={saving || mediaBusy > 0} data-testid="wizard-back" className="min-h-12 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">{t("wizard.back")}</button>
         )}
         {wizard && step < 3 && (
-          <button type="button" onClick={next} disabled={saving || mediaBusy > 0} data-testid="wizard-next" className="min-h-11 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("wizard.next")}</button>
+          <button type="button" onClick={next} disabled={saving || mediaBusy > 0} data-testid="wizard-next" className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("wizard.next")}</button>
         )}
-        <button type="submit" name="intent" value={wizard && isDraft ? "draft" : "save"} disabled={saving || mediaBusy > 0 || (wizard && isDraft && name.trim().length < 2)} data-testid={wizard && isDraft ? "save-draft" : "save"} className="min-h-11 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand disabled:opacity-60">{wizard && isDraft ? t("wizard.saveDraft") : t("save")}</button>
+        <button type="submit" name="intent" value={wizard && isDraft ? "draft" : "save"} disabled={saving || mediaBusy > 0 || (wizard && isDraft && name.trim().length < 2)} data-testid={wizard && isDraft ? "save-draft" : "save"} className="min-h-12 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">{wizard && isDraft ? t("wizard.saveDraft") : t("save")}</button>
         {canPublish ? (
-          <button type="submit" name="intent" value="publish" disabled={saving || mediaBusy > 0} className="min-h-11 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("savePublish")}</button>
+          <button type="submit" name="intent" value="publish" disabled={saving || mediaBusy > 0} className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("savePublish")}</button>
         ) : (!wizard || step === 3) && (
-          <button type="submit" name="intent" value="submit" disabled={saving || mediaBusy > 0 || initial.status === "pending" || initial.status === "published"} data-testid="submit-review" className="min-h-11 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("submitReview")}</button>
+          <button type="submit" name="intent" value="submit" disabled={saving || mediaBusy > 0 || initial.status === "pending" || initial.status === "published"} data-testid="submit-review" className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("submitReview")}</button>
         )}
       </div>
     </form>

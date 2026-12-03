@@ -8,9 +8,12 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { PUBLIC_BUSINESS, businessInCategories, businessInCity, textWhere } from "@/lib/search-where";
 import { searchTokens } from "@/lib/text";
+import { parseSearchIntent } from "@/lib/search-intent";
+import { buildVocabulary, correctQuery, type Vocabulary } from "@/lib/search-correction";
 import { OFFER_LIMITS, activeOfferWhere } from "@/lib/offers";
 import { PER_PAGE } from "./params";
 import { descendantIds } from "@/lib/category-tree";
+import { TRAVEL_SCOPE_ID, transportSearchToken, travelCategoryIds, type TransportType } from "@/config/travel";
 import { MAJOR_CITY_SLUGS, rankSelectorCities, SELECTOR_CITY_LIMIT } from "@/lib/selector-cities";
 const skipTake = (page: number) => ({ skip: (page - 1) * PER_PAGE, take: PER_PAGE });
 const pageCount = (total: number) => Math.max(1, Math.ceil(total / PER_PAGE));
@@ -24,6 +27,20 @@ const businessCard = {
   locations: { where: { isPrimary: true, deletedAt: null, status: "active" }, take: 1, select: { city: cityInclude, countryCode: true, latitude: true, longitude: true } },
   _count: { select: { services: { where: { status: "published", deletedAt: null } } } },
 } satisfies Prisma.BusinessSelect;
+
+/**
+ * Home card: the listing card plus what its quick actions need (public phone, public WhatsApp, the primary location's
+ * coordinates and opening hours, so "open now" is computed in the visitor's browser and never goes stale in a cache).
+ */
+const homeCard = {
+  ...businessCard,
+  phone: true, whatsapp: true,
+  locations: {
+    where: { isPrimary: true, deletedAt: null, status: "active" }, take: 1,
+    select: { city: { select: { ...cityInclude.select, region: { select: { slug: true } } } }, countryCode: true, latitude: true, longitude: true, openingHours: true, phone: true },
+  },
+} satisfies Prisma.BusinessSelect;
+export type HomeBusinessData = Prisma.BusinessGetPayload<{ select: typeof homeCard }>;
 
 // ------------------------------------------------------------------ taxonomy
 
@@ -47,6 +64,8 @@ export const getCategories = cache(async () => {
 /** Germany is the current public market. Locale/language is intentionally independent from country. */
 export const DEFAULT_PUBLIC_COUNTRY_CODE = "DE";
 
+export { MARKET_COUNTRY_CODES } from "./markets";
+
 /**
  * Active cities for one country. `count` follows the currently relevant public-business filters so category pages
  * show useful per-city totals without leaking cities from other countries into the selector.
@@ -56,6 +75,8 @@ export const DEFAULT_PUBLIC_COUNTRY_CODE = "DE";
 export type CityScope = {
   countryCode?: string;
   categoryId?: string;
+  /** Category ids (already expanded) that bound the listing, e.g. Rega24Travel; `categoryId` narrows inside it. */
+  scope?: readonly string[];
   q?: string;
   verified?: "1";
 };
@@ -111,7 +132,7 @@ const cityNameSelect = {
  */
 export const listSelectorCities = cache(async (scope: CityScope = {}) => {
   const countryCode = (scope.countryCode ?? DEFAULT_PUBLIC_COUNTRY_CODE).toUpperCase();
-  const cats = scope.categoryId ? await categoryIds(scope.categoryId) : undefined;
+  const cats = await scopedCategoryIds(scope.categoryId, scope.scope);
   const businessWhere: Prisma.BusinessWhereInput = {
     ...PUBLIC_BUSINESS,
     ...textWhere(scope.q),
@@ -158,6 +179,24 @@ export const listSelectorCities = cache(async (scope: CityScope = {}) => {
   return rankSelectorCities([...byId.values()]);
 });
 
+/**
+ * Named showcase cities across countries (home page "popular cities"), in the given slug order, with `count` =
+ * published businesses that have an active location there. Bounded by the slug list; inactive cities/countries skipped.
+ */
+export const listCitiesBySlug = cache(async (slugs: readonly string[]) => {
+  if (slugs.length === 0) return [];
+  const rows = await prisma.city.findMany({
+    where: { isActive: true, slug: { in: [...slugs] }, country: { isActive: true } },
+    select: {
+      ...cityNameSelect,
+      country: { select: { code: true, nameEn: true, nameCkb: true, nameKmr: true, nameDe: true, nameFa: true, nameAr: true, nameTr: true } },
+      locations: { where: { status: "active", deletedAt: null, business: PUBLIC_BUSINESS }, distinct: "businessId", select: { businessId: true } },
+    },
+  });
+  const bySlug = new Map(rows.map(({ locations, ...city }) => [city.slug, { ...city, count: locations.length }] as const));
+  return slugs.flatMap((slug) => bySlug.get(slug) ?? []);
+});
+
 /** One active city by its public slug. Does not scan the full city table. */
 export const getCityBySlug = cache(async (slug: string) =>
   prisma.city.findFirst({ where: { slug, isActive: true }, select: cityNameSelect }),
@@ -166,12 +205,29 @@ export const getCityBySlug = cache(async (slug: string) =>
 /** A category filter also matches all of its sub-categories, at any depth. */
 async function categoryIds(id?: string): Promise<string[] | undefined> {
   if (!id) return undefined;
+  // "travel" is the Rega24Travel scope (both travel roots and every descendant), e.g. /nearby?category=travel.
+  if (id === TRAVEL_SCOPE_ID) return travelCategoryIds(await getCategories());
   return descendantIds(await getCategories(), id);
+}
+
+/** Category filter inside an optional scope: the filter's subtree, kept within the scope; or the whole scope. */
+async function scopedCategoryIds(id: string | undefined, scope: readonly string[] | undefined): Promise<string[] | undefined> {
+  const own = await categoryIds(id);
+  if (!scope) return own;
+  return own ? own.filter((c) => scope.includes(c)) : [...scope];
 }
 
 // ------------------------------------------------------------------ businesses
 
-export type BusinessQuery = { q?: string; category?: string; city?: string; verified?: "1"; country?: string; sort: "featured" | "rating" | "newest" | "name"; page: number };
+export type BusinessQuery = {
+  q?: string; category?: string; city?: string; verified?: "1"; country?: string; sort: "featured" | "rating" | "newest" | "name"; page: number;
+  /** Expanded category ids that bound the result (Rega24Travel). Absent = the whole directory. */
+  scope?: readonly string[];
+  /** Postal code prefix (PLZ) of an active location. */
+  postalCode?: string;
+  /** Declared transport type (Rega24Travel business detail, stored as a tag in the search text). */
+  transport?: TransportType;
+};
 
 const businessOrder = {
   featured: [{ featured: "desc" }, { ratingAvg: "desc" }, { name: "asc" }],
@@ -181,10 +237,15 @@ const businessOrder = {
 } satisfies Record<BusinessQuery["sort"], Prisma.BusinessOrderByWithRelationInput[]>;
 
 export async function listBusinesses(query: BusinessQuery) {
-  const cats = await categoryIds(query.category);
+  const cats = await scopedCategoryIds(query.category, query.scope);
   const where: Prisma.BusinessWhereInput = {
     ...PUBLIC_BUSINESS,
-    AND: [...(textWhere(query.q).AND ?? []), ...(query.country ? [{ locations: { some: { status: "active", deletedAt: null, countryCode: query.country, ...(query.city ? { cityId: query.city } : {}) } } }] : [])],
+    AND: [
+      ...(textWhere(query.q).AND ?? []),
+      ...(query.country ? [{ locations: { some: { status: "active", deletedAt: null, countryCode: query.country, ...(query.city ? { cityId: query.city } : {}) } } }] : []),
+      ...(query.postalCode ? [{ locations: { some: { status: "active", deletedAt: null, postalCode: { startsWith: query.postalCode } } } }] : []),
+      ...(query.transport ? [{ searchText: { contains: transportSearchToken(query.transport) } }] : []),
+    ],
     ...(query.verified ? { verified: true } : {}),
     ...(cats ? businessInCategories(cats) : {}),
     ...(query.city ? businessInCity(query.city) : {}),
@@ -198,11 +259,17 @@ export async function listBusinesses(query: BusinessQuery) {
 
 export type BusinessCardData = Awaited<ReturnType<typeof listBusinesses>>["items"][number];
 
+/** Published listing cards for known ids (in no particular order); unpublished or deleted ids are simply absent. */
+export async function businessCardsByIds(ids: string[]): Promise<BusinessCardData[]> {
+  if (ids.length === 0) return [];
+  return prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, id: { in: ids.slice(0, 500) } }, select: businessCard });
+}
+
 export const getBusiness = cache(async (slug: string) =>
   prisma.business.findFirst({
     where: { slug, ...PUBLIC_BUSINESS },
     select: {
-      ...businessCard, email: true, phone: true, whatsapp: true, photos: true, website: true, coverUrl: true, tags: true, updatedAt: true,
+      ...businessCard, email: true, phone: true, whatsapp: true, photos: true, website: true, instagramUrl: true, snapchatUrl: true, facebookUrl: true, tiktokUrl: true, coverUrl: true, tags: true, updatedAt: true,
       // Only offers that are running right now (switch on, started, not ended); the page also re-checks the clock in the browser.
       offers: {
         where: activeOfferWhere(new Date()),
@@ -218,7 +285,8 @@ export const getBusiness = cache(async (slug: string) =>
       locations: {
         where: { status: "active", deletedAt: null },
         orderBy: { isPrimary: "desc" },
-        select: { id: true, label: true, addressLine1: true, addressLine2: true, postalCode: true, countryCode: true, latitude: true, longitude: true, phone: true, email: true, openingHours: true, isPrimary: true, city: cityInclude },
+        // The region (state) decides regional public holidays for the opening status.
+        select: { id: true, label: true, addressLine1: true, addressLine2: true, postalCode: true, countryCode: true, latitude: true, longitude: true, phone: true, email: true, openingHours: true, isPrimary: true, city: { select: { ...cityInclude.select, region: { select: { slug: true } } } } },
       },
     },
   }),
@@ -305,24 +373,96 @@ export type SearchType = "all" | "businesses" | "services" | "locations";
 
 export async function searchAll({ q, type, page }: { q: string; type: SearchType; page: number }) {
   const empty = { items: [], total: 0, pages: 1, page } as const;
-  if (searchTokens(q).length === 0) return { businesses: empty, services: empty, locations: empty };
+  if (searchTokens(q).length === 0) return { businesses: empty, services: empty, locations: empty, openNow: false, correctedTo: null };
   const want = (t: SearchType) => type === "all" || type === t;
-  const [businesses, services, locations] = await Promise.all([
-    want("businesses") ? listBusinesses({ q, sort: "featured", page }) : empty,
-    want("services") ? listServices({ q, sort: "featured", page }) : empty,
-    want("locations") ? listLocations({ q, page }) : empty,
-  ]);
-  return { businesses, services, locations };
+  // "… open now" in the text: the remaining words are searched and only businesses open right now are listed
+  // (opening hours belong to businesses, so services and locations are not part of this answer).
+  const intent = parseSearchIntent(q);
+  const run = async (text: string) => {
+    if (intent.openNow) {
+      const businesses = want("businesses") ? await listOpenBusinesses(text, page) : empty;
+      return { businesses, services: empty, locations: empty, openNow: true };
+    }
+    const [businesses, services, locations] = await Promise.all([
+      want("businesses") ? listBusinesses({ q: text, sort: "featured", page }) : empty,
+      want("services") ? listServices({ q: text, sort: "featured", page }) : empty,
+      want("locations") ? listLocations({ q: text, page }) : empty,
+    ]);
+    return { businesses, services, locations, openNow: false };
+  };
+  const text = intent.openNow ? intent.text : q;
+  const res = await run(text);
+  const found = (r: Awaited<ReturnType<typeof run>>) => r.businesses.total + r.services.total + r.locations.total > 0;
+  // Nothing found: one retry with misspelled words replaced by the closest words of public listings ("did you mean").
+  if (!found(res) && page === 1 && searchTokens(text).length > 0) {
+    const correction = correctQuery(text, await searchVocabulary());
+    if (correction) {
+      const fixed = await run(correction.query);
+      // The open-now words stay in the corrected query, so tabs and pages keep the filter.
+      if (found(fixed)) return { ...fixed, correctedTo: [correction.query, ...(intent.intentWords ?? [])].join(" ") };
+    }
+  }
+  return { ...res, correctedTo: null };
+}
+
+/** Rows per table read into the correction vocabulary (public records only). */
+const VOCABULARY_ROWS = 2000;
+const VOCABULARY_TTL_MS = 5 * 60_000;
+let vocabularyCache: { at: number; value: Promise<Vocabulary> } | null = null;
+
+/**
+ * Words of the search texts of public businesses, services and locations, for typo correction. Kept per Worker
+ * isolate for a few minutes (like the edge cache), so a zero-result search does not re-read the index each time.
+ */
+function searchVocabulary(): Promise<Vocabulary> {
+  const now = Date.now();
+  if (vocabularyCache && now - vocabularyCache.at < VOCABULARY_TTL_MS) return vocabularyCache.value;
+  const value = Promise.all([
+    prisma.business.findMany({ where: PUBLIC_BUSINESS, select: { searchText: true }, take: VOCABULARY_ROWS }),
+    prisma.service.findMany({ where: { status: "published", deletedAt: null, business: PUBLIC_BUSINESS }, select: { searchText: true }, take: VOCABULARY_ROWS }),
+    prisma.location.findMany({ where: { status: "active", deletedAt: null, business: PUBLIC_BUSINESS }, select: { searchText: true }, take: VOCABULARY_ROWS }),
+  ]).then((tables) => buildVocabulary(tables.flat().map((r) => r.searchText)));
+  vocabularyCache = { at: now, value };
+  // A failed read is not kept: the next search tries again.
+  value.catch(() => { if (vocabularyCache?.value === value) vocabularyCache = null; });
+  return value;
+}
+
+/** Upper bound of matching businesses checked against their opening hours per open-now search. */
+const OPEN_NOW_CANDIDATES = 300;
+
+/**
+ * Public businesses matching `q` that are open right now at one of their active locations, in each location's own
+ * timezone. Unknown hours never count as open. Same ranking as the normal search; one page of cards is then read.
+ */
+async function listOpenBusinesses(q: string, page: number) {
+  const { isOpenNow } = await import("@/lib/geo");
+  const candidates = await prisma.business.findMany({
+    where: { ...PUBLIC_BUSINESS, ...textWhere(q) },
+    orderBy: [...businessOrder.featured, { id: "asc" }],
+    take: OPEN_NOW_CANDIDATES,
+    select: { id: true, locations: { where: { status: "active", deletedAt: null }, select: { openingHours: true, countryCode: true, city: { select: { region: { select: { slug: true } } } } } } },
+  });
+  const now = new Date();
+  const ids = candidates.filter((b) => b.locations.some((l) => isOpenNow(l.openingHours, l.countryCode, now, l.city?.region?.slug) === true)).map((b) => b.id);
+  const { skip, take } = skipTake(page);
+  const pageIds = ids.slice(skip, skip + take);
+  const cards = pageIds.length ? await prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, id: { in: pageIds } }, select: businessCard }) : [];
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const items = pageIds.flatMap((id) => byId.get(id) ?? []);
+  return { items, total: ids.length, pages: pageCount(ids.length), page };
 }
 
 export const getHomeData = cache(
   async () => {
-    const [businesses, services, locations, featured, latest, newServices] = await Promise.all([
+    const [businesses, services, locations, featured, latest, topRated, newServices] = await Promise.all([
       prisma.business.count({ where: PUBLIC_BUSINESS }),
       prisma.service.count({ where: { status: "published", deletedAt: null, business: PUBLIC_BUSINESS } }),
       prisma.location.count({ where: { status: "active", deletedAt: null, business: PUBLIC_BUSINESS } }),
-      prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, featured: true }, orderBy: [{ ratingAvg: "desc" }], take: 6, select: businessCard }),
-      prisma.business.findMany({ where: PUBLIC_BUSINESS, orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }], take: 4, select: businessCard }),
+      prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, featured: true }, orderBy: [{ ratingAvg: "desc" }, { id: "asc" }], take: 4, select: homeCard }),
+      prisma.business.findMany({ where: PUBLIC_BUSINESS, orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }], take: 4, select: homeCard }),
+      // Top rated: only businesses with real reviews.
+      prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, ratingCount: { gt: 0 } }, orderBy: [...businessOrder.rating, { id: "asc" }], take: 4, select: homeCard }),
       prisma.service.findMany({
         where: { status: "published", deletedAt: null, business: PUBLIC_BUSINESS },
         orderBy: [{ createdAt: "desc" }],
@@ -333,7 +473,7 @@ export const getHomeData = cache(
         },
       }),
     ]);
-    return { stats: { businesses, services, locations }, featured, latest, newServices };
+    return { stats: { businesses, services, locations }, featured, latest, topRated, newServices };
   },
 );
 
@@ -378,7 +518,8 @@ export async function nearbyBusinesses(query: NearbyQuery) {
     take: NEARBY_CANDIDATES,
     select: {
       id: true, addressLine1: true, postalCode: true, countryCode: true, latitude: true, longitude: true, phone: true, openingHours: true,
-      city: cityInclude,
+      // The region (state) decides regional public holidays for the open-now state; it is not part of the response.
+      city: { select: { ...cityInclude.select, region: { select: { slug: true } } } },
       business: {
         select: {
           id: true, slug: true, name: true, nameCkb: true, nameKmr: true, nameAr: true, nameTr: true, logoUrl: true, coverUrl: true, verified: true, ratingAvg: true, ratingCount: true,
@@ -393,8 +534,9 @@ export async function nearbyBusinesses(query: NearbyQuery) {
   const nearest = new Map<string, ReturnType<typeof toItem>>();
   function toItem(r: (typeof rows)[number]) {
     const distance = distanceKm(query, { lat: r.latitude!, lng: r.longitude! });
-    const { openingHours, business: { services, category, ...business }, ...rest } = r;
-    return { ...rest, business, category: category ?? services[0]?.category ?? null, distanceKm: Math.round(distance * 100) / 100, openNow: isOpenNow(openingHours, r.countryCode) };
+    const { openingHours, city: cityRow, business: { services, category, ...business }, ...rest } = r;
+    const { region, ...city } = cityRow ?? { region: null };
+    return { ...rest, city: cityRow ? city : null, business, category: category ?? services[0]?.category ?? null, distanceKm: Math.round(distance * 100) / 100, openNow: isOpenNow(openingHours, r.countryCode, undefined, region?.slug) };
   }
   for (const r of rows) {
     const item = toItem(r);

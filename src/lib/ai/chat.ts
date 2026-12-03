@@ -6,8 +6,9 @@ import "server-only";
 import { log } from "@/lib/logger";
 import { GatewayError } from "./errors";
 import { getGateway, isAiConfigured, dailyBudgetAllows } from "./runtime";
-import { prisma } from "@/lib/db";
+import { BUDGET_KEYS, BUDGET_PROVIDER, utcDay } from "./budget";
 import { serverEnv } from "@/lib/env";
+import { prisma } from "@/lib/db";
 import { contextOf, searchService } from "@/lib/search/postgres";
 import { getTranslations } from "next-intl/server";
 import type { SearchHit } from "@/lib/search/types";
@@ -43,6 +44,10 @@ const SYSTEM_PROMPTS: Record<string, string> = {
   ar: "أنت REGA AI، مساعد منصة REGA. أجب بالعربية. استخدم بيانات REGA المقدمة فقط. إذا لم تتوفر المعلومة، قل بوضوح إنها غير متوفرة.",
   fa: "تو REGA AI هستی، دستیار پلتفرم REGA. به فارسی پاسخ بده. فقط از داده‌های ارائه‌شدهٔ REGA استفاده کن. اگر اطلاعاتی در آن‌ها نیست، به‌روشنی بگو که نمی‌دانی.",
   tr: "Sen REGA AI'sın, REGA platformunun asistanı. Türkçe yanıt ver. Yalnızca verilen REGA verilerini kullan. Bilgi yoksa açıkça bilmediğini söyle.",
+  fr: "Tu es REGA AI, l’assistant de la plateforme REGA. Réponds en français. Utilise uniquement les données REGA fournies. Si l’information n’y figure pas, dis clairement que tu ne sais pas.",
+  sv: "Du är REGA AI, assistenten för REGA-plattformen. Svara på svenska. Använd endast de REGA-data som tillhandahålls. Om informationen inte finns där, säg tydligt att du inte vet.",
+  nl: "Je bent REGA AI, de assistent van het REGA-platform. Antwoord in het Nederlands. Gebruik alleen de aangeleverde REGA-gegevens. Staat de informatie er niet in, zeg dan duidelijk dat je het niet weet.",
+  it: "Sei REGA AI, l’assistente della piattaforma REGA. Rispondi in italiano. Usa solo i dati REGA forniti. Se l’informazione non c’è, di’ chiaramente che non lo sai.",
 };
 
 const RULES =
@@ -56,15 +61,17 @@ export class AiNotConfiguredError extends Error {
   }
 }
 
-/** Daily request budget shared by every server instance (counted in AiUsageDaily), plus the per-instance guard. */
+/**
+ * Read-only pre-check of the shared budget (today's atomic model-attempt reservations) plus the per-instance guard.
+ * The gateway still reserves one unit before every provider call; this only avoids work when the day is used up.
+ * Fail closed: without readable accounting no model is called.
+ */
 async function budgetAllows(): Promise<boolean> {
   if (!dailyBudgetAllows()) return false;
   try {
-    const day = new Date(new Date().toISOString().slice(0, 10));
-    const used = await prisma.aiUsageDaily.aggregate({ where: { day }, _sum: { requests: true } });
+    const used = await prisma.aiUsageDaily.aggregate({ where: { day: utcDay(new Date()), provider: BUDGET_PROVIDER, model: BUDGET_KEYS.modelAttempts }, _sum: { requests: true } });
     return (used._sum.requests ?? 0) < serverEnv().AI_DAILY_LIMIT;
   } catch {
-    // An isolate-local limit cannot enforce the shared budget when accounting is unavailable.
     log.warn("ai.budget.unavailable");
     return false;
   }

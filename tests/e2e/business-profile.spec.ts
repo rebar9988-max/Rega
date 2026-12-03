@@ -32,9 +32,10 @@ test("small phones (320, 375, 430 px) keep every action reachable without sidewa
     for (const locale of ["ckb", "de"]) {
       await page.goto(`/${locale}/business/kurdistan-rechtsberatung`);
       expect(await overflowX(page), `${locale} @${width}`).toBeLessThanOrEqual(0);
-      // In RTL an overflowing header is not scrollable but cut off at the left edge: the logo must be fully on screen.
-      const logo = await page.locator("header").getByRole("link", { name: "REGA Platform" }).boundingBox();
-      expect(logo && logo.x >= 0 && logo.x + logo.width <= width, `logo ${locale} @${width}`).toBeTruthy();
+      // In RTL an overflowing header is not scrollable but cut off at the left edge, so the header's own control must
+      // be fully on screen. Owner instruction 2026-11-21: below 768 px that control is the menu key, not the brand.
+      const menu = await page.locator("header .rega-header-menu").boundingBox();
+      expect(menu && menu.x >= 0 && menu.x + menu.width <= width, `menu ${locale} @${width}`).toBeTruthy();
       for (const action of await page.getByTestId("business-actions").locator("a, button").all()) {
         const box = await action.boundingBox();
         expect(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `${locale} @${width}`).toBeTruthy();
@@ -71,9 +72,50 @@ test("share copies the page link where the device has no share sheet", async ({ 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/de\/business\/zagros-restaurant$/);
 });
 
-test("directions open the map app for the business's location", async ({ page }) => {
+test("directions offer the map apps with the business destination filled in, no location request", async ({ page, context }) => {
+  await context.clearPermissions();
+  for (const locale of ["de", "ckb"]) {
+    await page.goto(`/${locale}/business/kurdistan-rechtsberatung`);
+    await page.getByTestId("directions-button").click();
+    const menu = page.getByTestId("directions-menu");
+    await expect(menu).toBeVisible();
+    await expect(menu.getByTestId("directions-google")).toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=52.52,13.405");
+    await expect(menu.getByTestId("directions-apple")).toHaveAttribute("href", "https://maps.apple.com/?daddr=52.52,13.405");
+    await expect(menu.getByTestId("directions-waze")).toHaveAttribute("href", "https://waze.com/ul?ll=52.52,13.405&navigate=yes");
+    await expect(menu.getByTestId("directions-google")).toHaveAttribute("target", "_blank");
+    // The menu stays on screen in RTL and LTR.
+    const box = await menu.boundingBox();
+    const width = page.viewportSize()!.width;
+    expect(box && box.x >= 0 && box.x + box.width <= width, locale).toBeTruthy();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  }
+});
+
+test("the address is shown once, next to the actions", async ({ page }) => {
   await page.goto("/de/business/kurdistan-rechtsberatung");
-  const directions = page.getByTestId("directions-button");
-  await expect(directions).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/(dir|search)\//);
-  await expect(directions).toHaveAttribute("target", "_blank");
+  await expect(page.getByTestId("business-address")).toContainText("Karl-Marx-Allee 12");
+  await expect(page.locator("article").getByText("Karl-Marx-Allee 12")).toHaveCount(1);
+});
+
+test("save keeps the business on this device and the saved page lists and removes it (RTL and LTR)", async ({ page }) => {
+  for (const locale of ["ckb", "de"]) {
+    await page.goto(`/${locale}/business/zagros-restaurant`);
+    await page.evaluate(() => window.localStorage.removeItem("rega-saved"));
+    await page.reload();
+    const save = page.getByTestId("business-actions").getByTestId("save-button");
+    await expect(page.getByTestId("saved-link")).toHaveCount(0);
+    await save.click();
+    await expect(save.getByRole("status")).not.toHaveText("");
+    expect(await page.evaluate(() => window.localStorage.getItem("rega-saved"))).toBe('["zagros-restaurant"]');
+    await page.getByTestId("saved-link").click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/saved$`));
+    const list = page.getByTestId("saved-list");
+    await expect(list.locator("li")).toHaveCount(1);
+    await expect(list.locator('a[href$="/business/zagros-restaurant"]')).toBeVisible();
+    expect(await overflowX(page), locale).toBeLessThanOrEqual(0);
+    await list.getByRole("button").click();
+    await expect(page.getByTestId("saved-empty")).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem("rega-saved"))).toBeNull();
+  }
 });

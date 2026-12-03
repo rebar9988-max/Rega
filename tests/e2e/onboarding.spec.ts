@@ -34,9 +34,9 @@ async function fillOwnerSteps(page: Page, name: string, opts: { german?: boolean
     await page.getByLabel("Deutsch", { exact: true }).check();
   }
   await page.getByLabel("Straße und Hausnummer").fill("Oranienstraße 1");
-  await page.getByLabel("Land").selectOption("DE");
+  await page.locator('select[name="countryCode"]').selectOption("DE");
   await page.getByLabel("Stadt", { exact: true }).fill("Berlin");
-  await page.getByLabel("Postleitzahl").fill("10999");
+  await page.getByLabel("Postleitzahl", { exact: true }).fill("10999");
   await page.getByTestId("find-location").click();
   await expect(page.getByTestId("geocode-hits")).toBeVisible();
   await page.getByTestId("confirm-location").check();
@@ -58,10 +58,12 @@ test("for-business page: free statement, steps, verified explanation, register C
   await expect(page).toHaveURL(/\/de\/register\?next=%2Fdr%2Fbusinesses%2Fnew$/);
 });
 
-test("header 'add listing' goes to /for-business when logged out", async ({ page }) => {
+test("header menu opens /for-business when logged out", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/de");
-  await expect(page.locator("header").locator('a[href="/de/for-business"]').first()).toBeVisible();
+  await page.getByRole("button", { name: "Menü" }).click();
+  await page.getByRole("dialog").locator('a[href="/de/for-business"]').click();
+  await expect(page).toHaveURL(/\/de\/for-business$/);
 });
 
 test("registration validates: terms are required, passwords must match and be long enough", async ({ page }) => {
@@ -191,7 +193,9 @@ test("owner wizard: Next needs a confirmed map pin, Back keeps what was typed, t
   await page.getByTestId("wizard-back").click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);
   await expect(page.getByLabel("Straße und Hausnummer")).toHaveValue("Oranienstraße 1");
-  // Step 3: a WhatsApp number must be a real international number.
+  // Step 2 (contact): a WhatsApp number must be a real international number.
+  await page.getByTestId("wizard-next").click();
+  await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
   await page.getByTestId("whatsapp").fill("https://evil.example/x");
   await expect(page.getByTestId("whatsapp-hint")).toContainText("gültige Nummer");
   await page.getByTestId("save-draft").click();

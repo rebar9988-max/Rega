@@ -3,9 +3,8 @@ import { expect, test } from "./fixtures";
 test("business list shows published demo businesses and filters by text", async ({ page }) => {
   await page.goto("/de/businesses");
   await expect(page.getByRole("link", { name: "Zagros Restaurant" })).toBeVisible();
-  await page.getByRole("searchbox").first().fill("rechtsberatung");
-  await page.getByRole("button", { name: "Anwenden" }).click();
-  await expect(page).toHaveURL(/q=rechtsberatung/);
+  // /businesses has no own search bar (owner request 2026-11-15); a text query in the URL still filters.
+  await page.goto("/de/businesses?q=rechtsberatung");
   await expect(page.getByRole("link", { name: "Kurdistan Rechtsberatung" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Zagros Restaurant" })).toHaveCount(0);
 });
@@ -25,8 +24,9 @@ test("business detail: content, contact actions, structured data", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kurdistan Rechtsberatung");
   await expect(page.getByRole("link", { name: "Anrufen – Kurdistan Rechtsberatung", exact: true })).toHaveAttribute("href", /^tel:\+?\d+$/);
   // One location button, opening the device's map app; the contact card does not repeat the header's call button.
-  await expect(page.getByTestId("directions-button")).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\//);
-  await expect(page.getByTestId("directions-button")).toHaveAttribute("rel", /noopener/);
+  await page.getByTestId("directions-button").click();
+  await expect(page.getByTestId("directions-google")).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\//);
+  await expect(page.getByTestId("directions-google")).toHaveAttribute("rel", /noopener/);
   await expect(page.getByRole("complementary").getByRole("link", { name: "Anrufen", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Website besuchen" })).toHaveAttribute("rel", /noopener/);
   const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => JSON.parse(t));
@@ -54,7 +54,10 @@ test("service list → service detail → provider", async ({ page }) => {
 
 test("locations page lists cities and filters by city", async ({ page }) => {
   await page.goto("/de/locations");
-  await page.getByRole("link", { name: /^Berlin/ }).click();
+  const form = page.locator("main form[role=search]");
+  await form.getByRole("button", { name: /^Stadt/ }).click();
+  await page.getByRole("dialog").getByRole("listbox").getByRole("option", { name: /^Berlin/ }).click();
+  await form.getByRole("button", { name: "Anwenden" }).click();
   await expect(page).toHaveURL(/city=/);
   await expect(page.getByRole("link", { name: "Kurdistan Rechtsberatung" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Zagros Restaurant" })).toHaveCount(0);
@@ -69,6 +72,22 @@ test("unified search: tabs, hint for short queries, results", async ({ page }) =
   await page.getByRole("link", { name: "in Unternehmen" }).click();
   await expect(page).toHaveURL(/type=businesses/);
   await expect(page.getByRole("heading", { name: "Dienstleistungen" })).toHaveCount(0);
+});
+
+test("search corrects typos to words of public listings and never guesses wildly", async ({ page }) => {
+  // German UI, Latin typo (swapped letters): results for the corrected word with a visible notice.
+  await page.goto("/de/search?q=zagrso");
+  await expect(page.getByTestId("search-corrected")).toContainText("zagros");
+  await expect(page.getByRole("link", { name: "Zagros Restaurant" }).first()).toBeVisible();
+  // Sorani UI, Sorani typo (س typed as ز).
+  await page.goto(`/ckb/search?q=${encodeURIComponent("زاگرۆز")}`);
+  await expect(page.getByTestId("search-corrected")).toContainText("زاگرۆس");
+  // A correctly spelled word is not "corrected"; nonsense finds nothing and suggests nothing.
+  await page.goto("/de/search?q=zagros");
+  await expect(page.getByTestId("search-corrected")).toHaveCount(0);
+  await page.goto("/de/search?q=qxzvwplk");
+  await expect(page.getByTestId("search-corrected")).toHaveCount(0);
+  await expect(page.getByText("0 Ergebnisse")).toBeVisible();
 });
 
 test("home search form: what + where (city) navigate to filtered businesses", async ({ page }) => {
@@ -98,8 +117,30 @@ test("draft businesses are never public", async ({ request }) => {
 });
 
 test("directory: sort applies on change and keeps the other filters", async ({ page }) => {
-  await page.goto("/de/businesses?q=e");
-  await page.getByLabel("Sortieren nach").selectOption("name");
-  await expect(page).toHaveURL((url) => url.searchParams.get("sort") === "name" && url.searchParams.get("q") === "e");
+  for (const path of ["/de/businesses?q=e", "/de/businesses/legal?q=e"]) {
+    await page.goto(path);
+    await page.getByLabel("Sortieren nach").selectOption("name");
+    await expect(page).toHaveURL((url) => url.searchParams.get("sort") === "name" && url.searchParams.get("q") === "e");
+  }
   await expect(page.getByRole("switch", { name: "Nur verifizierte" })).toBeVisible();
+});
+
+test("no redundant controls: one search, one category control, one submit per directory; categories once on home", async ({ page }) => {
+  for (const path of ["/de/businesses", "/ckb/businesses", "/de/businesses/legal"]) {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    // /businesses: no search bar or filters panel at all (owner request 2026-11-15); category pages keep exactly one.
+    const n = path.endsWith("/legal") ? 1 : 0;
+    await expect(main.locator("form[role=search]")).toHaveCount(n);
+    await expect(main.locator('button[type=submit], input[type=submit]')).toHaveCount(n);
+    await expect(main.locator("#dir-filters-title")).toHaveCount(n);
+    await expect(main.getByTestId("category-navigation")).toHaveCount(1);
+    await expect(main.locator('select[name="category"]')).toHaveCount(0);
+  }
+  await page.goto("/de/locations");
+  await expect(page.getByRole("main").locator("input[type=search]")).toHaveCount(1);
+  await page.goto("/de");
+  // Category tiles are the home page's one category list (no second row of the same categories).
+  await expect(page.locator("main ul.rh-tiles")).toHaveCount(1);
+  await expect(page.locator("main .rh-explore")).toHaveCount(0);
 });

@@ -1,5 +1,8 @@
 "use server";
 
+import { databaseTransaction } from "@/lib/database-transaction";
+
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -9,7 +12,7 @@ import { requirePermission } from "@/lib/auth-helpers";
 import { writeAudit } from "@/lib/audit";
 import { can, type Permission } from "@/lib/rbac";
 import { businessFormSchema, saveBusiness } from "@/lib/business-admin";
-import { geocodeAddress, type GeocodeOutcome } from "@/lib/geocoder";
+import { geocodeAddress, lookupPostalCode, type GeocodeOutcome, type PostalOutcome } from "@/lib/geocoder";
 import { addCreatorAsMember, assertBusinessAccess } from "@/lib/business-access";
 import { reindexBusinessTree } from "@/lib/search-index";
 import { getTranslations } from "next-intl/server";
@@ -70,7 +73,7 @@ export async function updateBusiness(formData: FormData): Promise<void> {
   const canPublish = can(user.role, "business.publish");
 
   await assertBusinessAccess(user, id);
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await databaseTransaction(async (tx) => {
     await lockBusiness(tx, id);
     const before = await tx.business.findFirst({ where: { id, deletedAt: null }, select: { ...publicationSelect, featured: true } });
     if (!before || (intent === "reject" && before.status !== "pending")) return null;
@@ -123,9 +126,9 @@ const recordSchema = z.object({ id: z.string().min(1).max(64), back: z.string().
  */
 export async function deleteBusiness(formData: FormData): Promise<void> {
   const { id, back } = recordSchema.parse({ id: formData.get("id"), back: formData.get("back") || undefined });
-  const user = await requirePermission("business.delete");
+  const user = await requirePermission("business.remove");
   await assertBusinessAccess(user, id);
-  const done = await prisma.$transaction(async (tx) => {
+  const done = await databaseTransaction(async (tx) => {
     await lockBusiness(tx, id);
     const before = await tx.business.findFirst({ where: { id, deletedAt: null }, select: { status: true, verified: true, featured: true, categoryId: true, archivedAt: true } });
     if (!before) return false; // already deleted or unknown: a repeated request changes nothing
@@ -144,9 +147,9 @@ export async function deleteBusiness(formData: FormData): Promise<void> {
 /** Undo a delete: the listing comes back hidden; "Show again" then applies the normal publication rules. */
 export async function recoverBusiness(formData: FormData): Promise<void> {
   const { id, back } = recordSchema.parse({ id: formData.get("id"), back: formData.get("back") || undefined });
-  const user = await requirePermission("business.delete");
+  const user = await requirePermission("business.remove");
   await assertBusinessAccess(user, id);
-  const done = await prisma.$transaction(async (tx) => {
+  const done = await databaseTransaction(async (tx) => {
     await lockBusiness(tx, id);
     const before = await tx.business.findFirst({ where: { id, deletedAt: { not: null } }, select: { status: true, archivedAt: true } });
     if (!before) return false;
@@ -182,7 +185,7 @@ export type BusinessFormState = {
 /** Create / edit form. Validation, permissions and publish rules all run here, on the server. */
 export async function saveBusinessAction(_prev: BusinessFormState, formData: FormData): Promise<BusinessFormState> {
   const user = await requirePermission("business.write");
-  const parsed = businessFormSchema.safeParse({ ...Object.fromEntries(formData), languages: formData.getAll("languages"), photoUrls: formData.getAll("photoUrls") });
+  const parsed = businessFormSchema.safeParse({ ...Object.fromEntries(formData), languages: formData.getAll("languages"), photoUrls: formData.getAll("photoUrls"), transportTypes: formData.getAll("transportTypes") });
   if (!parsed.success) return { error: "invalid", fields: [...new Set(parsed.error.issues.map((i) => String(i.path[0])))] };
   const input = parsed.data;
   if (input.id) await assertBusinessAccess(user, input.id);
@@ -211,7 +214,12 @@ export async function saveBusinessAction(_prev: BusinessFormState, formData: For
 const geocodeSchema = z.object({
   addressLine1: z.string().trim().min(3).max(300),
   postalCode: z.string().trim().max(20).optional(),
-  city: z.string().trim().min(1).max(120),
+  city: z.string().trim().max(120).optional(),
+  countryCode: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
+}).refine((v) => Boolean(v.city || v.postalCode));
+
+const postalSchema = z.object({
+  postalCode: z.string().trim().min(3).max(20).regex(/^[A-Za-z\d][A-Za-z\d -]*$/),
   countryCode: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
 });
 
@@ -221,4 +229,12 @@ export async function geocodeAction(input: z.input<typeof geocodeSchema>): Promi
   const parsed = geocodeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "not_found" };
   return geocodeAddress(parsed.data);
+}
+
+/** Postal code -> area centre and place name (moves the map there and suggests the city; nothing is saved). */
+export async function postalLookupAction(input: z.input<typeof postalSchema>): Promise<PostalOutcome> {
+  await requirePermission("business.write");
+  const parsed = postalSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, reason: "not_found" };
+  return lookupPostalCode(parsed.data.postalCode, parsed.data.countryCode);
 }

@@ -45,8 +45,21 @@ export const SECTIONS: readonly SectionDef[] = [
   { key: "home", path: "", icon: "home", order: 0, enabled: true, header: true, mobile: true, sitemap: true },
   { key: "businesses", path: "/businesses", icon: "store", order: 10, enabled: true, header: true, mobile: true, footer: "explore", sitemap: true, search: true, assistant: true },
   { key: "services", path: "/services", icon: "wrench", order: 20, enabled: true, header: true, mobile: true, footer: "explore", sitemap: true, search: true, assistant: true },
+  // Rega24Travel: discovery entry over the same directory (config/travel.ts). Reached from its home category tile;
+  // deliberately not added to header, menu or footer, so the existing navigation stays exactly as it is.
+  { key: "travel", path: "/travel", icon: "plane", order: 25, enabled: true, sitemap: true },
+  // SmartLife (verified partner offers, disclosed affiliate links) and Welcome (newcomer guides): reached from their own
+  // pages and from each other; like travel, deliberately not added to header, menu or footer.
+  { key: "smartlife", path: "/smartlife", icon: "spark", order: 26, enabled: true, sitemap: true },
+  { key: "welcome", path: "/welcome", icon: "book", order: 27, enabled: true, sitemap: true },
+  // Projects & Services: plan a project, find professionals, request and compare quotes (reuses Smart Request). Like travel/smartlife, not in header, menu or footer.
+  { key: "projects", path: "/projects", icon: "wrench", order: 28, enabled: true, sitemap: true },
+  // Expert services: remote medical consultation, online pharmacy, home visits, legal and professional services in one
+  // section. Providers are existing businesses, verified by the owner in /dr/care (licence required for regulated ones).
+  { key: "care", path: "/care", icon: "stethoscope", order: 29, enabled: true, mobile: true, sitemap: true },
   { key: "locations", path: "/locations", icon: "pin", order: 30, enabled: true, mobile: true, footer: "explore", sitemap: true, search: true },
   { key: "nearby", path: "/nearby", icon: "compass", order: 40, enabled: true, header: true, mobile: true, footer: "explore", sitemap: true },
+  { key: "smartRequest", path: "/smart-request", icon: "spark", order: 45, enabled: true, mobile: true },
   { key: "ai", path: "/ai", icon: "spark", order: 50, enabled: true, header: true, mobile: true, footer: "more", sitemap: true },
   // Content sections built on the shared Listing core (features/content). Switch one off with SECTIONS_DISABLED=jobs (or enabled: false): it disappears from nav, footer, sitemap and returns 404.
   { key: "jobs", path: "/jobs", icon: "briefcase", order: 60, enabled: false, content: true, header: true, mobile: true, footer: "explore", sitemap: true, assistant: true, note: "Hidden until launch" },
@@ -55,6 +68,8 @@ export const SECTIONS: readonly SectionDef[] = [
   { key: "about", path: "/about", icon: "info", order: 90, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "forBusiness", path: "/for-business", icon: "store", order: 95, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "register", path: "/register", order: 97, enabled: true, sitemap: true },
+  // Settings & information hub: language, light/dark, help, legal and official profiles in one page (menu sheet only).
+  { key: "settings", path: "/settings", icon: "settings", order: 99, enabled: true, mobile: true },
   { key: "contact", path: "/contact", icon: "mail", order: 100, enabled: true, mobile: true, footer: "more", sitemap: true },
   // Legal pages (Phase 1): linked from the footer of every page.
   { key: "impressum", path: "/impressum", order: 200, enabled: true, footer: "legal", sitemap: true },

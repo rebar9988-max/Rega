@@ -1,3 +1,4 @@
+import { readTravelTags } from "@/config/travel";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,10 +10,10 @@ import { businessReadiness, publicationSelect } from "@/lib/business-publication
 import type { Locale } from "@/i18n/locales";
 import { BusinessForm } from "@/components/dr/BusinessForm";
 import { isStorageConfigured } from "@/lib/env";
-import { hoursRows } from "@/lib/opening-hours";
+import { closedOnHolidays, hoursMode, hoursExceptions, hoursRows } from "@/lib/opening-hours";
 import { assertBusinessAccess } from "@/lib/business-access";
 import { BusinessTeam } from "@/components/dr/BusinessTeam";
-import { MAX_PHOTOS } from "@/lib/business-admin";
+import { GALLERY_PHOTOS } from "@/lib/business-admin";
 import { offerState } from "@/lib/offers";
 import { formOptions } from "../form-options";
 import { BusinessActions } from "../BusinessActions";
@@ -69,7 +70,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
                 <DrIcon name={visibility === "public" ? "view" : "hide"} className="size-3.5" />{t(`businessVisibility.${visibility}`)}
               </span>
               <span data-testid="staff-verification" className="inline-flex items-center gap-1 text-muted">{b.verified && <DrIcon name="check" className="size-3.5 text-[oklch(0.62_0.15_150)]" />}{b.verified ? t("businesses.verified") : t("businessModeration.unverified")}</span>
-              {b.featured && <span className="inline-flex items-center gap-1 font-semibold text-brand"><DrIcon name="pin" className="size-3.5" />{t("drAdmin.pinned")}</span>}
+              {b.featured && <span className="inline-flex items-center gap-1 font-semibold text-brand-text"><DrIcon name="pin" className="size-3.5" />{t("drAdmin.pinned")}</span>}
             </div>
           </div>
         </div>
@@ -81,7 +82,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
           )}
           <BusinessActions
             b={{ id: b.id, name: b.name, slug: b.slug, status: b.status, verified: b.verified, featured: b.featured, deleted: false, isPublic: false }}
-            rights={{ manages: true, canPublish: can(user.role, "business.publish"), canPin: can(user.role, "business.pin"), canDelete: can(user.role, "business.delete") }}
+            rights={{ manages: true, canPublish: can(user.role, "business.publish"), canPin: can(user.role, "business.pin"), canDelete: can(user.role, "business.remove") }}
             back={`/dr/businesses/${b.id}`} locale={locale} showEdit={false} />
         </div>
       </header>
@@ -108,7 +109,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
             const done = !readiness.missing.includes(k);
             return (
               <li key={k} className="flex items-center gap-2" data-done={done}>
-                <span aria-hidden="true" className={`grid size-5 place-items-center rounded-full text-xs font-bold ${done ? "bg-[oklch(0.9_0.08_150)] text-[oklch(0.35_0.1_150)]" : "bg-brand-soft text-brand"}`}>{done ? "✓" : "!"}</span>
+                <span aria-hidden="true" className={`grid size-5 place-items-center rounded-full text-xs font-bold ${done ? "bg-[oklch(0.9_0.08_150)] text-[oklch(0.35_0.1_150)]" : "bg-brand-soft text-brand-text"}`}>{done ? "✓" : "!"}</span>
                 {t(`bizForm.req_${k}`)}
               </li>
             );
@@ -121,11 +122,15 @@ export default async function EditBusiness({ params, searchParams }: { params: P
         initial={{
           id: b.id, name: b.name, nameCkb: b.nameCkb ?? undefined, categoryId: b.categoryId ?? undefined,
           description: b.description ?? undefined, phone: b.phone ?? undefined, whatsapp: b.whatsapp ?? undefined, email: b.email ?? undefined, website: b.website ?? undefined,
+          instagramUrl: b.instagramUrl ?? undefined, snapchatUrl: b.snapchatUrl ?? undefined, facebookUrl: b.facebookUrl ?? undefined, tiktokUrl: b.tiktokUrl ?? undefined,
           addressLine1: loc?.addressLine1, postalCode: loc?.postalCode ?? undefined, countryCode: loc?.countryCode ?? "DE",
           city: loc?.city ? localize({ ...loc.city, name: loc.city.nameEn }, "name", locale).text : undefined,
           latitude: loc?.latitude, longitude: loc?.longitude, coordsSource: loc?.coordsSource, coordsVerified: Boolean(loc?.coordsVerifiedAt),
+          hoursMode: hoursMode(loc?.openingHours),
           hours: Object.fromEntries(hoursRows(loc?.openingHours).map((r) => [r.day, r.value])),
+          holidaysClosed: closedOnHolidays(loc?.openingHours), hoursExceptions: hoursExceptions(loc?.openingHours),
           logoUrl: b.logoUrl, coverUrl: b.coverUrl, photos: b.photos, status: b.status, languages: b.languages,
+          transportTypes: readTravelTags(b.tags).transport, serviceAreas: readTravelTags(b.tags).areas,
           translations: {
             ckb: b.descriptionCkb ?? undefined, kmr: b.descriptionKmr ?? undefined, de: b.descriptionDe ?? undefined, ar: b.descriptionAr ?? undefined, tr: b.descriptionTr ?? undefined,
             ...Object.fromEntries(b.translations.flatMap((x) => (x.description ? [[x.locale, x.description]] : []))),
@@ -134,13 +139,13 @@ export default async function EditBusiness({ params, searchParams }: { params: P
         {...options}
         canPublish={can(user.role, "business.publish")}
         storageReady={isStorageConfigured()}
-        maxPhotos={MAX_PHOTOS}
+        maxPhotos={GALLERY_PHOTOS}
       />
 
       <section aria-labelledby="biz-services" className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="business-services">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="biz-services" className="text-base font-bold">{t("dashboard.services")}</h2>
-          {can(user.role, "service.write") && <Link href={`/dr/services/new?business=${b.id}`} className="inline-flex min-h-10 items-center rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand hover:bg-brand hover:text-brand-ink">+ {t("svcForm.new")}</Link>}
+          {can(user.role, "service.write") && <Link href={`/dr/services/new?business=${b.id}`} className="inline-flex min-h-10 items-center rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand-text hover:bg-brand hover:text-brand-ink">+ {t("svcForm.new")}</Link>}
         </div>
         {services.length === 0 ? <p className="text-sm text-muted">{t("svcForm.noneYet")}</p> : (
           <ul className="divide-y divide-line">
@@ -148,7 +153,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <bdi className="font-semibold">{s.nameCkb && locale === "ckb" ? s.nameCkb : s.name}</bdi>
                 <span className="flex items-center gap-3"><span className="text-muted">{t(`status.${s.status}`)}</span>
-                  {can(user.role, "service.write") && <Link href={`/dr/services/${s.id}`} className="font-semibold text-brand hover:underline">{t("bizForm.edit")}</Link>}</span>
+                  {can(user.role, "service.write") && <Link href={`/dr/services/${s.id}`} className="font-semibold text-brand-text hover:underline">{t("bizForm.edit")}</Link>}</span>
               </li>
             ))}
           </ul>
@@ -158,7 +163,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
       <section aria-labelledby="biz-offers" className="mt-8 rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="business-offers">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2 id="biz-offers" className="text-base font-bold">{t("offerForm.sectionOffers")}</h2>
-          <Link href={`/dr/offers/new?business=${b.id}`} className="inline-flex min-h-10 items-center rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand hover:bg-brand hover:text-brand-ink" data-testid="new-offer">+ {t("offerForm.new")}</Link>
+          <Link href={`/dr/offers/new?business=${b.id}`} className="inline-flex min-h-10 items-center rounded-xl border-2 border-brand px-4 text-sm font-bold text-brand-text hover:bg-brand hover:text-brand-ink" data-testid="new-offer">+ {t("offerForm.new")}</Link>
         </div>
         {offers.length === 0 ? <p className="text-sm text-muted">{t("offerForm.noneYet")}</p> : (
           <ul className="divide-y divide-line">
@@ -166,7 +171,7 @@ export default async function EditBusiness({ params, searchParams }: { params: P
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                 <bdi className="font-semibold">{o.title}</bdi>
                 <span className="flex items-center gap-3"><span className="text-muted">{t(`offerForm.state_${offerState(o, now)}`)}</span>
-                  <Link href={`/dr/offers/${o.id}`} className="font-semibold text-brand hover:underline">{t("bizForm.edit")}</Link></span>
+                  <Link href={`/dr/offers/${o.id}`} className="font-semibold text-brand-text hover:underline">{t("bizForm.edit")}</Link></span>
               </li>
             ))}
           </ul>

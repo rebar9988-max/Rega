@@ -17,6 +17,7 @@ async function login(page: Page) {
 }
 
 async function stubBasemap(page: Page) {
+  await page.route("**/api/v1/address?*", r => r.fulfill({ json: { ok: true, data: [] } }));
   await page.route("https://tiles.openfreemap.org/**", (r) => r.fulfill({
     contentType: "application/json",
     body: JSON.stringify({ version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#eceee9" } }] }),
@@ -29,18 +30,50 @@ async function fillBasics(page: Page, name: string, address: string, city: strin
   await page.getByRole("combobox", { name: "Kategorie", exact: true }).selectOption({ label: "Recht" });
   await page.getByLabel("Telefon").fill("+49 30 000000");
   await page.getByLabel("Straße und Hausnummer").fill(address);
-  await page.getByLabel("Land").selectOption("DE");
+  await page.locator('select[name="countryCode"]').selectOption("DE");
   await page.getByLabel("Stadt", { exact: true }).fill(city);
 }
 
 test.describe.configure({ mode: "serial" });
+
+test("postal code: the area is recognised, the map flies there without a click, and a misspelled city no longer breaks the address lookup", async ({ page }) => {
+  await stubBasemap(page);
+  await login(page);
+  await fillBasics(page, `E2E PLZ ${stamp}`, "Johann-Wilhelm-Lindlar-Straße 8", "Bergishgladbach");
+  await expect(page.getByTestId("location-picker")).toHaveAttribute("data-status", "ready", { timeout: 20_000 });
+  await page.getByTestId("postal-code").fill("5146"); // incomplete: nothing is looked up
+  await expect(page.getByTestId("postal-match")).toHaveCount(0);
+  await page.getByTestId("postal-code").fill("51465");
+  await expect(page.getByTestId("postal-match")).toContainText("51465 · Bergisch Gladbach");
+  await expect(page.getByTestId("location-picker")).toHaveAttribute("data-focus", "50.9918,7.1363");
+  await expect(page.getByTestId("lat")).toHaveValue(""); // an area is not a business position: no marker is invented
+  // The typed city is kept until the admin takes the suggestion.
+  await expect(page.getByLabel("Stadt", { exact: true })).toHaveValue("Bergishgladbach");
+  await page.getByTestId("postal-use-city").click();
+  await expect(page.getByLabel("Stadt", { exact: true })).toHaveValue("Bergisch Gladbach");
+  await page.getByLabel("Stadt", { exact: true }).fill("Bergishgladbach");
+  await page.getByTestId("find-location").click();
+  await expect(page.getByTestId("geocode-hits")).toContainText("genaue Adresse");
+  await expect(page.getByTestId("lat")).toHaveValue("50.991235");
+  await expect(page.getByTestId("lng")).toHaveValue("7.129877");
+  await expect(page.getByTestId("picker-marker")).toBeVisible();
+});
+
+test("postal code fills an empty city", async ({ page }) => {
+  await stubBasemap(page);
+  await login(page);
+  await fillBasics(page, `E2E PLZ leer ${stamp}`, "Johann-Wilhelm-Lindlar-Straße 8", "");
+  await page.getByTestId("postal-code").fill("51465");
+  await expect(page.getByLabel("Stadt", { exact: true })).toHaveValue("Bergisch Gladbach");
+  await expect(page.getByTestId("postal-use-city")).toHaveCount(0);
+});
 
 test("admin adds a business: address lookup, confirmed map location, publish; it appears in list, map and Nearby", async ({ page }) => {
   await stubBasemap(page);
   await login(page);
   const name = `E2E Standort ${stamp}`;
   await fillBasics(page, name, "Oranienstraße 1", "Berlin");
-  await page.getByLabel("Postleitzahl").fill("10999");
+  await page.getByLabel("Postleitzahl", { exact: true }).fill("10999");
   await page.getByTestId("find-location").click();
   await expect(page.getByTestId("geocode-hits")).toContainText("genaue Adresse");
   await expect(page.getByTestId("lat")).toHaveValue("52.502238");
@@ -212,4 +245,22 @@ test("businesses at the very same position: the map offers them as a list", asyn
   await expect(stack).toContainText(`E2E Standort ${stamp}`);
   await stack.getByRole("button", { name: new RegExp(name) }).click();
   await expect(page.getByTestId("map-preview")).toContainText(name);
+});
+
+test("address autocomplete fills only supplied fields and leaves confirmation to the owner", async ({ page }) => {
+  await stubBasemap(page);
+  await login(page);
+  await page.route("**/api/v1/address?*", route => route.fulfill({ json: { ok: true, data: [{ lat: 52.52, lng: 13.405, label: "Hauptstraße 12a, 10178 Berlin", street: "Hauptstraße", houseNumber: "12a", postalCode: "10178", city: "Berlin", countryCode: "DE" }] } }));
+  await page.goto("/dr/businesses/new");
+  await page.getByRole("combobox", { name: "Ort, Postleitzahl oder Adresse suchen" }).fill("Hauptstraße 12a");
+  await page.getByRole("button", { name: "Hauptstraße 12a, 10178 Berlin", exact: true }).click();
+  await expect(page.locator('[name="addressLine1"]')).toHaveValue("Hauptstraße 12a");
+  await expect(page.getByTestId("postal-code")).toHaveValue("10178");
+  await expect(page.locator('[name="city"]')).toHaveValue("Berlin");
+  await expect(page.getByTestId("lat")).toHaveValue("52.52");
+  await expect(page.getByTestId("location-picker")).toHaveAttribute("data-status", "ready");
+  await page.getByTestId("location-picker").click({ position: { x: 80, y: 100 } });
+  await expect(page.getByRole("button", { name: "Hauptstraße 12a, 10178 Berlin", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hauptstraße 12a, 10178 Berlin", exact: true }).click();
+  await expect(page.getByTestId("lat")).toHaveValue("52.52");
 });

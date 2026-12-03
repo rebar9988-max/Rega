@@ -1,14 +1,15 @@
 import "../globals.css";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/vazirmatn";
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { Header } from "@/components/shell/Header";
 import { Footer } from "@/components/shell/Footer";
 import { BottomNav } from "@/components/shell/BottomNav";
+import { HomeOnly } from "@/components/shell/HomeOnly";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { ServiceWorker } from "@/components/shell/ServiceWorker";
 import { LOCALES, LOCALE_META, isLocale } from "@/i18n/locales";
@@ -17,11 +18,7 @@ import { BRAND_NAME, SITE_ASSETS, organizationJsonLd } from "@/lib/seo";
 import { currentUser } from "@/lib/auth-helpers";
 import { PRIVATE_BETA } from "@/lib/private-beta";
 
-/** Arabic-script face of design frame 204:912 (header + home page, via `.figma`). Self-hosted by next/font at build
- *  time: no request to Google at runtime, CSP unchanged. Not preloaded: the browser fetches it only for Arabic-script
- *  glyphs (unicode-range), so LTR pages never download it. */
-const notoArabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-noto-arabic", display: "swap", preload: false });
-
+// Self-hosted faces from the migrated 3D glass design: DM Sans (body), Plus Jakarta Sans (headings), Vazirmatn (Arabic script).
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
@@ -36,12 +33,16 @@ const PRIVATE_BETA_COPY: Record<string, { title: string; body: string; status: s
   ar: { title: "منصة REGA قيد التجهيز", body: "منصة REGA حالياً في مرحلة تجريبية خاصة. سيتم فتحها للجميع بعد اكتمال العمل والتحقق منه.", status: "Private Beta" },
   tr: { title: "REGA hazırlanıyor", body: "REGA platformu şu anda özel beta aşamasındadır. Kalan çalışmalar tamamlanıp doğrulandıktan sonra herkese açılacaktır.", status: "Private Beta" },
   fa: { title: "REGA در حال آماده‌سازی است", body: "پلتفرم REGA اکنون در مرحله بتای خصوصی است. پس از تکمیل و بررسی نهایی، برای عموم باز خواهد شد.", status: "Private Beta" },
+  fr: { title: "REGA est en préparation", body: "La plateforme REGA est actuellement en bêta privée. Elle sera ouverte au public une fois le travail restant terminé et vérifié.", status: "Private Beta" },
+  sv: { title: "REGA förbereds", body: "REGA-plattformen är just nu i privat beta. Den öppnas för alla när det återstående arbetet är klart och kontrollerat.", status: "Private Beta" },
+  nl: { title: "REGA wordt voorbereid", body: "Het REGA-platform bevindt zich momenteel in een besloten bèta. Het wordt openbaar zodra het resterende werk klaar en gecontroleerd is.", status: "Private Beta" },
+  it: { title: "REGA è in preparazione", body: "La piattaforma REGA è attualmente in beta privata. Sarà aperta al pubblico quando il lavoro rimanente sarà completato e verificato.", status: "Private Beta" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#6b120a",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -84,13 +85,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     if (user?.role !== "SUPER_ADMIN") {
       const copy = PRIVATE_BETA_COPY[locale] ?? PRIVATE_BETA_COPY.en;
       return (
-        <html lang={meta.htmlLang} dir={meta.dir} className={notoArabic.variable} suppressHydrationWarning>
+        <html lang={meta.htmlLang} dir={meta.dir} suppressHydrationWarning>
           <head><ThemeScript /></head>
           <body className="min-h-dvh bg-surface-2 text-ink">
             <main className="grid min-h-dvh place-items-center px-5 py-12">
               <section className="w-full max-w-xl rounded-[var(--radius-card)] border border-line bg-surface p-8 text-center shadow-card sm:p-12">
-                <p dir="ltr" className="text-4xl font-black tracking-tight text-brand">REGA</p>
-                <p className="mt-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">{copy.status}</p>
+                <p dir="ltr" className="text-4xl font-black tracking-tight text-brand-text">REGA</p>
+                <p className="mt-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand-text">{copy.status}</p>
                 <h1 className="mt-6 text-2xl font-extrabold sm:text-3xl">{copy.title}</h1>
                 <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-muted sm:text-base">{copy.body}</p>
               </section>
@@ -105,7 +106,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const tm = await getTranslations({ locale, namespace: "meta" });
 
   return (
-    <html lang={meta.htmlLang} dir={meta.dir} className={notoArabic.variable} suppressHydrationWarning>
+    <html lang={meta.htmlLang} dir={meta.dir} suppressHydrationWarning>
       <head><ThemeScript /></head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only rounded-xl bg-brand px-4 py-3 font-semibold text-brand-ink focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50">
@@ -115,7 +116,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider messages={publicMessages(messages)}>
           <Header />
           <main id="main" className="flex-1">{children}</main>
-          <Footer />
+          <HomeOnly><Footer /></HomeOnly>
           <BottomNav />
         </NextIntlClientProvider>
         <ServiceWorker />

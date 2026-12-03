@@ -285,6 +285,10 @@ model Business {
   /// Public business WhatsApp number in international format ("+491784228269"). Never the owner's account phone.
   whatsapp       String?
   website        String?
+  instagramUrl   String?
+  snapchatUrl    String?
+  facebookUrl    String?
+  tiktokUrl      String?
   logoUrl        String?
   coverUrl       String?
   status         String    @default("draft") // draft | pending (submitted for review) | published | archived
@@ -587,6 +591,92 @@ model AiUsageDaily {
   @@unique([day, provider, model])
 }
 
+/// Search analytics: how often a normalized search text was searched per day and language, and how often it found
+/// nothing. No user, session, IP or device data; texts that look personal are never stored (lib/search-analytics.ts).
+/// Written by one atomic UPSERT per search, never through a read-modify-write transaction.
+model SearchQueryDaily {
+  id          String @id
+  /// UTC day, YYYY-MM-DD.
+  day         String
+  locale      String
+  query       String
+  searches    Int    @default(0)
+  zeroResults Int    @default(0)
+
+  @@unique([day, locale, query])
+  @@index([day])
+}
+
+// ----------------------------------------------------------------- Smart Request (additive, zero cost)
+
+/// A user's one request that is matched, deterministically, to nearby published businesses (category + distance).
+/// Coordinates are rounded to 2 decimals (~1 km) before storage and are never shown to a business.
+model SmartRequest {
+  id              String    @id @default(cuid())
+  userId          String
+  categoryId      String
+  title           String
+  description     String?
+  cityId          String?
+  latitude        Float
+  longitude       Float
+  radiusKm        Int       @default(10)
+  status          String    @default("open") // open | closed | cancelled
+  selectedOfferId String?
+  matchedCount    Int       @default(0)
+  /// When the requester last opened the offers: offers changed after this are "new".
+  offersSeenAt    DateTime?
+  expiresAt       DateTime
+  closedAt        DateTime?
+  locale          String    @default("ckb")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@index([categoryId])
+}
+
+/// One row per (request, matched business): the business inbox. The unique pair is what prevents duplicate notifications.
+model SmartRequestRecipient {
+  id         String    @id @default(cuid())
+  requestId  String
+  businessId String
+  /// Distance at matching time, the only location data a business ever receives.
+  distanceKm Float
+  status     String    @default("new") // new | seen | offered | declined
+  notifiedAt DateTime  @default(now())
+  seenAt     DateTime?
+
+  @@unique([requestId, businessId])
+  @@index([businessId, status])
+}
+
+/// A business's offer on a request (one per business; updating or withdrawing changes this row).
+model SmartOffer {
+  id           String   @id @default(cuid())
+  requestId    String
+  businessId   String
+  priceCents   Int
+  currency     String   @default("EUR")
+  availability String // now | today | tomorrow | thisWeek | onRequest
+  message      String?
+  status       String   @default("active") // active | withdrawn | selected | rejected
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([requestId, businessId])
+  @@index([requestId, status])
+  @@index([businessId, status])
+}
+
+/// Business-side switch: a business that turns requests off is skipped by matching. No row = on.
+model SmartRequestPref {
+  businessId String   @id
+  enabled    Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
+
 // ----------------------------------------------------------------- Legal, trust & communication
 
 /// Notice-and-action reports (Digital Services Act): anyone can report a page or listing.
@@ -730,4 +820,156 @@ model GuideDetails {
   listingId   String  @id
   readMinutes Int?
   listing     Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+// ----------------------------------------------------------------- Rega24 CRM (owner-only, /dr/crm)
+// Additive and relation-free (string ids), like Smart Request. Money is stored in minor units (cents), never floats.
+// Payments & Invoices is record keeping only: no payment is taken or processed anywhere in the CRM.
+
+model CrmCustomer {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  status     String   @default("lead") // lead | active | inactive
+  source     String   @default("manual") // manual | business (auto-registered from a new listing)
+  /// Set once for customers auto-registered from a Business: makes the registration idempotent.
+  businessId String?  @unique
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model CrmDeal {
+  id              String    @id @default(cuid())
+  title           String
+  customerId      String?
+  stage           String    @default("lead") // lead | qualified | proposal | negotiation | won | lost
+  valueCents      Int       @default(0)
+  currency        String    @default("EUR")
+  expectedCloseAt DateTime?
+  closedAt        DateTime?
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([stage, createdAt])
+  @@index([customerId])
+}
+
+model CrmAd {
+  id               String    @id @default(cuid())
+  title            String
+  customerId       String?
+  businessId       String?
+  status           String    @default("draft") // draft | active | paused | expired
+  startsAt         DateTime?
+  endsAt           DateTime?
+  budgetCents      Int       @default(0)
+  currency         String    @default("EUR")
+  /// Set when the pre-expiry notification was written: one notification per advertisement.
+  expiryNotifiedAt DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, endsAt])
+  @@index([customerId])
+}
+
+model CrmInvoice {
+  id          String    @id @default(cuid())
+  number      String    @unique
+  customerId  String?
+  dealId      String?
+  amountCents Int       @default(0)
+  currency    String    @default("EUR")
+  status      String    @default("draft") // draft | sent | paid | overdue | void
+  dueAt       DateTime?
+  paidAt      DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, dueAt])
+  @@index([customerId])
+}
+
+model CrmTask {
+  id             String    @id @default(cuid())
+  title          String
+  notes          String?
+  dueAt          DateTime?
+  remindAt       DateTime?
+  status         String    @default("open") // open | done
+  relatedType    String?
+  relatedId      String?
+  reminderSentAt DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, dueAt])
+  @@index([remindAt])
+}
+
+model CrmTicket {
+  id         String    @id @default(cuid())
+  subject    String
+  body       String?
+  customerId String?
+  status     String    @default("open") // open | pending | resolved | closed
+  priority   String    @default("normal") // low | normal | high
+  resolvedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+model CrmNotification {
+  id        String    @id @default(cuid())
+  kind      String
+  title     String
+  body      String?
+  href      String?
+  /// Unique per event: the same condition can never write the same notification twice.
+  dedupeKey String    @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
+}
+
+model CrmJobRun {
+  id          String    @id @default(cuid())
+  job         String
+  /// job + period (for example "reports.daily:2026-11-29"): one successful run per key, enforced by the unique index.
+  runKey      String    @unique
+  status      String    @default("running") // running | ok | failed
+  attempts    Int       @default(1)
+  error       String?
+  result      String?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  nextRetryAt DateTime?
+
+  @@index([job, startedAt])
+  @@index([status, nextRetryAt])
+}
+
+model CrmReport {
+  id        String   @id @default(cuid())
+  period    String // daily | weekly | monthly
+  /// "daily:2026-11-29", "weekly:2026-W48", "monthly:2026-11": one report per period.
+  key       String   @unique
+  payload   String // JSON text of the counters at generation time
+  createdAt DateTime @default(now())
+
+  @@index([period, createdAt])
 }
