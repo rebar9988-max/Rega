@@ -5,7 +5,7 @@ import { menuItem, menuItemDanger } from "@/components/dr/menu-styles";
 import { BusinessActionButton } from "@/components/dr/BusinessActionButton";
 import { ConfirmAction } from "@/components/dr/ConfirmAction";
 import { DrIcon, type DrIconName } from "@/components/dr/icons";
-import { deleteBusiness, recoverBusiness, updateBusiness } from "./actions";
+import { deleteBusiness, updateBusiness } from "./actions";
 
 export type ActionBusiness = { id: string; name: string; slug: string; status: string; verified: boolean; featured: boolean; deleted: boolean; isPublic: boolean };
 export type ActionRights = { manages: boolean; canPublish: boolean; canPin: boolean; canDelete: boolean };
@@ -17,18 +17,6 @@ export type ActionRights = { manages: boolean; canPublish: boolean; canPin: bool
 export async function BusinessActions({ b, rights, back, locale, showEdit }: { b: ActionBusiness; rights: ActionRights; back: string; locale: string; showEdit: boolean }) {
   const t = await getTranslations();
   const hidden = b.status === "archived";
-
-  // A deleted listing can only be restored (administrators).
-  if (b.deleted) {
-    return rights.canDelete ? (
-      <form action={recoverBusiness}>
-        <input type="hidden" name="id" value={b.id} /><input type="hidden" name="back" value={back} />
-        <BusinessActionButton testId="recover-business" className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-2">
-          <DrIcon name="restore" className="size-4" />{t("drAdmin.restore")}
-        </BusinessActionButton>
-      </form>
-    ) : null;
-  }
 
   const one = (intent: string, label: string, icon: DrIconName, testId?: string) => (
     <form action={updateBusiness}>

@@ -840,7 +840,7 @@
     "act_feature": "Uitlichten",
     "act_unfeature": "Niet meer uitlichten",
     "deleteTitle": "Deze dienst verwijderen?",
-    "deleteBody": "Hij verdwijnt van de openbare site en uit de lijst. Er gaat niets verloren: hij blijft onder het filter “Verwijderd” staan en kan worden hersteld."
+    "deleteBody": "Wordt definitief uit de database gewist, met afbeeldingen en bestanden. Dit kan niet ongedaan worden gemaakt."
   },
   "offers": {
     "title": "Aanbiedingen",
@@ -1316,13 +1316,13 @@
     "unpin": "Losmaken",
     "delete": "Verwijderen",
     "deleteTitle": "Dit bedrijf verwijderen?",
-    "deleteBody": "het wordt van de openbare website en uit de bedrijvenlijst gehaald. Er wordt niets gewist: de gegevens blijven onder ‘Verwijderd’ staan en een beheerder kan het herstellen.",
+    "deleteBody": "wordt definitief uit de database gewist, met locaties, diensten, afbeeldingen en bestanden. Dit kan niet ongedaan worden gemaakt.",
     "deleteConfirm": "Bedrijf verwijderen",
     "hideTitle": "Dit bedrijf verbergen?",
     "restore": "Herstellen",
     "undo": "Ongedaan maken",
     "actionsFor": "Acties voor {name}",
-    "notice_deleted": "Verwijderd. Er is niets gewist — je kunt dit ongedaan maken.",
+    "notice_deleted": "Definitief verwijderd.",
     "notice_recovered": "Hersteld. Het blijft verborgen tot je ‘Weer tonen’ kiest.",
     "notice_pinned": "Vastgezet. Het blijft nu bovenaan de lijst staan.",
     "notice_unpinned": "Losgemaakt.",
