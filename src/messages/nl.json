@@ -734,9 +734,9 @@
     "mediaInvalid": "Een foto kon niet worden geaccepteerd. Upload hem opnieuw met de uploadknop.",
     "wizard": {
       "steps": "Registratiestappen",
-      "step1": "Bedrijf en locatie",
-      "step2": "Contact en foto’s",
-      "step3": "Controleren en indienen",
+      "step1": "Gegevens",
+      "step2": "Contact",
+      "step3": "Locatie",
       "next": "Volgende",
       "back": "Terug",
       "saveDraft": "Concept opslaan",
@@ -747,7 +747,9 @@
       "reviewHint": "Na het indienen controleert het REGA-team je vermelding. Ze wordt pas na goedkeuring gepubliceerd.",
       "pinConfirmed": "Bevestigd op de kaart",
       "pinMissing": "Nog niet geplaatst",
-      "draftChanged": "Dit concept is al ingediend of gecontroleerd. Laad de pagina opnieuw voordat je bewerkt."
+      "draftChanged": "Dit concept is al ingediend of gecontroleerd. Laad de pagina opnieuw voordat je bewerkt.",
+      "step4": "Tijden",
+      "step5": "Foto's & afronden"
     },
     "categorySearch": "Categorieën zoeken",
     "optionalDetails": "Optionele gegevens",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Maandag naar alle dagen kopiëren",
+    "hoursAddSecond": "Tweede tijd toevoegen"
   },
   "contact": {
     "title": "Contact",

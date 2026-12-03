@@ -4,7 +4,7 @@
  * Admin create/edit form: business details, address and a confirmed map location. Everything is validated again
  * on the server (saveBusinessAction); this component only helps the admin fill it in correctly.
  *
- * Owners use three steps: business and location, contact/hours/photos/social links, then review. All panels stay mounted.
+ * Owners use five steps: basics, contact and social links, location, opening hours, then photos and review. All panels stay mounted.
  * Valid draft progress is saved through the existing server action; staff keep the single-page form.
  */
 import dynamic from "next/dynamic";
@@ -23,6 +23,10 @@ import { BusinessImageField } from "./BusinessImageField";
 import { PhotosField } from "./PhotosField";
 import { BusinessHoursEditor } from "./BusinessHoursEditor";
 import { HoursExceptionsEditor } from "./HoursExceptionsEditor";
+import { siFacebook, siInstagram, siSnapchat, siTiktok } from "simple-icons";
+
+/** Official brand marks (simple-icons, CC0) beside each social field; Snapchat's ghost is drawn black for contrast. */
+const SOCIAL_ICON = { instagram: siInstagram, snapchat: siSnapchat, facebook: siFacebook, tiktok: siTiktok } as const;
 
 const LocationPicker = dynamic(() => import("./LocationPicker").then((m) => m.LocationPicker), {
   ssr: false,
@@ -43,6 +47,26 @@ export type FormInitial = {
   transportTypes?: string[]; serviceAreas?: string[];
 };
 
+type Step = 1 | 2 | 3 | 4 | 5;
+const STEPS = [1, 2, 3, 4, 5] as const;
+/** Line icons for the step headings (24px, currentColor). */
+const STEP_ICONS: Record<Step, string> = {
+  1: "M4 9h16l-1.5-5h-13zM5 9v11h14V9M9 20v-6h6v6",
+  2: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z",
+  3: "M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  4: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  5: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 16l-5-5-9 9",
+};
+/** A step heading: the red icon tile and title of the design; decorative icon, the legend text names the section. */
+function StepTitle({ step, children }: { step: Step; children: React.ReactNode }) {
+  return <span className="flex items-center gap-3">
+    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={STEP_ICONS[step]} /></svg>
+    </span>
+    <span>{children}</span>
+  </span>;
+}
+
 const input = "min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-none focus:border-brand aria-[invalid=true]:border-brand";
 
 export function BusinessForm({ initial, categories, countries, cities, canPublish, storageReady, maxPhotos, travelCategoryIds = [] }: {
@@ -61,7 +85,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
   const isDraft = !initial.status || initial.status === "draft";
   const formRef = useRef<HTMLFormElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<Step>(1);
   const [reviewImages, setReviewImages] = useState<string[]>([]);
   const [reviewContact, setReviewContact] = useState<string[]>([]);
   const [stepErrors, setStepErrors] = useState<string[]>([]);
@@ -174,12 +198,12 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
   /** What is missing on a step (convenience only: the server checks everything again). */
   function missingOn(n: number): string[] {
-    if (n === 1) return [
-      ...(name.trim().length < 2 ? ["name"] : []), ...(categoryId ? [] : ["categoryId"]),
+    if (n === 1) return [...(name.trim().length < 2 ? ["name"] : []), ...(categoryId ? [] : ["categoryId"])];
+    if (n === 3) return [
       ...(address.trim().length < 3 ? ["addressLine1"] : []), ...(cityMatch ? [] : ["city"]), ...(country ? [] : ["countryCode"]),
       ...(coordsOk && confirmed ? [] : ["latitude"]),
     ];
-    if (n === 2 && formRef.current) {
+    if ((n === 2 || n === 4) && formRef.current) {
       const data = new FormData(formRef.current);
       const hours = parseOpeningHours(Object.fromEntries([
         ...WEEK.map((day) => [day, String(data.get(`hours_${day}`) ?? "")] as const),
@@ -197,13 +221,14 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
           return url.protocol !== "https:" || !(url.hostname === domain || url.hostname.endsWith(`.${domain}`));
         } catch { return true; }
       });
-      return [...(waResult && !waResult.ok ? ["whatsapp"] : []), ...(hours.ok ? [] : hours.invalid.map((day) => day === "mode" ? "hoursMode" : `hours_${day}`)), ...invalidUrls];
+      if (n === 4) return hours.ok ? [] : hours.invalid.map((day) => day === "mode" ? "hoursMode" : `hours_${day}`);
+      return [...(waResult && !waResult.ok ? ["whatsapp"] : []), ...invalidUrls];
     }
     return [];
   }
 
-  function goTo(n: 1 | 2 | 3) {
-    if (n === 3 && formRef.current) {
+  function goTo(n: Step) {
+    if (n === 5 && formRef.current) {
       const data = new FormData(formRef.current);
       setReviewImages([data.get("logoUrl"), data.get("coverUrl"), ...data.getAll("photoUrls")].filter((v): v is string => typeof v === "string" && v.startsWith("https://")));
       setReviewContact(["phone", "email", "whatsapp", "website", "instagramUrl", "snapchatUrl", "facebookUrl", "tiktokUrl"].map((key) => data.get(key)).filter((v): v is string => typeof v === "string" && Boolean(v)));
@@ -224,7 +249,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       data.set("intent", "draft"); data.set("draftRevision", String(dirtyAt));
       startSubmit(() => formAction(data));
     }
-    goTo((step + 1) as 2 | 3);
+    goTo((step + 1) as Step);
   }
 
   const reverseVersion = useRef(0);
@@ -285,10 +310,10 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         data.set("draftRevision", String(dirtyAt));
         if (wizard && data.get("intent") === "submit") {
-          const basicMissing = missingOn(1);
-          if (basicMissing.length) { goTo(1); setStepErrors(basicMissing); return; }
-          const detailsMissing = missingOn(2);
-          if (detailsMissing.length) { goTo(2); setStepErrors(detailsMissing); return; }
+          for (const n of [1, 2, 3, 4] as const) {
+            const missing = missingOn(n);
+            if (missing.length) { goTo(n); setStepErrors(missing); return; }
+          }
         }
         startSubmit(() => formAction(data));
       }}
@@ -296,15 +321,25 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       {businessId && <input type="hidden" name="id" value={businessId} />}
       {wizard && (
         <nav aria-label={t("wizard.steps")}>
-          {/* One row of three equal steps at every width (mobile first); done steps show a check, order follows dir (RTL mirrors). */}
-          <ol className="grid grid-cols-3 gap-2 text-xs font-semibold sm:text-sm" data-testid="wizard-steps">
-            {([1, 2, 3] as const).map((n) => (
-              <li key={n} aria-current={step === n ? "step" : undefined} data-testid={`wizard-step-${n}`}
-                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center sm:flex-row sm:gap-2 ${step === n ? "border-brand bg-brand-soft text-ink" : n < step ? "border-line text-ink" : "border-line text-muted"}`}>
-                <span aria-hidden="true" className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${step >= n ? "bg-brand text-brand-ink" : "bg-surface-2"}`}>{n < step ? "✓" : n}</span>
-                <span className="leading-tight">{t(`wizard.step${n}`)}</span>
-              </li>
-            ))}
+          {/* Five numbered circles on one line, joined by a line that turns red behind finished steps; done steps show a check and can be reopened. Order follows dir (RTL mirrors). */}
+          <ol className="grid grid-cols-5" data-testid="wizard-steps">
+            {STEPS.map((n) => {
+              const done = n < step;
+              const dot = <>
+                <span aria-hidden="true" className={`relative z-10 grid size-9 place-items-center rounded-full text-sm font-bold ring-4 ring-bg ${step >= n ? "bg-brand text-brand-ink" : "border border-line bg-surface-2 text-muted"}`}>
+                  {done ? <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg> : n}
+                </span>
+                <span className={`mt-1.5 text-center text-[0.7rem] leading-tight sm:text-xs ${step === n ? "font-bold text-ink" : "font-semibold text-muted"}`}>{t(`wizard.step${n}`)}</span>
+              </>;
+              return (
+                <li key={n} aria-current={step === n ? "step" : undefined} data-testid={`wizard-step-${n}`}
+                  className={`relative flex min-w-0 flex-col items-center px-0.5 ${n < 5 ? `after:absolute after:top-[1.125rem] after:start-1/2 after:h-0.5 after:w-full ${done ? "after:bg-brand" : "after:bg-line"}` : ""}`}>
+                  {done && !saving && mediaBusy === 0
+                    ? <button type="button" onClick={() => goTo(n)} className="flex flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-brand">{dot}</button>
+                    : <div className="flex flex-col items-center">{dot}</div>}
+                </li>
+              );
+            })}
           </ol>
         </nav>
       )}
@@ -315,7 +350,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       <div ref={panelRef} tabIndex={-1} className="grid gap-8 outline-none">
       <div hidden={!show(1)}>
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
-        <legend className="px-1 text-base font-bold">{t("sectionBasics")}</legend>
+        <legend className="px-1 text-base font-bold"><StepTitle step={1}>{t("sectionBasics")}</StepTitle></legend>
         <label className="flex flex-col gap-1 text-sm font-semibold">{t("name")}
           <input name="name" required minLength={2} maxLength={200} value={name} onChange={(e) => setName(e.target.value)} className={input} aria-invalid={bad("name")} />
         </label>
@@ -395,7 +430,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       <div hidden={!show(2)}>
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
-        <legend className="px-1 text-base font-bold">{t("sectionContact")}</legend>
+        <legend className="px-1 text-base font-bold"><StepTitle step={2}>{t("sectionContact")}</StepTitle></legend>
         <p className="text-xs text-muted ">{t("publicContactHint")}</p>
         <label className="flex flex-col gap-1 text-sm font-semibold">{t("phone")}
           <input name="phone" type="tel" dir="ltr" maxLength={50} defaultValue={initial.phone} className={input} />
@@ -419,9 +454,9 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       </div>
 
-      <div hidden={!show(1)} className="grid gap-8">
+      <div hidden={!show(3)} className="grid gap-8">
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
-        <legend className="px-1 text-base font-bold">{t("sectionLocation")}</legend>
+        <legend className="px-1 text-base font-bold"><StepTitle step={3}>{t("sectionLocation")}</StepTitle></legend>
         <AddressSearch country={country} onSelect={selectAddress} />
         <div className="grid gap-4  lg:grid-cols-4">
           <label className="flex flex-col gap-1 text-sm font-semibold lg:col-span-2">{t("address")}
@@ -481,8 +516,8 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
         <p className="text-sm text-muted">{t("pickerHint")}</p>
         {/* Mounted only while its step is on screen: a map created in a hidden box would have no size. */}
-        {show(1) && reverseResults.length > 0 && <div className="rounded-xl border border-line bg-surface p-3"><p className="text-sm">{t("useSuggestion")}</p>{reverseResults.map((result, i) => <button key={i} type="button" className="block min-h-11 w-full p-3 text-start text-sm hover:bg-brand-soft" onClick={() => selectAddress(result)}>{result.label}</button>)}</div>}
-        {show(1) && <LocationPicker value={value} focus={postalHit} fallbackCenter={cityCentre} onPick={pickMap} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
+        {show(3) && reverseResults.length > 0 && <div className="rounded-xl border border-line bg-surface p-3"><p className="text-sm">{t("useSuggestion")}</p>{reverseResults.map((result, i) => <button key={i} type="button" className="block min-h-11 w-full p-3 text-start text-sm hover:bg-brand-soft" onClick={() => selectAddress(result)}>{result.label}</button>)}</div>}
+        {show(3) && <LocationPicker value={value} focus={postalHit} fallbackCenter={cityCentre} onPick={pickMap} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
 
         <div className="grid gap-4 ">
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("latitude")}
@@ -501,8 +536,8 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </fieldset>
       </div>
 
-      <div hidden={!show(2)} className="grid gap-8">
-      <details open={canPublish || WEEK.some((day) => bad(`hours_${day}`))} className="rounded-[var(--radius-card)] border border-line bg-surface p-5"><summary className="cursor-pointer text-sm font-semibold">{t("sectionHours")}</summary>
+      <div hidden={!show(4)} className="grid gap-8">
+      <details open={canPublish || wizard || WEEK.some((day) => bad(`hours_${day}`))} className="rounded-[var(--radius-card)] border border-line bg-surface p-5"><summary className="cursor-pointer text-base font-bold"><StepTitle step={4}>{t("sectionHours")}</StepTitle></summary>
       <fieldset className="mt-3 space-y-4">
         <legend className="sr-only">{t("sectionHours")}</legend>
         <BusinessHoursEditor initial={initial.hours} mode={initial.hoursMode} invalid={bad} />
@@ -517,20 +552,23 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         <legend className="px-1 text-base font-bold">{t("socialLinks")}</legend>
         <p className="text-sm text-muted">{t("socialLinksHint")}</p>
         {(["instagram", "snapchat", "facebook", "tiktok"] as const).map((platform) => (
-          <label key={platform} className="flex flex-col gap-1 text-sm font-semibold">{t(platform)}
+          <label key={platform} className="flex flex-col gap-1 text-sm font-semibold">
+            <span className="flex items-center gap-2"><svg viewBox="0 0 24 24" className="size-5 shrink-0" fill={platform === "snapchat" ? "#000" : `#${SOCIAL_ICON[platform].hex}`} aria-hidden="true"><path d={SOCIAL_ICON[platform].path} /></svg>{t(platform)}</span>
             <input name={`${platform}Url`} type="url" dir="ltr" maxLength={300} placeholder={`https://www.${platform}.com/...`} defaultValue={initial[`${platform}Url`]} className={input} aria-invalid={bad(`${platform}Url`)} />
           </label>
         ))}
       </fieldset>
+      </div>
+      <div hidden={!show(5)} className="grid gap-8">
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
-        <legend className="px-1 text-base font-bold">{t("sectionMedia")}</legend>
+        <legend className="px-1 text-base font-bold"><StepTitle step={5}>{t("sectionMedia")}</StepTitle></legend>
         <BusinessImageField name="logoUrl" label={t("logo")} initial={initial.logoUrl ?? ""} businessId={businessId} storageReady={storageReady} invalid={bad("logoUrl")} onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
         <BusinessImageField name="coverUrl" label={t("cover")} initial={initial.coverUrl ?? ""} businessId={businessId} storageReady={storageReady} invalid={bad("coverUrl")} wide onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
         <PhotosField label={t("photos")} initial={initial.photos ?? []} max={maxPhotos} businessId={businessId} storageReady={storageReady} onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
       </fieldset>
 
       </div>
-      <div hidden={!show(3)}>
+      <div hidden={!show(5)}>
       {wizard && (
         <section aria-labelledby="review-title" className="rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="wizard-review">
           <h2 id="review-title" className="mb-3 text-base font-bold">{t("wizard.review")}</h2>
@@ -552,16 +590,23 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </div>
 
       <div className="flex flex-wrap gap-3">
-        {wizard && step > 1 && (
-          <button type="button" onClick={() => goTo((step - 1) as 1 | 2)} disabled={saving || mediaBusy > 0} data-testid="wizard-back" className="min-h-12 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">{t("wizard.back")}</button>
-        )}
-        {wizard && step < 3 && (
-          <button type="button" onClick={next} disabled={saving || mediaBusy > 0} data-testid="wizard-next" className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("wizard.next")}</button>
+        {wizard && (
+          // The design's action row: Back (outline, start) and Continue (red, end) share the width; arrows follow dir.
+          <div className="grid w-full grid-cols-2 gap-3">
+            {step > 1 ? (
+              <button type="button" onClick={() => goTo((step - 1) as Step)} disabled={saving || mediaBusy > 0} data-testid="wizard-back" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 text-base font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">
+                <svg viewBox="0 0 24 24" className="rtl-flip size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>{t("wizard.back")}</button>
+            ) : <span />}
+            {step < 5 ? (
+              <button type="button" onClick={next} disabled={saving || mediaBusy > 0} data-testid="wizard-next" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("wizard.next")}
+                <svg viewBox="0 0 24 24" className="rtl-flip size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+            ) : <span />}
+          </div>
         )}
         <button type="submit" name="intent" value={wizard && isDraft ? "draft" : "save"} disabled={saving || mediaBusy > 0 || (wizard && isDraft && name.trim().length < 2)} data-testid={wizard && isDraft ? "save-draft" : "save"} className="min-h-12 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">{wizard && isDraft ? t("wizard.saveDraft") : t("save")}</button>
         {canPublish ? (
           <button type="submit" name="intent" value="publish" disabled={saving || mediaBusy > 0} className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("savePublish")}</button>
-        ) : (!wizard || step === 3) && (
+        ) : (!wizard || step === 5) && (
           <button type="submit" name="intent" value="submit" disabled={saving || mediaBusy > 0 || initial.status === "pending" || initial.status === "published"} data-testid="submit-review" className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("submitReview")}</button>
         )}
       </div>
