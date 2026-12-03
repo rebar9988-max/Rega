@@ -69,6 +69,8 @@ export default async function DrLayout({ children }: { children: React.ReactNode
                 ...(can(user.role, "operations.manage") ? [{ href: "/dr/projects", label: projectCopy(locale).title, icon: "services" as const, group: "work" }] : []),
                 // Expert services (medical, pharmacy, legal, professional): owner only, licence verification lives here.
                 ...(can(user.role, "operations.manage") ? [{ href: "/dr/care", label: careCopy(locale).title, icon: "services" as const, group: "work" }] : []),
+                // Verified data imports (dry run + idempotent import): owner only.
+                ...(can(user.role, "operations.manage") ? [{ href: "/dr/imports", label: "Imports · هاوردە", icon: "services" as const, group: "work" }] : []),
                 ...contentNav().filter((i) => can(user.role, i.permission))
                   .map((i) => ({ href: i.href, label: tn(i.key), icon: "content" as const, group: "content" })),
               ]}
