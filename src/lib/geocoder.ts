@@ -110,3 +110,14 @@ export async function geocodeCity(city: string, countryCode: string): Promise<{ 
     return null;
   }
 }
+
+/**
+ * A named place (hospital, university, restaurant...) in a city: the open map data's own point for that place.
+ * Only building/street precision is returned; a city-level guess is never used as a business location.
+ */
+export async function geocodePlace(name: string, city: string, countryCode: string): Promise<GeocodeHit | null> {
+  if (serverEnv().GEOCODING_PROVIDER === "none") return null;
+  const res = await search({ q: `${name}, ${city}`, limit: "3", addressdetails: "0", countrycodes: countryCode.toLowerCase() });
+  if (!res.ok) return null;
+  return parseNominatim(res.body).find((h) => h.precision !== "area") ?? null;
+}

@@ -29,7 +29,8 @@ const PAGES = [
   ["/de/search?q=a", "ltr"], ["/de/ai", "ltr"], ["/de/for-business", "ltr"], ["/de/register", "ltr"], ["/de/login", "ltr"],
   ["/de/impressum", "ltr"], ["/de/privacy", "ltr"], ["/de/terms", "ltr"], ["/de/about", "ltr"],
 ];
-const FOREIGN_CITIES = ["Stockholm", "London", "Paris", "Amsterdam", "Wien", "Erbil"];
+// Erbil is no longer foreign: the owner expanded Rega24 to the Kurdistan Region and Iraq (2026-12-03).
+const FOREIGN_CITIES = ["Stockholm", "London", "Paris", "Amsterdam", "Wien"];
 
 
 /** Opens the location panel (retrying until the page has hydrated). Returns the dialog locator. */
