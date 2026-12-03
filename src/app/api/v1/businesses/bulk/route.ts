@@ -1,6 +1,6 @@
 import { databaseTransaction } from "@/lib/database-transaction";
 /**
- * POST /api/v1/businesses/bulk — bulk publish / archive / restore / delete
+ * POST /api/v1/businesses/bulk — bulk publish / archive / restore (unhide) / permanent delete
  * Bounded to 500 ids per call; each affected row is audited with one summary entry.
  */
 import type { NextRequest } from "next/server";
@@ -35,9 +35,9 @@ export async function POST(request: NextRequest) {
         case "archive":
           return { status: "archived", archivedAt: new Date() };
         case "restore":
-          return { status: "draft", verified: false, archivedAt: null, deletedAt: null };
+          return { status: "draft", verified: false, archivedAt: null };
         case "delete":
-          return { status: "archived", archivedAt: new Date(), deletedAt: new Date() };
+          return {}; // permanent: handled by purgeBusiness below
       }
     })();
 
@@ -47,11 +47,13 @@ export async function POST(request: NextRequest) {
     const allowed = await manageableIds(user, ids);
     const skipped = new Set<string>();
     let affected = 0;
+    const { purgeBusiness } = await import("@/lib/hard-delete");
     for (const id of [...new Set(allowed)].sort()) {
+      if (action === "delete") { if (await purgeBusiness(id, { id: user.id, email: user.email })) affected++; continue; }
       const changed = await databaseTransaction(async (tx) => {
         await lockBusiness(tx, id);
         const before = await tx.business.findUnique({ where: { id }, select: publicationSelect });
-        if (!before || (before.deletedAt && action !== "restore")) return false;
+        if (!before || before.deletedAt) return false;
         const next = action === "publish" ? approvalData(before) : data;
         if (!next) { skipped.add(id); return false; }
         if (action === "publish" && before.verified && before.status === "published") return false;
