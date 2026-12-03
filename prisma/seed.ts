@@ -10,6 +10,7 @@ import { normalizeSearch } from "../src/lib/text";
 import { reindexAll } from "../src/lib/search-index";
 import { CATEGORIES } from "./seed-data/categories";
 import { TRAVEL_SUBCATEGORIES } from "../src/config/travel";
+import { SERVICE_SUBCATEGORIES } from "../src/config/service-categories";
 import { CITIES, COUNTRIES, REGIONS } from "./seed-data/geography";
 import { GERMAN_CITIES } from "./seed-data/german-cities";
 
@@ -87,6 +88,13 @@ async function seedCategories() {
     if (!parentId) continue;
     const n = c.names;
     await prisma.category.upsert({ where: { key: c.key }, update: {}, create: { key: c.key, slug: c.key, parentId, nameCkb: n.ckb, nameKmr: n.kmr, nameDe: n.de, nameEn: n.en, nameAr: n.ar, nameFa: n.fa, nameTr: n.tr, icon: "near", sortOrder: i } });
+  }
+  // Projects & Services trade sub-categories: created once under their existing parent, never overwritten.
+  for (const [i, c] of SERVICE_SUBCATEGORIES.entries()) {
+    const parentId = cats[c.parent];
+    if (!parentId) continue;
+    const n = c.names;
+    await prisma.category.upsert({ where: { key: c.key }, update: {}, create: { key: c.key, slug: c.key, parentId, nameCkb: n.ckb, nameKmr: n.kmr, nameDe: n.de, nameEn: n.en, nameAr: n.ar, nameFa: n.fa, nameTr: n.tr, icon: "grid", sortOrder: i } });
   }
   return cats;
 }

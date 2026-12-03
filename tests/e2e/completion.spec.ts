@@ -46,7 +46,7 @@ test("services: create, validate, publish, show publicly, find in search, archiv
   await page.goto("/dr/services/new");
   const name = `E2E Service ${stamp}`;
   // A select inside its label contributes its selected option to the label's name, so these match by substring.
-  await page.getByLabel("Unternehmen").selectOption({ label: "Zagros Restaurant" });
+  await page.locator('select[name="businessId"]').selectOption({ label: "Zagros Restaurant" });
   await page.getByRole("combobox", { name: "Kategorie", exact: true }).selectOption({ label: "Gastronomie" });
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByTestId("price-from").fill("25");
