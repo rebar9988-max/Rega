@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:52:58.233Z",
+  "generatedAt": "2026-12-03T17:16:28.992Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -302,7 +302,6 @@
     "postcss.config.mjs",
     "prisma",
     "public",
-    "rega",
     "scripts",
     "services",
     "src",
