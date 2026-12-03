@@ -16,12 +16,12 @@ import { BUSINESS_CATEGORY, publicVisibility } from "@/lib/business-publication"
 import { BusinessActionButton } from "@/components/dr/BusinessActionButton";
 import { DrIcon } from "@/components/dr/icons";
 import { StatusPill } from "@/components/dr/StatusPill";
-import { updateBusiness, recoverBusiness } from "./actions";
+import { updateBusiness } from "./actions";
 import { BusinessActions } from "./BusinessActions";
 
 const PER_PAGE = 20;
 const STATUSES = ["pending", "published", "draft", "archived"] as const;
-const NOTICES = ["hidden", "shown", "restoredPending", "restoredDraft", "denied", "deleted", "recovered", "pinned", "unpinned", "unchanged"] as const;
+const NOTICES = ["hidden", "shown", "restoredPending", "restoredDraft", "denied", "deleted", "pinned", "unpinned", "unchanged"] as const;
 
 type Sp = { q?: string; status?: string; page?: string; loc?: string; blocked?: string; visibility?: string; item?: string; cat?: string; city?: string; pin?: string };
 
@@ -39,12 +39,12 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
   const canPublish = can(user.role, "business.publish");
   const canWrite = can(user.role, "business.write");
   const canPin = can(user.role, "business.pin");
-  const canDelete = can(user.role, "business.remove");
+  // Permanent delete (owner instruction 2026-12-03): authorised administrators only; there is no trash.
+  const canDelete = can(user.role, "business.delete");
   // Business owners see (and can open) only the businesses they are a member of, never other owners' drafts.
   const ownerOnly = user.role === "BUSINESS_OWNER";
   const scope: Prisma.BusinessWhereInput = ownerOnly ? managedBusinessWhere(user) : {};
 
-  const showDeleted = canDelete && sp.status === "deleted";
   const status = STATUSES.find((s) => s === sp.status);
   const q = sp.q?.trim().slice(0, 120) || undefined;
   const cat = sp.cat?.slice(0, 64) || undefined;
@@ -60,13 +60,12 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
     ...(pinned ? { featured: true } : {}),
     ...(needsLocation ? NEEDS_LOCATION : {}),
   };
-  const where: Prisma.BusinessWhereInput = showDeleted ? { ...filters, deletedAt: { not: null } } : { ...filters, deletedAt: null, ...(status ? { status } : {}) };
+  const where: Prisma.BusinessWhereInput = { ...filters, deletedAt: null, ...(status ? { status } : {}) };
 
-  const [audit, counts, pinnedCount, deletedCount, categories, cities, total, rows] = await Promise.all([
+  const [audit, counts, pinnedCount, categories, cities, total, rows] = await Promise.all([
     ownerOnly ? Promise.resolve(null) : locationAudit(),
     prisma.business.groupBy({ by: ["status"], where: { deletedAt: null, ...scope }, _count: { _all: true } }),
     prisma.business.count({ where: { deletedAt: null, featured: true, ...scope } }),
-    canDelete ? prisma.business.count({ where: { deletedAt: { not: null }, ...scope } }) : Promise.resolve(0),
     prisma.category.findMany({ where: BUSINESS_CATEGORY, select: { id: true, ...NAME_COLUMNS } }),
     prisma.city.findMany({ where: { locations: { some: { isPrimary: true, deletedAt: null, business: { deletedAt: null, ...scope } } } }, select: { id: true, nameEn: true, nameCkb: true, nameKmr: true, nameDe: true, nameAr: true, nameFa: true, nameTr: true }, take: 300 }),
     prisma.business.count({ where }),
@@ -93,7 +92,7 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
 
   // Links keep the other filters; changing a filter goes back to page 1.
   const keep = { ...(q ? { q } : {}), ...(cat ? { cat } : {}), ...(city ? { city } : {}), ...(needsLocation ? { loc: "missing" } : {}) };
-  const current = { ...keep, ...(showDeleted ? { status: "deleted" } : status ? { status } : {}), ...(pinned ? { pin: "1" } : {}) };
+  const current = { ...keep, ...(status ? { status } : {}), ...(pinned ? { pin: "1" } : {}) };
   const link = (params: Record<string, string>) => { const s = new URLSearchParams(params).toString(); return `/dr/businesses${s ? `?${s}` : ""}`; };
   const href = (p: number) => link({ ...current, ...(p > 1 ? { page: String(p) } : {}) });
   const back = href(page);
@@ -103,13 +102,12 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
   const noticeItem = notice && sp.item ? await prisma.business.findFirst({ where: { id: sp.item.slice(0, 64), ...scope }, select: { id: true, name: true, deletedAt: true } }) : null;
 
   const tiles: { key: string; label: string; n: number; href: string; on: boolean; tone?: string }[] = [
-    { key: "all", label: t("common.all"), n: all, href: link(keep), on: !status && !pinned && !showDeleted },
+    { key: "all", label: t("common.all"), n: all, href: link(keep), on: !status && !pinned },
     { key: "pending", label: t("status.pending"), n: count("pending"), href: link({ ...keep, status: "pending" }), on: status === "pending", tone: "bg-sun" },
     { key: "published", label: t("status.published"), n: count("published"), href: link({ ...keep, status: "published" }), on: status === "published", tone: "bg-[oklch(0.62_0.15_150)]" },
     { key: "draft", label: t("status.draft"), n: count("draft"), href: link({ ...keep, status: "draft" }), on: status === "draft", tone: "bg-muted/50" },
     { key: "archived", label: t("businessVisibility.hidden"), n: count("archived"), href: link({ ...keep, status: "archived" }), on: status === "archived", tone: "bg-brand/60" },
     ...(ownerOnly ? [] : [{ key: "pinned", label: t("drAdmin.pinned"), n: pinnedCount, href: link({ ...keep, pin: "1" }), on: pinned && !status }]),
-    ...(canDelete && deletedCount > 0 ? [{ key: "deleted", label: t("drAdmin.deleted"), n: deletedCount, href: link({ ...keep, status: "deleted" }), on: showDeleted }] : []),
   ];
   const attention = audit ? audit.missing + audit.invalid + audit.unverified : 0;
   const select = "min-h-11 w-full min-w-0 rounded-xl border border-line bg-surface ps-3 pe-8 text-sm text-ink outline-none transition focus:border-brand sm:w-auto sm:max-w-52";
@@ -132,13 +130,7 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
         <div role={notice === "denied" ? "alert" : "status"} data-testid="visibility-notice" data-notice={notice}
           className={`mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-3 text-sm font-semibold ${notice === "denied" ? "border-brand/30 bg-brand-soft text-ink" : "border-[oklch(0.62_0.15_150)]/30 bg-[oklch(0.95_0.05_150)] text-[oklch(0.35_0.1_150)]"}`}>
           <DrIcon name={notice === "denied" ? "alert" : "check"} className="size-[18px]" />
-          <span className="min-w-0 flex-1">{noticeItem && <><bdi>{noticeItem.name}</bdi>: </>}{notice === "deleted" || notice === "recovered" || notice === "pinned" || notice === "unpinned" || notice === "unchanged" ? t(`drAdmin.notice_${notice}`) : t(`businessVisibility.notice_${notice}`)}</span>
-          {notice === "deleted" && canDelete && noticeItem?.deletedAt && (
-            <form action={recoverBusiness}>
-              <input type="hidden" name="id" value={noticeItem.id} /><input type="hidden" name="back" value={back} />
-              <BusinessActionButton testId="undo-delete" className="min-h-9 rounded-lg border border-current px-3 text-sm font-bold">{t("drAdmin.undo")}</BusinessActionButton>
-            </form>
-          )}
+          <span className="min-w-0 flex-1">{noticeItem && <><bdi>{noticeItem.name}</bdi>: </>}{notice === "deleted" || notice === "pinned" || notice === "unpinned" || notice === "unchanged" ? t(`drAdmin.notice_${notice}`) : t(`businessVisibility.notice_${notice}`)}</span>
         </div>
       )}
       {sp.blocked && <p role="alert" data-testid="publish-blocked" className="mb-5 rounded-xl border border-brand/30 bg-brand-soft px-4 py-3 text-sm font-semibold text-ink">{t("bizForm.blockedNotice")} <Link href={`/dr/businesses/${encodeURIComponent(sp.blocked)}`} className="text-brand-text underline">{t("bizForm.edit")}</Link></p>}
@@ -176,7 +168,7 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
       )}
 
       <form role="search" className="mb-4 flex flex-col gap-2 rounded-xl border border-line bg-surface p-2 sm:flex-row sm:flex-wrap sm:items-center">
-        {showDeleted ? <input type="hidden" name="status" value="deleted" /> : status && <input type="hidden" name="status" value={status} />}
+        {status && <input type="hidden" name="status" value={status} />}
         {pinned && <input type="hidden" name="pin" value="1" />}
         <label htmlFor="q" className="sr-only">{t("common.search")}</label>
         <div className="relative min-w-0 flex-1 sm:min-w-56">
@@ -197,7 +189,7 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
         </div>
         <label className="flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-ink"><input type="checkbox" name="loc" value="missing" defaultChecked={needsLocation} className="size-5 accent-brand-control" />{t("bizForm.filterMissing")}</label>
         <div className="flex gap-2 sm:ms-auto">
-          {filtered && <Link href={link({ ...(showDeleted ? { status: "deleted" } : status ? { status } : {}), ...(pinned ? { pin: "1" } : {}) })} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-ink sm:flex-none">{t("drAdmin.clear")}</Link>}
+          {filtered && <Link href={link({ ...(status ? { status } : {}), ...(pinned ? { pin: "1" } : {}) })} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-ink sm:flex-none">{t("drAdmin.clear")}</Link>}
           <button type="submit" className="min-h-11 flex-1 rounded-xl bg-ink px-5 text-sm font-semibold text-surface transition hover:bg-ink/85 sm:flex-none">{t("list.apply")}</button>
         </div>
       </form>
@@ -207,8 +199,8 @@ export default async function DrBusinesses({ searchParams }: { searchParams: Pro
       {rows.length === 0 ? (
         <div className="grid place-items-center rounded-xl border border-dashed border-line bg-surface px-6 py-14 text-center" data-testid="empty-list">
           <span aria-hidden="true" className="mb-3 grid size-12 place-items-center rounded-full bg-surface-2 text-muted"><DrIcon name="businesses" className="size-6" /></span>
-          <p className="font-semibold text-ink">{filtered || status || pinned || showDeleted ? t("drAdmin.filtersEmpty") : t("dashboard.empty")}</p>
-          {(filtered || status || pinned || showDeleted) && <Link href="/dr/businesses" className="mt-3 text-sm font-semibold text-brand-text hover:underline">{t("drAdmin.clear")}</Link>}
+          <p className="font-semibold text-ink">{filtered || status || pinned ? t("drAdmin.filtersEmpty") : t("dashboard.empty")}</p>
+          {(filtered || status || pinned) && <Link href="/dr/businesses" className="mt-3 text-sm font-semibold text-brand-text hover:underline">{t("drAdmin.clear")}</Link>}
         </div>
       ) : (
         <div className="rounded-xl border border-line bg-surface shadow-card">
