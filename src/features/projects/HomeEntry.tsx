@@ -11,11 +11,11 @@ export function ProjectsHomeEntry({ locale, className = "" }: { locale: Locale; 
   return (
     <section className={className} aria-label={t.title}>
       <Link href="/projects" data-testid="home-projects"
-        className="group flex items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-card transition-[box-shadow] hover:shadow-[var(--shadow-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
-        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand text-brand-ink shadow-[var(--action-shadow)]"><SmartIcon name="briefcase" className="size-7" /></span>
+        className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-card transition-[box-shadow] hover:shadow-[var(--shadow-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink shadow-[var(--action-shadow)]"><SmartIcon name="briefcase" className="size-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-base font-extrabold text-ink"><bdi>{t.title}</bdi></span>
-          <span className="mt-0.5 line-clamp-2 block text-sm text-muted">{t.lead}</span>
+          <span className="block text-sm font-extrabold text-ink"><bdi>{t.title}</bdi></span>
+          <span className="mt-0.5 line-clamp-1 block text-xs text-muted">{t.lead}</span>
         </span>
         <SmartIcon name="external" className="size-5 shrink-0 text-brand-text opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />
       </Link>
