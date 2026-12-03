@@ -840,7 +840,7 @@
     "act_feature": "Derxe pêş",
     "act_unfeature": "Ji pêş rake",
     "deleteTitle": "Ev xizmet were jêbirin?",
-    "deleteBody": "Ji malpera giştî û ji lîsteyê tê rakirin. Tiştek winda nabe: di parzûna «Jêbirî» de dimîne û dikare were vegerandin."
+    "deleteBody": "Bi wêne û pelên xwe ve bi temamî ji databasê tê jêbirin. Ev nayê vegerandin."
   },
   "offers": {
     "title": "Pêşniyar",
@@ -1316,13 +1316,13 @@
     "unpin": "Pînê rake",
     "delete": "Jê bibe",
     "deleteTitle": "Ev karsazî were jêbirin?",
-    "deleteBody": "dê ji malpera giştî û ji lîsteya karsaziyan were rakirin. Tiştek winda nabe: dane di bin «Jêbirî» de dimînin û rêvebir dikare wan vegerîne.",
+    "deleteBody": "bi cih, xizmet, wêne û pelên xwe ve bi temamî ji databasê tê jêbirin. Ev nayê vegerandin.",
     "deleteConfirm": "Karsaziyê jê bibe",
     "hideTitle": "Ev karsazî were veşartin?",
     "restore": "Vegerîne",
     "undo": "Paşve bigere",
     "actionsFor": "Kiryar ji bo {name}",
-    "notice_deleted": "Hat jêbirin. Tiştek winda nebû — tu dikarî paşve vegerî.",
+    "notice_deleted": "Bi temamî hate jêbirin.",
     "notice_recovered": "Hat vegerandin. Heta ku tu «Dîsa nîşan bide» hilbijêrî veşartî dimîne.",
     "notice_pinned": "Hat pînkirin. Niha li jorê lîsteyê dimîne.",
     "notice_unpinned": "Pîn hat rakirin.",
