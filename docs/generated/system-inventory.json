@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T18:51:28.557Z",
+  "generatedAt": "2026-12-03T19:48:12.182Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -36,11 +36,13 @@
   ],
   "workflows": [
     "ai-python-deploy.yml",
+    "branch-cleanup.yml",
     "ci.yml",
     "cloudflare-diagnostics.yml",
     "database-preflight.yml",
     "db-migrate.yml",
     "deploy.yml",
+    "device-check.yml",
     "media-variants-backfill.yml",
     "neon-branch.yml",
     "production-browser.yml",
@@ -302,7 +304,6 @@
     "postcss.config.mjs",
     "prisma",
     "public",
-    "rega",
     "scripts",
     "services",
     "src",
