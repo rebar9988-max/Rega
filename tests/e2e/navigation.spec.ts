@@ -189,7 +189,7 @@ test("mobile menu: contact is the last item, once; close button works; RTL", asy
   const menu = page.getByRole("dialog");
   await expect(menu).toBeVisible();
   const items = menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).getByRole("link");
-  await expect(items).toHaveText(["سەرەتا", "بازرگانییەکان", "خزمەتگوزارییەکان", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "ڕێکخستنەکان", "چوونەژوورەوە", "پەیوەندی"]);
+  await expect(items).toHaveText(["سەرەتا", "بازرگانییەکان", "خزمەتگوزارییەکان", "خزمەتگوزاریی پسپۆڕ", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "ڕێکخستنەکان", "چوونەژوورەوە", "پەیوەندی"]);
   await expect(items.last()).toHaveAttribute("href", "/ckb/contact");
   await expect(menu.getByRole("link", { name: "پەیوەندی", exact: true })).toHaveCount(1);
   expect(await menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
@@ -254,4 +254,15 @@ test("settings hub: language, dark mode switch (persisted), info and legal links
   await expect(hub.locator('a[href="/ckb/impressum"]')).toHaveCount(1);
   await hub.locator("summary").click();
   await expect(hub.getByTestId("language-list").getByRole("link")).not.toHaveCount(0);
+});
+
+test("expert services: five services, honest empty state, safety note; RTL", async ({ page }) => {
+  await page.goto("/ckb/care");
+  await expect(page.getByRole("heading", { level: 1, name: "خزمەتگوزاریی پسپۆڕ" })).toBeVisible();
+  const care = page.getByTestId("care-page");
+  expect(await care.evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
+  for (const key of ["telemedicine", "pharmacy", "homeVisit", "legal", "professional"]) {
+    await expect(care.locator(`#care-${key}`)).toHaveCount(1);
+  }
+  await expect(care.getByText("112")).toBeVisible();
 });

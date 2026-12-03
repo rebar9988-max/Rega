@@ -80,6 +80,11 @@ jobs:
         run: node scripts/health/d1-worker-smoke.mjs
 
   e2e-d1:
+    # Two shards per suite, each on its own runner and disposable database: every test still runs exactly once.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Playwright 1.56 supports Noble; ubuntu-latest moved to unsupported 26.04 on 2026-10-22.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -135,16 +140,21 @@ jobs:
           export D1_SQLITE_PATH="$(node scripts/init-local-d1.mjs --test | tail -1)"
           export REGA_DATABASE_PROVIDER=d1
           export E2E_PORT=3211
-          npm run e2e
+          npm run e2e -- --shard=${{ matrix.shard }}/2
       - name: Upload Playwright traces on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces-d1
+          name: playwright-traces-d1-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
 
   e2e-postgres:
+    # Two shards per suite, each on its own runner and disposable database: every test still runs exactly once.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # Playwright 1.56 supports Noble; ubuntu-latest moved to unsupported 26.04 on 2026-10-22.
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -196,12 +206,12 @@ jobs:
         if: steps.pw-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium webkit
       - name: E2E tests (PostgreSQL rollback provider)
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.shard }}/2
       - name: Upload Playwright traces on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces-postgres
+          name: playwright-traces-postgres-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
 
