@@ -12,6 +12,7 @@ import { BottomNav } from "@/components/shell/BottomNav";
 import { HomeOnly } from "@/components/shell/HomeOnly";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { ServiceWorker } from "@/components/shell/ServiceWorker";
+import { LanguageOnboarding } from "@/components/shell/LanguageOnboarding";
 import { LOCALES, LOCALE_META, isLocale } from "@/i18n/locales";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { BRAND_NAME, SITE_ASSETS, organizationJsonLd } from "@/lib/seo";
@@ -118,6 +119,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main id="main" className="flex-1">{children}</main>
           <HomeOnly><Footer /></HomeOnly>
           <BottomNav />
+          <LanguageOnboarding />
         </NextIntlClientProvider>
         <ServiceWorker />
       </body>
