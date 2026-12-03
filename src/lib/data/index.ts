@@ -259,6 +259,12 @@ export async function listBusinesses(query: BusinessQuery) {
 
 export type BusinessCardData = Awaited<ReturnType<typeof listBusinesses>>["items"][number];
 
+/** Published listing cards for known ids (in no particular order); unpublished or deleted ids are simply absent. */
+export async function businessCardsByIds(ids: string[]): Promise<BusinessCardData[]> {
+  if (ids.length === 0) return [];
+  return prisma.business.findMany({ where: { ...PUBLIC_BUSINESS, id: { in: ids.slice(0, 500) } }, select: businessCard });
+}
+
 export const getBusiness = cache(async (slug: string) =>
   prisma.business.findFirst({
     where: { slug, ...PUBLIC_BUSINESS },

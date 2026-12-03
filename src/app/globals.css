@@ -1628,3 +1628,11 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 @media (prefers-reduced-motion: reduce) { .rega-set-switch, .rega-set-switch > span { transition: none; } }
 /* The summary already names the list: hide the switcher's own repeated "Language" caption inside the hub. */
 .rega-set-details > div > div > p:first-child { display: none; }
+
+/* ── Expert services (/care): compact floating glass tiles reuse the settings-hub wells ── */
+.rega-care-tile { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; border-radius: 20px; }
+.rega-care-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.rega-care-count { flex-shrink: 0; min-width: 28px; height: 28px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface-2); }
+.rega-care-count.is-live { color: #fff; background: var(--glass-ruby-fill); }
+:root[data-theme="dark"] .rega-care-tile { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow); }
+@media (prefers-reduced-motion: reduce) { .rega-care-tile.glass-panel-interactive:hover { transform: none; } }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T08:45:05.970Z",
+  "generatedAt": "2026-12-03T13:10:33.839Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -150,6 +150,11 @@
     {
       "key": "businesses",
       "path": "/businesses",
+      "enabledInSource": true
+    },
+    {
+      "key": "care",
+      "path": "/care",
       "enabledInSource": true
     },
     {
