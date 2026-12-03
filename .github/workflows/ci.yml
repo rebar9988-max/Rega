@@ -126,12 +126,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
       - name: Install Playwright browser
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 14
-        run: 'for i in 1 2 3; do timeout --kill-after=10s 240 npx playwright install --with-deps chromium webkit && exit 0; echo "attempt $i timed out"; sleep 10; done; exit 1'
+        run: npx playwright install --with-deps chromium webkit
       - name: Install Playwright system dependencies
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        timeout-minutes: 14
-        run: 'for i in 1 2 3; do timeout --kill-after=10s 240 npx playwright install-deps chromium webkit && exit 0; echo "attempt $i timed out"; sleep 10; done; exit 1'
+        run: npx playwright install-deps chromium webkit
       - name: E2E tests against disposable D1 SQLite (same browser assertions)
         run: |
           export D1_SQLITE_PATH="$(node scripts/init-local-d1.mjs --test | tail -1)"
@@ -193,12 +191,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
       - name: Install Playwright browser
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        timeout-minutes: 14
-        run: 'for i in 1 2 3; do timeout --kill-after=10s 240 npx playwright install --with-deps chromium webkit && exit 0; echo "attempt $i timed out"; sleep 10; done; exit 1'
+        run: npx playwright install --with-deps chromium webkit
       - name: Install Playwright system dependencies
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        timeout-minutes: 14
-        run: 'for i in 1 2 3; do timeout --kill-after=10s 240 npx playwright install-deps chromium webkit && exit 0; echo "attempt $i timed out"; sleep 10; done; exit 1'
+        run: npx playwright install-deps chromium webkit
       - name: E2E tests (PostgreSQL rollback provider)
         run: npm run e2e
       - name: Upload Playwright traces on failure
