@@ -734,9 +734,9 @@
     "mediaInvalid": "Ein Foto konnte nicht übernommen werden. Laden Sie es erneut mit der Upload-Schaltfläche hoch.",
     "wizard": {
       "steps": "Schritte der Registrierung",
-      "step1": "Betrieb und Standort",
-      "step2": "Kontakt und Bilder",
-      "step3": "Prüfen & einreichen",
+      "step1": "Grunddaten",
+      "step2": "Kontakt",
+      "step3": "Standort",
       "next": "Weiter",
       "back": "Zurück",
       "saveDraft": "Entwurf speichern",
@@ -747,7 +747,9 @@
       "reviewHint": "Nach dem Einreichen prüft das REGA-Team Ihren Eintrag. Er wird erst nach der Freigabe veröffentlicht.",
       "pinConfirmed": "Auf der Karte bestätigt",
       "pinMissing": "Noch nicht gesetzt",
-      "draftChanged": "Dieser Entwurf wurde bereits eingereicht oder geprüft. Vor dem Bearbeiten neu laden."
+      "draftChanged": "Dieser Entwurf wurde bereits eingereicht oder geprüft. Vor dem Bearbeiten neu laden.",
+      "step4": "Zeiten",
+      "step5": "Bilder & Abschluss"
     },
     "categorySearch": "Kategorien suchen",
     "optionalDetails": "Optionale Angaben",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Montag für alle Tage übernehmen",
+    "hoursAddSecond": "Zweite Zeit hinzufügen"
   },
   "contact": {
     "title": "Kontakt",

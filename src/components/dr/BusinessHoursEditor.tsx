@@ -13,6 +13,8 @@ export function BusinessHoursEditor({ initial = {}, mode, invalid }: {
   const [selected, setSelected] = useState<HoursMode>(mode ?? hoursMode(initial));
   const [days, setDays] = useState(initial);
   const [saved, setSaved] = useState(initial);
+  /** Each day's last open hours, so switching a day closed and open again keeps what was typed. */
+  const [lastOpen, setLastOpen] = useState(initial);
   const [chosen, setChosen] = useState<WeekDay[]>(WEEK.slice(0, 5));
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("17:00");
@@ -53,10 +55,37 @@ export function BusinessHoursEditor({ initial = {}, mode, invalid }: {
         {error && <p role="alert" className="text-sm text-brand">{t("hoursInvalid")}</p>}
       </fieldset>
     </>}
-    <div hidden={selected === "always" || selected === "appointment"} className="grid gap-2 sm:grid-cols-2">
-      {WEEK.map(d => <label key={d} className="grid min-w-0 grid-cols-[5rem_1fr] items-center gap-2 text-sm"><span>{td(d)}</span>
-        <input name={`hours_${d}`} value={days[d] ?? ""} onChange={e => setDays({ ...days, [d]: e.target.value })} dir="ltr" maxLength={120} placeholder="09:00–17:00" className={control} aria-invalid={invalid(`hours_${d}`)} aria-describedby="hours-hint" data-testid={`hours-${d}`} />
-      </label>)}
+    <div hidden={selected === "always" || selected === "appointment"} className="space-y-2">
+      {/* Monday's hours for the whole week, in one tap (the design's "copy Monday to all days"). */}
+      <button type="button" data-testid="hours-copy-monday" disabled={!days.mon}
+        onClick={() => setDays(Object.fromEntries(WEEK.map(d => [d, days.mon ?? ""])))}
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-soft px-3 text-sm font-semibold text-brand-text hover:bg-brand hover:text-brand-ink disabled:opacity-50">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h8" /></svg>
+        {t("hoursCopyMonday")}
+      </button>
+      <ul className="divide-y divide-line rounded-xl border border-line">
+        {WEEK.map(d => {
+          const open = (days[d] ?? "") !== "closed";
+          return <li key={d} className="grid min-w-0 grid-cols-[5.5rem_auto_1fr_auto] items-center gap-2 p-2 text-sm" data-testid={`hours-row-${d}`}>
+            <span id={`hours-day-${d}`} className="font-semibold">{td(d)}</span>
+            {/* Open / closed: closed stores the long-standing "closed" value; opening again restores the last hours. */}
+            <span className="relative inline-flex shrink-0">
+              <input type="checkbox" role="switch" checked={open} aria-labelledby={`hours-day-${d}`} data-testid={`hours-open-${d}`}
+                onChange={e => { if (!e.target.checked) { if (days[d] && days[d] !== "closed") setLastOpen({ ...lastOpen, [d]: days[d] }); setDays({ ...days, [d]: "closed" }); } else setDays({ ...days, [d]: lastOpen[d] && lastOpen[d] !== "closed" ? lastOpen[d] : `${start}–${end}` }); }}
+                className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" />
+              <span aria-hidden="true" className="relative h-7 w-12 rounded-full bg-surface-2 ring-1 ring-line transition peer-checked:bg-brand peer-checked:ring-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand after:absolute after:top-1 after:start-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:start-6" />
+            </span>
+            <input name={`hours_${d}`} value={days[d] ?? ""} readOnly={!open} onChange={e => setDays({ ...days, [d]: e.target.value })} dir="ltr" maxLength={120} placeholder="09:00–17:00"
+              className={`${control} w-full ${open ? "" : "text-center text-muted"}`} aria-labelledby={`hours-day-${d}`} aria-invalid={invalid(`hours_${d}`)} aria-describedby="hours-hint" data-testid={`hours-${d}`} />
+            {/* A second time range on the same day (split shifts), e.g. 10:00–14:00, 17:00–22:00. */}
+            <button type="button" disabled={!open || !days[d] || (days[d] ?? "").includes(",")} data-testid={`hours-add-${d}`} aria-label={`${t("hoursAddSecond")} – ${td(d)}`} title={t("hoursAddSecond")}
+              onClick={e => { setDays({ ...days, [d]: `${days[d]}, ` }); const input = e.currentTarget.previousElementSibling; if (input instanceof HTMLInputElement) requestAnimationFrame(() => { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }); }}
+              className="grid size-11 place-items-center rounded-xl border border-line text-brand-text hover:border-brand disabled:opacity-40">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </li>;
+        })}
+      </ul>
     </div>
   </div>;
 }

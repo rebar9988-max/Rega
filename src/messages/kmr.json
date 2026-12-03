@@ -734,9 +734,9 @@
     "mediaInvalid": "Yek ji wêneyan nehat qebûlkirin. Bi bişkoka barkirinê dîsa bar bike.",
     "wizard": {
       "steps": "Gavên tomarkirinê",
-      "step1": "Karsazî û cih",
-      "step2": "Têkilî û wêne",
-      "step3": "Binirxîne û bişîne",
+      "step1": "Bingehîn",
+      "step2": "Têkilî",
+      "step3": "Cih",
       "next": "Pêş",
       "back": "Paş",
       "saveDraft": "Reşnivîsê tomar bike",
@@ -747,7 +747,9 @@
       "reviewHint": "Piştî şandinê, tîma REGA tomara te kontrol dike. Tenê piştî pejirandinê tê weşandin.",
       "pinConfirmed": "Li ser nexşeyê hat piştrastkirin",
       "pinMissing": "Hê nehatiye danîn",
-      "draftChanged": "Ev pêşnivîs hatiye şandin an kontrolkirin. Berî guhertinê rûpelê nû bike."
+      "draftChanged": "Ev pêşnivîs hatiye şandin an kontrolkirin. Berî guhertinê rûpelê nû bike.",
+      "step4": "Dem",
+      "step5": "Wêne û dawî"
     },
     "categorySearch": "Di kategoriyan de bigere",
     "optionalDetails": "Agahiyên vebijarkî",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Duşemê ji bo hemû rojan kopî bike",
+    "hoursAddSecond": "Demeke duyem lê zêde bike"
   },
   "contact": {
     "title": "Têkilî",
