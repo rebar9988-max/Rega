@@ -122,12 +122,12 @@ export async function updateBusiness(formData: FormData): Promise<void> {
 const recordSchema = z.object({ id: z.string().min(1).max(64), back: z.string().max(400).optional() });
 
 /**
- * Permanent delete (authorised administrators only, after the confirmation dialog): the business and everything
+ * Permanent delete (administrators, and business owners for their own listings; after the confirmation dialog): the business and everything
  * that belongs only to it are erased from the database and storage. No trash, no restore (owner instruction 2026-12-03).
  */
 export async function deleteBusiness(formData: FormData): Promise<void> {
   const { id, back } = recordSchema.parse({ id: formData.get("id"), back: formData.get("back") || undefined });
-  const user = await requirePermission("business.delete");
+  const user = await requirePermission("business.remove");
   await assertBusinessAccess(user, id);
   const done = await purgeBusiness(id, { id: user.id, email: user.email });
   revalidatePath("/dr", "layout");
