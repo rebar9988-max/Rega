@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const HOST = "https://www.rega24.com";
 const LOCALES = ["ckb", "kmr", "de", "en", "ar", "fa", "tr", "fr", "sv", "nl", "it"];
-const PAGES = ["", "/businesses", "/services", "/locations", "/ai", "/about"];
+const PAGES = ["", "/projects", "/services", "/locations", "/ai", "/about"];
 
 for (const locale of LOCALES) {
   for (const path of PAGES) {
@@ -80,7 +80,7 @@ test("manifest identity is preserved; About uses approved global Rega24 copy", a
 
 test("crawlable internal links: home footer reaches About; header reaches all sections", async ({ page }) => {
   await page.goto("/de");
-  for (const href of ["/de/businesses", "/de/services", "/de/locations", "/de/ai", "/de/about"]) {
+  for (const href of ["/de/projects", "/de/services", "/de/locations", "/de/ai", "/de/about"]) {
     await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
   }
 });

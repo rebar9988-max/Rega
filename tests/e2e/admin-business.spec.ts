@@ -92,7 +92,7 @@ test("admin adds a business: address lookup, confirmed map location, publish; it
   await expect(page.getByTestId("publish-checklist")).toContainText("Bereit zum Veröffentlichen");
 
   // Public list and search.
-  await page.goto(`/de/businesses?q=${encodeURIComponent(name)}`);
+  await page.goto(`/de/projects?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("main")).toContainText(name);
   // Nearby API (distance-sorted, with the business's own category) and category filter.
   const cats = await (await page.request.get("/api/v1/categories")).json();

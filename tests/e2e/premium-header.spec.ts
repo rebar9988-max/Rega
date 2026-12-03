@@ -61,7 +61,7 @@ for (const locale of ["en", "ckb", "de", "ar"]) {
 test("inner pages keep only the compact menu at phone and desktop widths", async ({ page }) => {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ["/ckb/nearby", "/ckb/ai", "/de/businesses"]) {
+    for (const route of ["/ckb/nearby", "/ckb/ai", "/de/projects"]) {
       await page.goto(route);
       const header = page.locator("header.rega-header");
       await expect(header.locator(".rega-header-pill, .rega-header-brand, .rega-header-secondary")).toHaveCount(0);

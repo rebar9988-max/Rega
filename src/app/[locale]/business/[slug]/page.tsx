@@ -127,10 +127,10 @@ export default async function BusinessPage({ params }: Props) {
   return (
     <article>
       <JsonLd data={jsonLd} />
-      <PageSchema name={name.text} path={`/business/${slug}`} crumbs={[{ name: t("businesses.title"), path: "/businesses" }, { name: name.text, path: `/business/${slug}` }]} />
+      <PageSchema name={name.text} path={`/business/${slug}`} crumbs={[{ name: t("nav.projects"), path: "/projects" }, { name: name.text, path: `/business/${slug}` }]} />
       <ViewPing slug={b.slug} />
       <div className="container-page pt-6">
-        <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("businesses.title"), href: "/businesses" }, { label: <Text value={name} pageLang={pageLang} /> }]} />
+        <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("nav.projects"), href: "/projects" }, { label: <Text value={name} pageLang={pageLang} /> }]} />
 
         {/* One profile for every business: identity, actions and facts; each part only when the business has the data. */}
         {/* No overflow clipping: the directions menu opens below its button and must stay visible. */}

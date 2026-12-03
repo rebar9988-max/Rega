@@ -19,8 +19,10 @@ test("old ?category=<id> URLs redirect permanently (301) to the slug URL, keepin
   const res = await request.get(`/de/businesses?category=${legal.id}&sort=rating`, { maxRedirects: 0 });
   expect(res.status()).toBe(301);
   expect(res.headers()["location"]).toMatch(/\/de\/businesses\/legal\?sort=rating$/);
-  // An unknown id is not redirected.
-  expect((await request.get("/de/businesses?category=doesnotexist1", { maxRedirects: 0 })).status()).toBe(200);
+  // An unknown id is not a category page: the old list moves to the unified /projects hub, keeping the query.
+  const unknown = await request.get("/de/businesses?category=doesnotexist1", { maxRedirects: 0 });
+  expect([301, 308]).toContain(unknown.status());
+  expect(unknown.headers()["location"]).toMatch(/\/de\/projects\?category=doesnotexist1$/);
 });
 
 test("old business URLs /businesses/<slug> redirect permanently to /business/<slug>, which renders with structured data", async ({ request, page }) => {
@@ -34,7 +36,7 @@ test("old business URLs /businesses/<slug> redirect permanently to /business/<sl
   expect(html).toContain('"@type":"LocalBusiness"');
   expect(html).toContain('<link rel="canonical" href="https://www.rega24.com/de/business/zagros-restaurant"');
   // Listing cards link to the new URL.
-  await page.goto("/de/businesses");
+  await page.goto("/de/projects");
   await expect(page.locator('a[href="/de/business/zagros-restaurant"]').first()).toBeAttached();
 });
 
