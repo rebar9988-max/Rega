@@ -734,9 +734,9 @@
     "mediaInvalid": "Bir fotoğraf kabul edilemedi. Yükleme düğmesiyle yeniden yükleyin.",
     "wizard": {
       "steps": "Kayıt adımları",
-      "step1": "Bilgiler",
-      "step2": "İletişim",
-      "step3": "Konum",
+      "step1": "Temel bilgiler",
+      "step2": "Konum ve çalışma saatleri",
+      "step3": "Fotoğraflar ve yayınlama",
       "next": "İleri",
       "back": "Geri",
       "saveDraft": "Taslağı kaydet",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Pazartesiyi tüm günlere kopyala",
-    "hoursAddSecond": "İkinci saat ekle"
+    "hoursAddSecond": "İkinci saat ekle",
+    "useMyLocation": "Mevcut konumum (GPS)",
+    "gpsDenied": "Konumunuz alınamadı. Konum iznini verin veya adresi arayın.",
+    "locationSet": "Konum belirlendi",
+    "locationSetHint": "Bu adres haritada işaretlendi.",
+    "locationChange": "Konumu değiştir",
+    "advancedCoords": "Gelişmiş: koordinatlar"
   },
   "contact": {
     "title": "İletişim",

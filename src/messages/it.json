@@ -734,9 +734,9 @@
     "mediaInvalid": "Una foto non è stata accettata. Caricala di nuovo con il pulsante di caricamento.",
     "wizard": {
       "steps": "Passaggi della registrazione",
-      "step1": "Dati",
-      "step2": "Contatti",
-      "step3": "Posizione",
+      "step1": "Informazioni di base",
+      "step2": "Posizione e orari",
+      "step3": "Foto e pubblicazione",
       "next": "Avanti",
       "back": "Indietro",
       "saveDraft": "Salva bozza",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Copia lunedì su tutti i giorni",
-    "hoursAddSecond": "Aggiungi un secondo orario"
+    "hoursAddSecond": "Aggiungi un secondo orario",
+    "useMyLocation": "La mia posizione attuale (GPS)",
+    "gpsDenied": "Posizione non disponibile. Consenti l'accesso alla posizione o cerca l'indirizzo.",
+    "locationSet": "Posizione impostata",
+    "locationSetHint": "Questo indirizzo è segnato sulla mappa.",
+    "locationChange": "Cambia posizione",
+    "advancedCoords": "Avanzate: coordinate"
   },
   "contact": {
     "title": "Contatti",

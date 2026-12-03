@@ -734,9 +734,9 @@
     "mediaInvalid": "Ett foto kunde inte godtas. Ladda upp det igen med uppladdningsknappen.",
     "wizard": {
       "steps": "Registreringssteg",
-      "step1": "Grunddata",
-      "step2": "Kontakt",
-      "step3": "Plats",
+      "step1": "Grunduppgifter",
+      "step2": "Plats & öppettider",
+      "step3": "Bilder & publicera",
       "next": "Nästa",
       "back": "Tillbaka",
       "saveDraft": "Spara utkast",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Kopiera måndag till alla dagar",
-    "hoursAddSecond": "Lägg till en andra tid"
+    "hoursAddSecond": "Lägg till en andra tid",
+    "useMyLocation": "Min nuvarande plats (GPS)",
+    "gpsDenied": "Platsen är inte tillgänglig. Tillåt platsåtkomst eller sök adressen.",
+    "locationSet": "Platsen är angiven",
+    "locationSetHint": "Adressen är markerad på kartan.",
+    "locationChange": "Ändra plats",
+    "advancedCoords": "Avancerat: koordinater"
   },
   "contact": {
     "title": "Kontakt",

@@ -395,17 +395,16 @@ test("owner completes registration and real image upload; approval publishes and
   await page.getByTestId("wizard-back").click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);
   await page.getByTestId("wizard-next").click();
-  await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
+  await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
   await page.getByLabel("Straße und Hausnummer").fill("Street 12");
   await page.getByLabel("Stadt", { exact: true }).fill("Berlin");
+  // Coordinates stay available under "advanced" for people who have them.
+  await page.getByText("Erweitert: Koordinaten", { exact: true }).click();
   await page.getByTestId("lat").fill("52.5");
   await page.getByTestId("lng").fill("13.4");
   await page.getByTestId("confirm-location").check();
   await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-4")).toHaveAttribute("aria-current", "step");
-  await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-5")).toHaveAttribute("aria-current", "step");
+  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
   const image = Buffer.from(encode({ width: 2, height: 1, data: new Uint8Array([255,0,0,255,0,0,255,255]) }));
   await page.getByTestId("upload-logoUrl").setInputFiles({name:"owner.png",mimeType:"image/png",buffer:image});
   await page.getByTestId("image-editor").getByRole("button", {name:"Bild bestätigen"}).click();

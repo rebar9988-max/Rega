@@ -734,9 +734,9 @@
     "mediaInvalid": "Een foto kon niet worden geaccepteerd. Upload hem opnieuw met de uploadknop.",
     "wizard": {
       "steps": "Registratiestappen",
-      "step1": "Gegevens",
-      "step2": "Contact",
-      "step3": "Locatie",
+      "step1": "Basisgegevens",
+      "step2": "Locatie & openingstijden",
+      "step3": "Foto's & publiceren",
       "next": "Volgende",
       "back": "Terug",
       "saveDraft": "Concept opslaan",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Maandag naar alle dagen kopiëren",
-    "hoursAddSecond": "Tweede tijd toevoegen"
+    "hoursAddSecond": "Tweede tijd toevoegen",
+    "useMyLocation": "Mijn huidige locatie (GPS)",
+    "gpsDenied": "Locatie niet beschikbaar. Sta locatietoegang toe of zoek het adres.",
+    "locationSet": "Locatie ingesteld",
+    "locationSetHint": "Dit adres is op de kaart gemarkeerd.",
+    "locationChange": "Locatie wijzigen",
+    "advancedCoords": "Geavanceerd: coördinaten"
   },
   "contact": {
     "title": "Contact",

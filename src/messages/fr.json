@@ -734,9 +734,9 @@
     "mediaInvalid": "Une photo n’a pas pu être acceptée. Téléversez-la à nouveau avec le bouton de téléversement.",
     "wizard": {
       "steps": "Étapes de l’inscription",
-      "step1": "Infos",
-      "step2": "Contact",
-      "step3": "Lieu",
+      "step1": "Informations de base",
+      "step2": "Lieu et horaires",
+      "step3": "Photos et publication",
       "next": "Suivant",
       "back": "Retour",
       "saveDraft": "Enregistrer le brouillon",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Copier lundi sur tous les jours",
-    "hoursAddSecond": "Ajouter une deuxième plage"
+    "hoursAddSecond": "Ajouter une deuxième plage",
+    "useMyLocation": "Ma position actuelle (GPS)",
+    "gpsDenied": "Position indisponible. Autorisez la localisation ou recherchez l'adresse.",
+    "locationSet": "Emplacement défini",
+    "locationSetHint": "Cette adresse est indiquée sur la carte.",
+    "locationChange": "Modifier l'emplacement",
+    "advancedCoords": "Avancé : coordonnées"
   },
   "contact": {
     "title": "Contact",

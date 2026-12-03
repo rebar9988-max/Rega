@@ -734,9 +734,9 @@
     "mediaInvalid": "A photo could not be accepted. Upload it again with the upload button.",
     "wizard": {
       "steps": "Registration steps",
-      "step1": "Basics",
-      "step2": "Contact",
-      "step3": "Location",
+      "step1": "Basic details",
+      "step2": "Location & hours",
+      "step3": "Photos & publish",
       "next": "Next",
       "back": "Back",
       "saveDraft": "Save draft",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Copy Monday to all days",
-    "hoursAddSecond": "Add a second time"
+    "hoursAddSecond": "Add a second time",
+    "useMyLocation": "Use my current location (GPS)",
+    "gpsDenied": "Your location is not available. Allow location access or search for the address.",
+    "locationSet": "Location set",
+    "locationSetHint": "This address is marked on the map.",
+    "locationChange": "Change location",
+    "advancedCoords": "Advanced: coordinates"
   },
   "contact": {
     "title": "Contact",

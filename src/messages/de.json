@@ -735,8 +735,8 @@
     "wizard": {
       "steps": "Schritte der Registrierung",
       "step1": "Grunddaten",
-      "step2": "Kontakt",
-      "step3": "Standort",
+      "step2": "Standort & Öffnungszeiten",
+      "step3": "Bilder & Veröffentlichen",
       "next": "Weiter",
       "back": "Zurück",
       "saveDraft": "Entwurf speichern",
@@ -773,7 +773,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Montag für alle Tage übernehmen",
-    "hoursAddSecond": "Zweite Zeit hinzufügen"
+    "hoursAddSecond": "Zweite Zeit hinzufügen",
+    "useMyLocation": "Mein aktueller Standort (GPS)",
+    "gpsDenied": "Standort nicht verfügbar. Bitte Standortzugriff erlauben oder die Adresse suchen.",
+    "locationSet": "Standort erfolgreich festgelegt",
+    "locationSetHint": "Diese Adresse ist auf der Karte markiert.",
+    "locationChange": "Standort ändern",
+    "advancedCoords": "Erweitert: Koordinaten"
   },
   "contact": {
     "title": "Kontakt",
