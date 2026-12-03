@@ -29,3 +29,10 @@ test("datasets: unique keys, an official https source and a verification date on
     });
   }
 });
+
+test("auto datasets: every record carries an exact OpenStreetMap point (no neighbourhood-level guesses)", () => {
+  for (const d of DATASETS.filter((x) => x.auto)) for (const r of d.records) {
+    assert.ok(typeof r.lat === "number" && typeof r.lng === "number", `${r.key} lacks a point`);
+    assert.match(r.point ?? "", /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/, r.key);
+  }
+});
