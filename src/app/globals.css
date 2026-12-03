@@ -1552,3 +1552,59 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 }
 .rega-header-compact .rega-header-row { justify-content: flex-end; min-height: 0; }
 .rega-header-compact .rega-header-controls { flex: 0 0 auto; }
+
+/* ---------- Home glass cards: Travel, SmartLife, Welcome (owner Canva design 2026-12-03) ----------
+   Scoped to .rg-glass-*; no global token changes. Text sits on a smoked glass panel (≥ 0.72 opacity) so white copy
+   keeps ≥ 4.5:1 on any part of the photo; without backdrop-filter the panel turns near-solid. */
+.rg-glass-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 768px) { .rg-glass-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rg-glass-grid > li { display: flex; }
+.rg-glass-card {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; overflow: hidden; text-decoration: none; color: #fff;
+  border-radius: 1.75rem; border: 1px solid rgb(255 255 255 / 0.6); background: #262a35;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 18px 40px -18px rgb(23 31 41 / 0.45), 0 4px 14px -6px rgb(23 31 41 / 0.18);
+  transition: transform 0.35s cubic-bezier(.2,.7,.2,1), box-shadow 0.35s ease;
+}
+.rg-glass-photo { display: block; width: 100%; height: 14rem; object-fit: cover; z-index: -1; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
+.rg-glass-panel {
+  position: relative; flex: 1 1 auto; margin-top: -3.75rem; display: flex; flex-direction: column; gap: 0.55rem;
+  padding: 1.4rem 1.5rem 1.5rem; color: #fff; text-align: start;
+  background: linear-gradient(180deg, rgb(48 53 66 / 0.74), rgb(30 34 44 / 0.86));
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  border-top: 1px solid rgb(255 255 255 / 0.35); border-start-start-radius: 2.75rem 1.5rem;
+}
+.rg-glass-panel::before { /* thin REGA-red sweep along the panel edge, as in the reference */
+  content: ""; position: absolute; inset: -1px auto auto 0; width: 46%; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand) 60%, transparent); opacity: 0.9;
+}
+[dir="rtl"] .rg-glass-panel::before { inset: -1px 0 auto auto; background: linear-gradient(270deg, transparent, var(--brand) 60%, transparent); }
+.rg-glass-chip {
+  position: absolute; top: -2.4rem; inset-inline-start: 1.25rem; display: grid; place-items: center; width: 4.25rem; height: 4.25rem;
+  border-radius: 1.15rem; color: #fff; background: rgb(255 255 255 / 0.2); border: 1px solid rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 10px 24px -10px rgb(0 0 0 / 0.45);
+}
+.rg-glass-title { margin-top: 1.6rem; font-size: 1.5rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); }
+.rg-glass-lead { font-size: 0.95rem; line-height: 1.6; color: rgb(255 255 255 / 0.9); margin-bottom: 0.9rem; }
+.rg-glass-btn {
+  margin-top: auto; padding-top: 0; align-self: center; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.55rem 1.6rem;
+  border-radius: 999px; font-weight: 700; font-size: 0.95rem; color: #fff;
+  background: linear-gradient(180deg, #d9363d 0%, #b5161d 100%); border: 1px solid rgb(255 255 255 / 0.35);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.45) inset, 0 8px 20px -8px rgb(181 22 29 / 0.7);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.rg-glass-card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 26px 50px -20px rgb(23 31 41 / 0.55), 0 6px 18px -6px rgb(23 31 41 / 0.2); }
+.rg-glass-card:hover .rg-glass-photo { transform: scale(1.04); }
+.rg-glass-card:hover .rg-glass-btn { box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 12px 26px -8px rgb(181 22 29 / 0.8); }
+.rg-glass-card:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rg-glass-panel { background: rgb(30 34 44 / 0.94); }
+  .rg-glass-chip { background: rgb(30 34 44 / 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-glass-card, .rg-glass-photo, .rg-glass-btn { transition: none; }
+  .rg-glass-card:hover { transform: none; }
+  .rg-glass-card:hover .rg-glass-photo { transform: none; }
+}
+@media (max-width: 380px) { .rg-glass-photo { height: 12rem; } .rg-glass-title { font-size: 1.35rem; } }
+@media (min-width: 768px) and (max-width: 1023px) { .rg-glass-panel { padding-inline: 1.15rem; } .rg-glass-title { font-size: 1.3rem; } }
