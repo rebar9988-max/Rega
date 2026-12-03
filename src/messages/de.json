@@ -74,7 +74,6 @@
     "primary": "Hauptnavigation",
     "nearby": "In der Nähe",
     "main": "Start",
-    "market": "Marktplatz",
     "servicesShort": "Dienstleistungen",
     "jobs": "Jobs & Berufe",
     "aboutUs": "Über uns",
@@ -92,7 +91,8 @@
     "travel": "Reisen & Transport",
     "smartlife": "SmartLife",
     "welcome": "Willkommen in Deutschland",
-    "projects": "Projekte & Dienstleistungen"
+    "projects": "Projekte & Dienstleistungen",
+    "settings": "Einstellungen"
   },
   "home": {
     "heroTitle": "Alle Unternehmen, Dienstleistungen und Orte an einem Ort",
@@ -1602,5 +1602,13 @@
     },
     "tagline": "Reisen und Transport – ganz einfach",
     "startCta": "Reise starten"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "intro": "Sprache, Darstellung und Informationen zu Rega24 an einem Ort.",
+    "preferences": "Voreinstellungen",
+    "darkMode": "Dunkelmodus",
+    "darkModeHint": "Wird nur in diesem Browser gespeichert.",
+    "info": "Informationen & Hilfe"
   }
 }

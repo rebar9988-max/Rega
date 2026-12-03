@@ -74,7 +74,6 @@
     "primary": "Navîgasyona sereke",
     "nearby": "Nêzîk",
     "main": "Sereke",
-    "market": "Bazar",
     "servicesShort": "Xizmet",
     "jobs": "Kar û pîşe",
     "aboutUs": "Derbarê me",
@@ -92,7 +91,8 @@
     "travel": "Rêwîtî û veguhastin",
     "smartlife": "SmartLife",
     "welcome": "Bi xêr hatî Almanyayê",
-    "projects": "Proje û Xizmet"
+    "projects": "Proje û Xizmet",
+    "settings": "Mîheng"
   },
   "home": {
     "heroTitle": "Hemû karsazî, xizmet û cih li cihekî",
@@ -1602,5 +1602,13 @@
     },
     "tagline": "Rêwîtî û veguhastin bi riya herî hêsan",
     "startCta": "Dest bi rêwîtiyê bike"
+  },
+  "settings": {
+    "title": "Mîheng",
+    "intro": "Ziman, xuyang û agahiyên li ser Rega24 li cihekî.",
+    "preferences": "Tercîh",
+    "darkMode": "Moda tarî",
+    "darkModeHint": "Tenê di vê gerokê de tê tomarkirin.",
+    "info": "Agahî û alîkarî"
   }
 }

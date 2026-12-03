@@ -74,7 +74,6 @@
     "primary": "Main navigation",
     "nearby": "Nearby",
     "main": "Home",
-    "market": "Market",
     "servicesShort": "Services",
     "jobs": "Jobs & trades",
     "aboutUs": "About us",
@@ -92,7 +91,8 @@
     "travel": "Travel & Transport",
     "smartlife": "SmartLife",
     "welcome": "Welcome to Germany",
-    "projects": "Projects & Services"
+    "projects": "Projects & Services",
+    "settings": "Settings"
   },
   "home": {
     "heroTitle": "All businesses, services and places in one place",
@@ -1602,5 +1602,13 @@
     },
     "tagline": "Travel and transport, the easy way",
     "startCta": "Start your journey"
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Language, appearance and information about Rega24 in one place.",
+    "preferences": "Preferences",
+    "darkMode": "Dark mode",
+    "darkModeHint": "Saved only in this browser.",
+    "info": "Information & help"
   }
 }

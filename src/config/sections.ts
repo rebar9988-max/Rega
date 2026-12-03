@@ -65,6 +65,8 @@ export const SECTIONS: readonly SectionDef[] = [
   { key: "about", path: "/about", icon: "info", order: 90, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "forBusiness", path: "/for-business", icon: "store", order: 95, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "register", path: "/register", order: 97, enabled: true, sitemap: true },
+  // Settings & information hub: language, light/dark, help, legal and official profiles in one page (menu sheet only).
+  { key: "settings", path: "/settings", icon: "settings", order: 99, enabled: true, mobile: true },
   { key: "contact", path: "/contact", icon: "mail", order: 100, enabled: true, mobile: true, footer: "more", sitemap: true },
   // Legal pages (Phase 1): linked from the footer of every page.
   { key: "impressum", path: "/impressum", order: 200, enabled: true, footer: "legal", sitemap: true },

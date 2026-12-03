@@ -100,3 +100,16 @@ test("every enabled section flagged for the assistant has a retriever (so REGA A
   const dummy: SectionDef = { key: "dummy", path: "/dummy", order: 55, enabled: true, assistant: true };
   assert.deepEqual(enabledSections({}, [...SECTIONS, dummy]).filter((s) => s.assistant && !has(s.key)).map((s) => s.key), ["dummy"]);
 });
+
+test("owner decision 2026-12-03: Rega24 has no buy & sell / marketplace section, route or label", async () => {
+  const { readdirSync, readFileSync, existsSync } = await import("node:fs");
+  for (const s of SECTIONS) assert.doesNotMatch(`${s.key} ${s.path}`, /market|sell|buy|classified|kleinanzeig/i, s.key);
+  for (const dir of ["src/app/[locale]", "src/app/dr", "src/app/api"]) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) assert.doesNotMatch(name, /market|sell|buy|classified/i, `${dir}/${name}`);
+  }
+  for (const f of readdirSync("src/messages")) {
+    const nav = JSON.parse(readFileSync(`src/messages/${f}`, "utf8")).nav ?? {};
+    assert.equal(nav.market, undefined, `nav.market in ${f}`);
+  }
+});

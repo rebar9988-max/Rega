@@ -74,7 +74,6 @@
     "primary": "Huvudnavigering",
     "nearby": "I närheten",
     "main": "Start",
-    "market": "Marknad",
     "servicesShort": "Tjänster",
     "jobs": "Jobb och yrken",
     "aboutUs": "Om oss",
@@ -92,7 +91,8 @@
     "travel": "Resor & Transport",
     "smartlife": "SmartLife",
     "welcome": "Välkommen till Tyskland",
-    "projects": "Projekt och tjänster"
+    "projects": "Projekt och tjänster",
+    "settings": "Inställningar"
   },
   "home": {
     "heroTitle": "Alla företag, tjänster och platser på ett ställe",
@@ -1602,5 +1602,13 @@
     },
     "tagline": "Resor och transport – på det enklaste sättet",
     "startCta": "Börja resan"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "intro": "Språk, utseende och information om Rega24 på ett ställe.",
+    "preferences": "Preferenser",
+    "darkMode": "Mörkt läge",
+    "darkModeHint": "Sparas bara i den här webbläsaren.",
+    "info": "Information och hjälp"
   }
 }

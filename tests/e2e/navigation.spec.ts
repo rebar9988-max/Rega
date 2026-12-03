@@ -189,7 +189,7 @@ test("mobile menu: contact is the last item, once; close button works; RTL", asy
   const menu = page.getByRole("dialog");
   await expect(menu).toBeVisible();
   const items = menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).getByRole("link");
-  await expect(items).toHaveText(["سەرەتا", "بازرگانییەکان", "خزمەتگوزارییەکان", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "چوونەژوورەوە", "پەیوەندی"]);
+  await expect(items).toHaveText(["سەرەتا", "بازرگانییەکان", "خزمەتگوزارییەکان", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "ڕێکخستنەکان", "چوونەژوورەوە", "پەیوەندی"]);
   await expect(items.last()).toHaveAttribute("href", "/ckb/contact");
   await expect(menu.getByRole("link", { name: "پەیوەندی", exact: true })).toHaveCount(1);
   expect(await menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
@@ -233,4 +233,25 @@ test("approved layout: no AI card on the home page (REGA AI lives in the tab bar
   expect(covered).toBe(false);
   await page.goto("/ckb");
   expect(await page.getByTestId("bottom-nav").evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
+});
+
+test("settings hub: language, dark mode switch (persisted), info and legal links; RTL", async ({ page }) => {
+  await page.goto("/ckb/settings");
+  const hub = page.getByTestId("settings-page");
+  await expect(page.getByRole("heading", { level: 1, name: "ڕێکخستنەکان" })).toBeVisible();
+  expect(await hub.evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
+  const toggle = page.getByTestId("theme-toggle");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByTestId("theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(hub.locator('a[href="/ckb/about"]')).toHaveCount(1);
+  await expect(hub.locator('a[href="/ckb/privacy"]')).toHaveCount(1);
+  await expect(hub.locator('a[href="/ckb/impressum"]')).toHaveCount(1);
+  await hub.locator("summary").click();
+  await expect(hub.getByTestId("language-list").getByRole("link")).not.toHaveCount(0);
 });

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T00:19:48.695Z",
+  "generatedAt": "2026-12-03T08:45:05.970Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -220,6 +220,11 @@
     {
       "key": "services",
       "path": "/services",
+      "enabledInSource": true
+    },
+    {
+      "key": "settings",
+      "path": "/settings",
       "enabledInSource": true
     },
     {
