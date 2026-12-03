@@ -312,9 +312,19 @@ try {
     if (vp === "mobile") {
       note(await page.getByTestId("bottom-nav").isVisible(), "mobile: bottom tab bar");
     } else {
-      const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
-      note(await nav.locator('a[href="/de/nearby"]').isVisible(), "desktop: header links Nearby");
-      note(await nav.locator('a[href="/de/ai"]').isVisible(), "desktop: header links the assistant");
+      // The owner-approved banner header (#229) reaches every section through the menu dialog, not an inline desktop
+      // nav: open it and follow the real links, so this checks working navigation rather than markup.
+      for (const [href, label] of [["/de/nearby", "Nearby"], ["/de/ai", "the assistant"]]) {
+        await page.goto(`${BASE}/de`, { waitUntil: "domcontentloaded" });
+        await page.locator('header button[aria-haspopup="dialog"]').first().click();
+        const link = page.getByRole("dialog").getByRole("navigation", { name: "Hauptnavigation" }).locator(`a[href="${href}"]`);
+        const visible = await link.isVisible().catch(() => false);
+        if (visible) {
+          await link.click();
+          await page.waitForURL(`${BASE}${href}`, { timeout: 15_000 }).catch(() => {});
+        }
+        note(visible && new URL(page.url()).pathname === href, `desktop: menu navigates to ${label}`);
+      }
     }
 
     // Germany city discovery: no foreign city in the public business city filter.
