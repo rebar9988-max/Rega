@@ -3,7 +3,7 @@
  * language falls back to English until its own translation is added (Locale -> PROJECT_COPY entry).
  */
 import type { Locale } from "@/config/locales";
-import type { ProjectStatus, ServiceKey } from "./config";
+import type { ProjectStatus, ServiceGroupKey, ServiceKey } from "./config";
 
 export type ProjectCopy = {
   title: string; lead: string; startProject: string; myProjects: string; myProjectsEmpty: string; servicesTitle: string; servicesLead: string;
@@ -15,6 +15,7 @@ export type ProjectCopy = {
   complete: string; cancel: string; reopen: string; edit: string; back: string; created: string;
   errInvalid: string; errRate: string; errFailed: string; errSignin: string; errLimit: string; errNotFound: string;
   statuses: Record<ProjectStatus, string>; services: Record<ServiceKey, string>;
+  groups: Record<ServiceGroupKey, string>; searchServices: string; noServiceMatch: string;
 };
 
 const SERVICE_KEYS_ORDER: ServiceKey[] = ["cleaning", "movers", "plumbers", "electricians", "applianceRepair", "handyman", "contractors", "autoDetailing", "painters", "gardening", "landscaping", "furnitureAssembly", "carRepair", "renovation", "heatingCooling", "roofing", "locksmith", "other"];
@@ -35,6 +36,8 @@ const en: ProjectCopy = {
   errInvalid: "Please check the highlighted details.", errRate: "Too many attempts. Please wait a little.", errFailed: "Something went wrong. Please try again.", errSignin: "Please sign in first.", errLimit: "You reached the project limit.", errNotFound: "Project not found.",
   statuses: { draft: "Draft", planned: "Planned", active: "In progress", completed: "Completed", cancelled: "Cancelled" },
   services: { cleaning: "Home cleaning", movers: "Movers", plumbers: "Plumbers", electricians: "Electricians", applianceRepair: "Appliance repair", handyman: "Handyman", contractors: "General contractors", autoDetailing: "Auto detailing", painters: "Painters", gardening: "Gardening", landscaping: "Landscaping", furnitureAssembly: "Furniture assembly", carRepair: "Car repair", renovation: "Home renovation", heatingCooling: "Heating & air conditioning", roofing: "Roofing", locksmith: "Locksmith", other: "Other professional services" },
+  groups: { cleaning: "Cleaning", moving: "Moving & furniture", plumbingHeating: "Water & heating", electrical: "Electrical", repairs: "Repairs & technical", construction: "Building & renovation", auto: "Car services", garden: "Garden & landscaping", locksmith: "Locksmith", other: "Other services" },
+  searchServices: "Search services…", noServiceMatch: "No matching service.",
 };
 
 const de: ProjectCopy = {
@@ -53,6 +56,8 @@ const de: ProjectCopy = {
   errInvalid: "Bitte prüfe die markierten Angaben.", errRate: "Zu viele Versuche. Bitte warte kurz.", errFailed: "Etwas ist schiefgelaufen. Bitte versuche es erneut.", errSignin: "Bitte melde dich zuerst an.", errLimit: "Du hast die Projektgrenze erreicht.", errNotFound: "Projekt nicht gefunden.",
   statuses: { draft: "Entwurf", planned: "Geplant", active: "In Arbeit", completed: "Abgeschlossen", cancelled: "Abgebrochen" },
   services: { cleaning: "Haushaltsreinigung", movers: "Umzug", plumbers: "Klempner", electricians: "Elektriker", applianceRepair: "Gerätereparatur", handyman: "Handwerker", contractors: "Bauunternehmer", autoDetailing: "Autoaufbereitung", painters: "Maler", gardening: "Gartenpflege", landscaping: "Landschaftsbau", furnitureAssembly: "Möbelaufbau", carRepair: "Autoreparatur", renovation: "Hausrenovierung", heatingCooling: "Heizung & Klima", roofing: "Dachdecker", locksmith: "Schlüsseldienst", other: "Sonstige Dienstleistungen" },
+  groups: { cleaning: "Reinigung", moving: "Umzug & Möbel", plumbingHeating: "Wasser & Heizung", electrical: "Elektro", repairs: "Reparatur & Technik", construction: "Bau & Renovierung", auto: "Autoservice", garden: "Garten & Landschaft", locksmith: "Schlüsseldienst", other: "Weitere Dienstleistungen" },
+  searchServices: "Dienstleistung suchen…", noServiceMatch: "Keine passende Dienstleistung.",
 };
 
 const ckb: ProjectCopy = {
@@ -70,13 +75,48 @@ const ckb: ProjectCopy = {
   savedProject: "پاشەکەوتکراوە", unsave: "لابردن لە پاشەکەوتکراوەکان", saveProject: "پاشەکەوتکردنی پڕۆژە", complete: "وەک تەواوبوو دیاریبکە", cancel: "هەڵوەشاندنەوەی پڕۆژە", reopen: "وەک ڕەشنووس بیکەرەوە", edit: "دەستکاری", back: "گەڕانەوە بۆ پڕۆژەکان", created: "پڕۆژە پاشەکەوتکرا.",
   errInvalid: "تکایە وردەکارییە دیاریکراوەکان بپشکنە.", errRate: "هەوڵی زۆر. تکایە کەمێک چاوەڕێ بکە.", errFailed: "هەڵەیەک ڕوویدا. تکایە دووبارە هەوڵبدەرەوە.", errSignin: "تکایە سەرەتا بچۆ ژوورەوە.", errLimit: "گەیشتیتە سنووری پڕۆژەکان.", errNotFound: "پڕۆژە نەدۆزرایەوە.",
   statuses: { draft: "ڕەشنووس", planned: "پلاندانراو", active: "لە جێبەجێکردندایە", completed: "تەواوبوو", cancelled: "هەڵوەشاوەتەوە" },
-  services: { cleaning: "پاککردنەوەی ماڵ", movers: "گواستنەوەی کەلوپەل", plumbers: "کارەباچی و ئاوەڕۆچی", electricians: "کارەباچی", applianceRepair: "چاککردنەوەی ئامێر", handyman: "کاری دەستی و چاککردنەوە", contractors: "بەڵێندەری گشتی", autoDetailing: "پاککردنەوەی وردی ئۆتۆمبێل", painters: "ڕەنگکەر", gardening: "باخەوانی", landscaping: "دیزاینی باخچە", furnitureAssembly: "کۆکردنەوەی کەلوپەل", carRepair: "چاککردنەوەی ئۆتۆمبێل", renovation: "نوێکردنەوەی ماڵ", heatingCooling: "گەرمکەرەوە و ساردکەرەوە", roofing: "سەربان", locksmith: "قفڵساز", other: "خزمەتگوزاریی پیشەیی تر" },
+  services: { cleaning: "پاککردنەوەی ماڵ", movers: "گواستنەوەی کەلوپەل", plumbers: "ئاوەڕۆچی", electricians: "کارەباچی", applianceRepair: "چاککردنەوەی ئامێر", handyman: "کاری دەستی و چاککردنەوە", contractors: "بەڵێندەری گشتی", autoDetailing: "پاککردنەوەی وردی ئۆتۆمبێل", painters: "ڕەنگکەر", gardening: "باخەوانی", landscaping: "دیزاینی باخچە", furnitureAssembly: "سازکردنی کەلوپەلی ماڵ", carRepair: "چاککردنەوەی ئۆتۆمبێل", renovation: "نوێکردنەوەی ماڵ", heatingCooling: "گەرمکەرەوە و ساردکەرەوە", roofing: "سەربان", locksmith: "قفڵساز", other: "خزمەتگوزاریی پیشەیی تر" },
+  groups: { cleaning: "پاککردنەوە", moving: "گواستنەوە و کەلوپەل", plumbingHeating: "ئاو و گەرمکردنەوە", electrical: "کارەبا", repairs: "چاککردنەوە و تەکنیک", construction: "بیناسازی و نۆژەنکردنەوە", auto: "خزمەتگوزاریی ئۆتۆمبێل", garden: "باخەوانی و دیزاینی باخچە", locksmith: "قفڵسازی", other: "خزمەتگوزارییەکانی تر" },
+  searchServices: "گەڕان بە خزمەتگوزارییەکان…", noServiceMatch: "هیچ خزمەتگوزارییەکی گونجاو نییە.",
 };
-// Plumbers are a different trade from electricians: fix the shared label above.
-ckb.services.plumbers = "ئاوەڕۆچی";
+
+/** Service and group names for the languages whose full page copy still falls back to English: the service picker, the
+ * group cards and admin filters show in all 11 site languages. */
+type ServiceLabels = Pick<ProjectCopy, "groups" | "services" | "searchServices" | "noServiceMatch">;
+const SERVICE_LABELS: Partial<Record<Locale, ServiceLabels>> = {
+  kmr: { groups: { cleaning: "Paqijkirin", moving: "Barkirin û mobîlya", plumbingHeating: "Av û germkirin", electrical: "Elektrîk", repairs: "Tamîr û teknîk", construction: "Avahî û nûkirin", auto: "Xizmetên otomobîlê", garden: "Baxçevanî û sêwirana baxçe", locksmith: "Kilîtçêkerî", other: "Xizmetên din" },
+    services: { cleaning: "Paqijkirina malê", movers: "Barkirina malê", plumbers: "Tesîsatçiyê avê", electricians: "Elektrîkvan", applianceRepair: "Tamîra amûran", handyman: "Karên destî û tamîr", contractors: "Mûteahîdê giştî", autoDetailing: "Paqijkirina hûrgilî ya otomobîlê", painters: "Boyaxker", gardening: "Baxçevanî", landscaping: "Sêwirana baxçe", furnitureAssembly: "Sazkirina mobîlyayan", carRepair: "Tamîra otomobîlê", renovation: "Nûkirina malê", heatingCooling: "Germkirin û sarkirin", roofing: "Ban", locksmith: "Kilîtçêker", other: "Xizmetên pîşeyî yên din" },
+    searchServices: "Li xizmetan bigere…", noServiceMatch: "Xizmeteke guncav tune." },
+  ar: { groups: { cleaning: "التنظيف", moving: "النقل والأثاث", plumbingHeating: "المياه والتدفئة", electrical: "الكهرباء", repairs: "التصليح والأعمال الفنية", construction: "البناء والتجديد", auto: "خدمات السيارات", garden: "البستنة وتنسيق الحدائق", locksmith: "الأقفال", other: "خدمات أخرى" },
+    services: { cleaning: "تنظيف المنازل", movers: "نقل الأثاث", plumbers: "سبّاك", electricians: "كهربائي", applianceRepair: "تصليح الأجهزة", handyman: "أعمال يدوية وتصليح", contractors: "مقاول عام", autoDetailing: "تنظيف السيارات التفصيلي", painters: "دهّان", gardening: "البستنة", landscaping: "تنسيق الحدائق", furnitureAssembly: "تركيب الأثاث", carRepair: "تصليح السيارات", renovation: "تجديد المنازل", heatingCooling: "التدفئة والتبريد", roofing: "الأسقف", locksmith: "فتح وتصليح الأقفال", other: "خدمات مهنية أخرى" },
+    searchServices: "ابحث عن خدمة…", noServiceMatch: "لا توجد خدمة مطابقة." },
+  fa: { groups: { cleaning: "نظافت", moving: "اسباب‌کشی و مبلمان", plumbingHeating: "آب و گرمایش", electrical: "برق", repairs: "تعمیرات و فنی", construction: "ساختمان و بازسازی", auto: "خدمات خودرو", garden: "باغبانی و طراحی باغ", locksmith: "قفل‌سازی", other: "خدمات دیگر" },
+    services: { cleaning: "نظافت منزل", movers: "اسباب‌کشی", plumbers: "لوله‌کش", electricians: "برق‌کار", applianceRepair: "تعمیر لوازم خانگی", handyman: "کارهای دستی و تعمیرات", contractors: "پیمانکار عمومی", autoDetailing: "دیتیلینگ خودرو", painters: "نقاش ساختمان", gardening: "باغبانی", landscaping: "طراحی فضای سبز", furnitureAssembly: "مونتاژ مبلمان", carRepair: "تعمیر خودرو", renovation: "بازسازی منزل", heatingCooling: "گرمایش و سرمایش", roofing: "سقف و بام", locksmith: "قفل‌ساز", other: "سایر خدمات حرفه‌ای" },
+    searchServices: "جستجوی خدمات…", noServiceMatch: "خدمت مطابقی یافت نشد." },
+  tr: { groups: { cleaning: "Temizlik", moving: "Taşıma ve mobilya", plumbingHeating: "Su ve ısıtma", electrical: "Elektrik", repairs: "Tamir ve teknik", construction: "Yapı ve tadilat", auto: "Araç hizmetleri", garden: "Bahçe ve peyzaj", locksmith: "Çilingir", other: "Diğer hizmetler" },
+    services: { cleaning: "Ev temizliği", movers: "Evden eve nakliyat", plumbers: "Tesisatçı", electricians: "Elektrikçi", applianceRepair: "Beyaz eşya tamiri", handyman: "Ufak tamir işleri", contractors: "Genel müteahhit", autoDetailing: "Araç detaylı temizlik", painters: "Boyacı", gardening: "Bahçıvanlık", landscaping: "Peyzaj", furnitureAssembly: "Mobilya montajı", carRepair: "Araç tamiri", renovation: "Ev tadilatı", heatingCooling: "Isıtma ve soğutma", roofing: "Çatı", locksmith: "Çilingir", other: "Diğer profesyonel hizmetler" },
+    searchServices: "Hizmet ara…", noServiceMatch: "Eşleşen hizmet yok." },
+  fr: { groups: { cleaning: "Nettoyage", moving: "Déménagement et meubles", plumbingHeating: "Eau et chauffage", electrical: "Électricité", repairs: "Réparations et technique", construction: "Construction et rénovation", auto: "Services auto", garden: "Jardin et paysagisme", locksmith: "Serrurerie", other: "Autres services" },
+    services: { cleaning: "Ménage à domicile", movers: "Déménageurs", plumbers: "Plombiers", electricians: "Électriciens", applianceRepair: "Réparation d'appareils", handyman: "Petits travaux", contractors: "Entreprise générale", autoDetailing: "Esthétique automobile", painters: "Peintres", gardening: "Jardinage", landscaping: "Paysagisme", furnitureAssembly: "Montage de meubles", carRepair: "Réparation automobile", renovation: "Rénovation", heatingCooling: "Chauffage et climatisation", roofing: "Toiture", locksmith: "Serrurier", other: "Autres services professionnels" },
+    searchServices: "Rechercher un service…", noServiceMatch: "Aucun service correspondant." },
+  sv: { groups: { cleaning: "Städning", moving: "Flytt och möbler", plumbingHeating: "Vatten och värme", electrical: "El", repairs: "Reparation och teknik", construction: "Bygg och renovering", auto: "Biltjänster", garden: "Trädgård och landskap", locksmith: "Låssmed", other: "Övriga tjänster" },
+    services: { cleaning: "Hemstädning", movers: "Flyttfirma", plumbers: "Rörmokare", electricians: "Elektriker", applianceRepair: "Reparation av vitvaror", handyman: "Fixare", contractors: "Byggentreprenör", autoDetailing: "Bilrekond", painters: "Målare", gardening: "Trädgårdsskötsel", landscaping: "Trädgårdsdesign", furnitureAssembly: "Möbelmontering", carRepair: "Bilreparation", renovation: "Renovering", heatingCooling: "Värme och kyla", roofing: "Tak", locksmith: "Låssmed", other: "Övriga yrkestjänster" },
+    searchServices: "Sök tjänst…", noServiceMatch: "Ingen matchande tjänst." },
+  nl: { groups: { cleaning: "Schoonmaak", moving: "Verhuizen en meubels", plumbingHeating: "Water en verwarming", electrical: "Elektra", repairs: "Reparatie en techniek", construction: "Bouw en renovatie", auto: "Autoservice", garden: "Tuin en hovenier", locksmith: "Slotenmaker", other: "Overige diensten" },
+    services: { cleaning: "Huishoudelijke schoonmaak", movers: "Verhuizers", plumbers: "Loodgieters", electricians: "Elektriciens", applianceRepair: "Reparatie van apparaten", handyman: "Klusjesman", contractors: "Aannemer", autoDetailing: "Autodetailing", painters: "Schilders", gardening: "Tuinonderhoud", landscaping: "Tuinontwerp", furnitureAssembly: "Meubelmontage", carRepair: "Autoreparatie", renovation: "Renovatie", heatingCooling: "Verwarming en koeling", roofing: "Dakwerk", locksmith: "Slotenmaker", other: "Overige vakdiensten" },
+    searchServices: "Zoek een dienst…", noServiceMatch: "Geen passende dienst." },
+  it: { groups: { cleaning: "Pulizie", moving: "Traslochi e mobili", plumbingHeating: "Acqua e riscaldamento", electrical: "Elettricità", repairs: "Riparazioni e tecnica", construction: "Edilizia e ristrutturazione", auto: "Servizi auto", garden: "Giardino e paesaggio", locksmith: "Fabbro", other: "Altri servizi" },
+    services: { cleaning: "Pulizie domestiche", movers: "Traslocatori", plumbers: "Idraulici", electricians: "Elettricisti", applianceRepair: "Riparazione elettrodomestici", handyman: "Tuttofare", contractors: "Impresa edile", autoDetailing: "Detailing auto", painters: "Imbianchini", gardening: "Giardinaggio", landscaping: "Progettazione giardini", furnitureAssembly: "Montaggio mobili", carRepair: "Riparazione auto", renovation: "Ristrutturazione", heatingCooling: "Riscaldamento e climatizzazione", roofing: "Tetti", locksmith: "Fabbro", other: "Altri servizi professionali" },
+    searchServices: "Cerca un servizio…", noServiceMatch: "Nessun servizio corrispondente." },
+};
 
 const COPY: Partial<Record<Locale, ProjectCopy>> = { ckb, en, de };
-export function projectCopy(locale: Locale): ProjectCopy { return COPY[locale] ?? en; }
+export function projectCopy(locale: Locale): ProjectCopy {
+  const full = COPY[locale];
+  if (full) return full;
+  const labels = SERVICE_LABELS[locale];
+  return labels ? { ...en, ...labels } : en;
+}
 export const SERVICE_ORDER = SERVICE_KEYS_ORDER;
 
 export type ProjectAdminCopy = {

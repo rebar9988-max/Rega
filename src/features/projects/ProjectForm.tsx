@@ -4,7 +4,9 @@ import { useActionState, useState } from "react";
 import { Honeypot } from "@/features/forms/Honeypot";
 import { saveProjectAction, type ProjectFormState } from "./actions";
 import type { ProjectCopy } from "./i18n";
-import { SERVICE_KEYS, type ServiceKey } from "./config";
+import type { ServiceKey } from "./config";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { serviceSelectGroups } from "./service-ui";
 
 const field = "min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-brand";
 const IDLE: ProjectFormState = { status: "idle" };
@@ -37,12 +39,10 @@ export function ProjectForm({ copy: t, locale, cities, values, leaveEmpty }: {
       <Honeypot label={leaveEmpty} />
       {coords && <><input type="hidden" name="lat" value={coords.lat} /><input type="hidden" name="lng" value={coords.lng} /></>}
       {state.status === "error" && state.error && <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold">{t[ERR[state.error]]}</p>}
-      <label className="flex flex-col gap-1 text-sm font-semibold">{t.fService}
-        <select name="service" required defaultValue={values?.service ?? ""} aria-invalid={bad("service")} className={field}>
-          <option value="" disabled>{t.fService}</option>
-          {SERVICE_KEYS.map((k) => <option key={k} value={k}>{t.services[k]}</option>)}
-        </select>
-      </label>
+      <div className="flex flex-col gap-1 text-sm font-semibold"><span>{t.fService}</span>
+        <SearchableSelect name="service" required groups={serviceSelectGroups(t)} defaultValue={values?.service ?? ""} invalid={bad("service")}
+          ariaLabel={t.fService} placeholder={t.fService} searchPlaceholder={t.searchServices} noResults={t.noServiceMatch} />
+      </div>
       <label className="flex flex-col gap-1 text-sm font-semibold">{t.fTitle}
         <input name="title" required minLength={3} maxLength={120} defaultValue={values?.title} aria-invalid={bad("title")} className={field} />
         <span className="text-xs font-normal text-muted">{t.fTitleHint}</span>

@@ -7,7 +7,8 @@ import { sectionEnabled } from "@/config/sections";
 import { pageMetadata } from "@/lib/seo";
 import { currentAccount } from "@/lib/auth-helpers";
 import { log } from "@/lib/logger";
-import { SERVICES } from "@/features/projects/config";
+import { SERVICE_GROUPS } from "@/features/projects/config";
+import { ServiceGroupIconSvg } from "@/features/projects/service-ui";
 import { projectCopy } from "@/features/projects/i18n";
 import { listMyProjects, listPublishedInspiration, type InspirationRow, type ProjectRow } from "@/features/projects/repo";
 import { projectsDb } from "@/features/projects/server";
@@ -79,12 +80,33 @@ export default async function ProjectsPage({ params }: Props) {
         <section aria-labelledby="services">
           <h2 id="services" className="text-lg font-extrabold text-ink">{t.servicesTitle}</h2>
           <p className="mb-2 text-sm text-muted">{t.servicesLead}</p>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {SERVICES.map((s) => (
-              <li key={s.key}>
-                <Link href={user ? `/projects/new?service=${s.key}` : newHref} className={`${glass} flex min-h-11 items-center px-3 py-2 text-sm font-semibold leading-snug text-ink transition hover:border-brand`}>{t.services[s.key]}</Link>
-              </li>
-            ))}
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5" data-testid="service-groups">
+            {SERVICE_GROUPS.map((g) => {
+              const only = g.services.length === 1 ? g.services[0] : null;
+              const hrefOf = (k: string) => (user ? `/projects/new?service=${k}` : newHref);
+              const head = (
+                <>
+                  <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand-text"><ServiceGroupIconSvg name={g.icon} className="size-5" /></span>
+                  <span className="text-sm font-bold leading-snug text-ink"><bdi>{t.groups[g.key]}</bdi></span>
+                </>
+              );
+              return (
+                <li key={g.key} className={`${glass} flex flex-col p-3 transition hover:border-brand`}>
+                  {only ? (
+                    <Link href={hrefOf(only)} className="flex flex-1 flex-col items-center gap-2 text-center">{head}</Link>
+                  ) : (
+                    <>
+                      <div className="flex flex-col items-center gap-2 text-center">{head}</div>
+                      <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                        {g.services.map((k) => (
+                          <Link key={k} href={hrefOf(k)} className="inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-2.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand-text">{t.services[k]}</Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
 
