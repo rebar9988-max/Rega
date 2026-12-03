@@ -92,7 +92,8 @@
     "travel": "Seyahat ve Ulaşım",
     "smartlife": "SmartLife",
     "welcome": "Almanya'ya hoş geldiniz",
-    "projects": "Projeler ve Hizmetler"
+    "projects": "Projeler ve Hizmetler",
+    "settings": "Ayarlar"
   },
   "home": {
     "heroTitle": "Tüm işletmeler, hizmetler ve konumlar tek yerde",
@@ -1602,5 +1603,13 @@
     },
     "tagline": "Seyahat ve ulaşım, en kolay yoldan",
     "startCta": "Yolculuğa başla"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "intro": "Dil, görünüm ve Rega24 hakkında bilgiler tek yerde.",
+    "preferences": "Tercihler",
+    "darkMode": "Koyu mod",
+    "darkModeHint": "Yalnızca bu tarayıcıda kaydedilir.",
+    "info": "Bilgi ve yardım"
   }
 }

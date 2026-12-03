@@ -92,7 +92,8 @@
     "travel": "Voyage & Transport",
     "smartlife": "SmartLife",
     "welcome": "Bienvenue en Allemagne",
-    "projects": "Projets et services"
+    "projects": "Projets et services",
+    "settings": "Paramètres"
   },
   "home": {
     "heroTitle": "Toutes les entreprises, tous les services et tous les lieux au même endroit",
@@ -1602,5 +1603,13 @@
     },
     "tagline": "Voyage et transport, en toute simplicité",
     "startCta": "Commencer le voyage"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "intro": "Langue, apparence et informations sur Rega24 au même endroit.",
+    "preferences": "Préférences",
+    "darkMode": "Mode sombre",
+    "darkModeHint": "Enregistré uniquement dans ce navigateur.",
+    "info": "Informations et aide"
   }
 }

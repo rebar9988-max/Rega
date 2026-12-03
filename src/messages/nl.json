@@ -92,7 +92,8 @@
     "travel": "Reizen & Vervoer",
     "smartlife": "SmartLife",
     "welcome": "Welkom in Duitsland",
-    "projects": "Projecten en diensten"
+    "projects": "Projecten en diensten",
+    "settings": "Instellingen"
   },
   "home": {
     "heroTitle": "Alle bedrijven, diensten en plekken op één plek",
@@ -1602,5 +1603,13 @@
     },
     "tagline": "Reizen en vervoer, op de makkelijkste manier",
     "startCta": "Start je reis"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "intro": "Taal, weergave en informatie over Rega24 op één plek.",
+    "preferences": "Voorkeuren",
+    "darkMode": "Donkere modus",
+    "darkModeHint": "Alleen in deze browser opgeslagen.",
+    "info": "Informatie en hulp"
   }
 }
