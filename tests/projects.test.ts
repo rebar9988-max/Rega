@@ -97,3 +97,27 @@ test("group and service labels exist in all 11 site languages and are unique per
     if (l !== "en") assert.notEqual(c.services.cleaning, projectCopy("en").services.cleaning, `${l} falls back to English service names`);
   }
 });
+
+test("every trade service has an exact directory sub-category ready for imported businesses", async () => {
+  const { SERVICE_SUBCATEGORIES } = await import("../src/config/service-categories");
+  const { TRAVEL_SUBCATEGORIES } = await import("../src/config/travel");
+  const top = new Set(CATEGORIES.map((c) => c.key));
+  const subs = new Map(SERVICE_SUBCATEGORIES.map((s) => [s.key, s]));
+  const travel = new Map(TRAVEL_SUBCATEGORIES.map((s) => [s.key, s]));
+  assert.equal(subs.size, SERVICE_SUBCATEGORIES.length, "unique keys");
+  for (const s of SERVICE_SUBCATEGORIES) {
+    assert.ok(top.has(s.parent), `${s.key}: parent ${s.parent} must be an existing top-level category`);
+    assert.ok(!top.has(s.key) && !travel.has(s.key), `${s.key} collides with an existing category`);
+    for (const v of Object.values(s.names)) assert.ok(v.length > 1, `${s.key} name`);
+  }
+  for (const l of ["ckb", "kmr", "de", "en", "ar", "fa", "tr"] as const) assert.equal(new Set(SERVICE_SUBCATEGORIES.map((s) => s.names[l])).size, SERVICE_SUBCATEGORIES.length, `${l}: duplicate name`);
+  for (const svc of SERVICES) {
+    if (!svc.sub) { assert.ok(svc.key === "cleaning" || svc.key === "other", `${svc.key} needs a sub-category`); continue; }
+    const parent = subs.get(svc.sub)?.parent ?? travel.get(svc.sub)?.parent;
+    assert.equal(parent, svc.category, `${svc.key}: ${svc.sub} must sit under ${svc.category}`);
+  }
+  const sql = readFileSync("prisma/d1/data/20261203_service_subcategories.sql", "utf8");
+  for (const s of SERVICE_SUBCATEGORIES) assert.ok(sql.includes(`('${s.key}','${s.parent}','${s.names.ckb}'`), `${s.key} missing from the D1 data file`);
+  assert.ok(!/\b(UPDATE|DELETE|DROP)\b/i.test(sql.split("\n").filter((l) => !l.startsWith("--")).join("\n")), "data file is additive only");
+  assert.ok(readFileSync("prisma/seed.ts", "utf8").includes("SERVICE_SUBCATEGORIES"), "seed creates them");
+});

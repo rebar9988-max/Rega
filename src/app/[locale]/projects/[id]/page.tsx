@@ -50,7 +50,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     getNearbyCities().catch(() => []),
     quoteRequestIds(db, user.id, id).catch(() => []),
   ]);
-  const category = def.category ? categories.find((c) => c.slug === def.category) : undefined;
+  const category = (def.sub ? categories.find((c) => c.slug === def.sub) : undefined) ?? (def.category ? categories.find((c) => c.slug === def.category) : undefined);
   const requests = requestIds.length
     ? await prisma.smartRequest.findMany({ where: { id: { in: requestIds }, userId: user.id }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, status: true, matchedCount: true } }).catch((error) => { log.error("projects.requests.failed", { error: String(error) }); return []; })
     : [];
