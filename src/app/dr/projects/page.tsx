@@ -2,7 +2,9 @@ import { getLocale } from "next-intl/server";
 import { requireDr } from "@/lib/dr-auth";
 import { log } from "@/lib/logger";
 import type { Locale } from "@/config/locales";
-import { PROJECT_STATUSES, SERVICE_KEYS, isProjectStatus, isServiceKey } from "@/features/projects/config";
+import { PROJECT_STATUSES, isProjectStatus, isServiceKey } from "@/features/projects/config";
+import { SearchableSelect } from "@/components/ui/SearchableSelect";
+import { serviceSelectGroups } from "@/features/projects/service-ui";
 import { projectAdminCopy, projectCopy } from "@/features/projects/i18n";
 import { adminListInspiration, adminListProjects, adminStats } from "@/features/projects/repo";
 import { projectsDb } from "@/features/projects/server";
@@ -55,7 +57,7 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
         <h2 id="pj-list" className="mb-3 text-base font-bold text-ink">{a.projects}</h2>
         <form className="mb-4 grid gap-2 sm:grid-cols-3 sm:items-end">
           <label className="text-xs font-semibold text-muted">{t.status}<select name="status" defaultValue={status ?? ""} className={field}><option value="">{a.all}</option>{PROJECT_STATUSES.map((s) => <option key={s} value={s}>{t.statuses[s]}</option>)}</select></label>
-          <label className="text-xs font-semibold text-muted">{t.fService}<select name="service" defaultValue={service ?? ""} className={field}><option value="">{a.all}</option>{SERVICE_KEYS.map((k) => <option key={k} value={k}>{t.services[k]}</option>)}</select></label>
+          <div className="text-xs font-semibold text-muted">{t.fService}<SearchableSelect name="service" className="mt-1" groups={serviceSelectGroups(t)} defaultValue={service ?? ""} emptyOption={a.all} ariaLabel={t.fService} placeholder={t.fService} searchPlaceholder={t.searchServices} noResults={t.noServiceMatch} /></div>
           <button type="submit" className={ghostBtn}>{a.filter}</button>
         </form>
         {projects.length === 0 ? <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{a.none}</p> : (
@@ -85,7 +87,7 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
         <h2 id="pj-insp" className="text-base font-bold text-ink">{a.inspiration}</h2>
         <p className="mb-3 text-xs text-muted">{a.inspirationHelp}</p>
         <form action={adminSaveInspirationAction} className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-semibold text-muted">{t.fService}<select name="service" required className={field}>{SERVICE_KEYS.map((k) => <option key={k} value={k}>{t.services[k]}</option>)}</select></label>
+          <div className="text-xs font-semibold text-muted">{t.fService}<SearchableSelect name="service" required className="mt-1" groups={serviceSelectGroups(t)} ariaLabel={t.fService} placeholder={t.fService} searchPlaceholder={t.searchServices} noResults={t.noServiceMatch} /></div>
           <label className="text-xs font-semibold text-muted">{a.order}<input name="sortOrder" type="number" min={0} max={9999} defaultValue={0} className={field} dir="ltr" /></label>
           <label className="text-xs font-semibold text-muted sm:col-span-2">{a.image}<input name="imageUrl" type="url" required pattern="https://.*" maxLength={500} className={field} dir="ltr" /></label>
           <label className="text-xs font-semibold text-muted sm:col-span-2">{a.imageAlt}<input name="imageAlt" required minLength={3} maxLength={160} className={field} /></label>

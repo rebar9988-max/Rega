@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CATEGORIES } from "../prisma/seed-data/categories";
 import { LOCALES } from "../src/config/locales";
+import * as config from "../src/features/projects/config";
 import { SERVICES, SERVICE_KEYS, canMove, isServiceKey, PROJECT_STATUSES } from "../src/features/projects/config";
 import { projectCopy, projectAdminCopy, SERVICE_ORDER } from "../src/features/projects/i18n";
 import { cleanText, inspirationSchema, parseBudgetCents, projectSchema, roundCoord } from "../src/features/projects/validate";
@@ -74,4 +75,25 @@ test("migration 0009 is additive and idempotent; section is registered; nav labe
   for (const line of sql.split("\n").filter((l) => /^CREATE (TABLE|INDEX)/.test(l))) assert.match(line, /IF NOT EXISTS/);
   assert.match(readFileSync("src/config/sections.ts", "utf8"), /key: "projects", path: "\/projects"/);
   for (const l of LOCALES) assert.ok(JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8")).nav.projects, `nav.projects in ${l}`);
+});
+
+test("services are unified under 10 main groups: every service in exactly one group, no duplicates, no data change", async () => {
+  const { SERVICE_GROUPS, groupOfService } = await import("../src/features/projects/config");
+  assert.equal(SERVICE_GROUPS.length, 10);
+  const grouped = SERVICE_GROUPS.flatMap((g) => [...g.services]);
+  assert.equal(grouped.length, SERVICE_KEYS.length, "no service is listed twice");
+  assert.deepEqual([...grouped].sort(), [...SERVICE_KEYS].sort(), "every stored service key stays valid");
+  for (const k of SERVICE_KEYS) assert.ok(groupOfService(k), k);
+});
+
+test("group and service labels exist in all 11 site languages and are unique per language", () => {
+  const { SERVICE_GROUPS } = config;
+  for (const l of LOCALES) {
+    const c = projectCopy(l);
+    for (const g of SERVICE_GROUPS) assert.ok(c.groups[g.key]?.length > 1, `${l}.groups.${g.key}`);
+    assert.ok(c.searchServices && c.noServiceMatch, `${l} picker copy`);
+    const labels = SERVICE_KEYS.map((k) => c.services[k]);
+    assert.equal(new Set(labels).size, labels.length, `${l}: duplicate service label`);
+    if (l !== "en") assert.notEqual(c.services.cleaning, projectCopy("en").services.cleaning, `${l} falls back to English service names`);
+  }
 });

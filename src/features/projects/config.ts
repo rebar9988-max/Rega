@@ -29,6 +29,27 @@ export const SERVICE_KEYS = SERVICES.map((s) => s.key) as readonly ServiceKey[];
 export const isServiceKey = (v: unknown): v is ServiceKey => typeof v === "string" && (SERVICE_KEYS as readonly string[]).includes(v);
 export const serviceDef = (key: ServiceKey) => SERVICES.find((s) => s.key === key)!;
 
+/**
+ * Main service groups (10). Every service key belongs to exactly one group; keys and stored values never change,
+ * so existing projects, inspiration cards and filters keep working (no data migration). The UI shows groups as the
+ * main categories and the service keys as their sub-services.
+ */
+export const SERVICE_GROUPS = [
+  { key: "cleaning", icon: "sparkle", services: ["cleaning"] },
+  { key: "moving", icon: "truck", services: ["movers", "furnitureAssembly"] },
+  { key: "plumbingHeating", icon: "drop", services: ["plumbers", "heatingCooling"] },
+  { key: "electrical", icon: "bolt", services: ["electricians"] },
+  { key: "repairs", icon: "wrench", services: ["applianceRepair", "handyman"] },
+  { key: "construction", icon: "home", services: ["contractors", "renovation", "painters", "roofing"] },
+  { key: "auto", icon: "car", services: ["carRepair", "autoDetailing"] },
+  { key: "garden", icon: "tree", services: ["gardening", "landscaping"] },
+  { key: "locksmith", icon: "key", services: ["locksmith"] },
+  { key: "other", icon: "briefcase", services: ["other"] },
+] as const satisfies readonly { key: string; icon: string; services: readonly ServiceKey[] }[];
+export type ServiceGroupKey = (typeof SERVICE_GROUPS)[number]["key"];
+export type ServiceGroupIcon = (typeof SERVICE_GROUPS)[number]["icon"];
+export const groupOfService = (key: ServiceKey) => SERVICE_GROUPS.find((g) => (g.services as readonly ServiceKey[]).includes(key))!;
+
 export const PROJECT_STATUSES = ["draft", "planned", "active", "completed", "cancelled"] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 export const isProjectStatus = (v: unknown): v is ProjectStatus => typeof v === "string" && (PROJECT_STATUSES as readonly string[]).includes(v);
