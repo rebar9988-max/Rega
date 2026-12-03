@@ -6,7 +6,8 @@
 export type Comparable = { name: string; nameCkb?: string | null; phone?: string | null; website?: string | null };
 
 const FOLD: Record<string, string> = { "ي": "ی", "ى": "ی", "ك": "ک", "ة": "ه", "ۀ": "ه", "أ": "ا", "إ": "ا", "آ": "ا", "ؤ": "و", "ڕ": "ر", "ڵ": "ل", "ێ": "ی", "ۆ": "و" };
-const STOP = new Set(["the", "al", "el", "and", "of", "erbil", "duhok", "sulaymaniyah", "sulaimani", "hospital", "private", "international"]);
+// Only filler words: place names stay, so "University of Duhok" and "University of Sulaimani" never collide.
+const STOP = new Set(["the", "al", "el", "and", "of", "private"]);
 
 export function normName(s: string): string {
   const folded = s.normalize("NFKD").replace(/[̀-ًͯ-ٰٟ]/g, "").toLowerCase()
@@ -21,7 +22,7 @@ export function normHost(s?: string | null): string {
 
 /** The first existing business the record duplicates, or null. */
 export function findDuplicate<T extends Comparable>(record: Comparable, existing: T[]): T | null {
-  const n = normName(record.name), p = normPhone(record.phone), h = normHost(record.website);
+  const name = normName(record.name), n = name.length >= 4 ? name : "", p = normPhone(record.phone), h = normHost(record.website);
   return existing.find((e) =>
     (n && (normName(e.name) === n || (e.nameCkb && normName(e.nameCkb) === n))) ||
     (p && normPhone(e.phone) === p) ||
