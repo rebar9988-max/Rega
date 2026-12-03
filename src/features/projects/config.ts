@@ -1,28 +1,29 @@
 /**
- * Projects & Services: the 18 service types and their link to the EXISTING business category tree (no new categories).
+ * Projects & Services: the 18 service types and their link to the business category tree. `sub` is the exact trade
+ * sub-category (src/config/service-categories.ts or the travel tree); the finders fall back to `category` when it is absent.
  * `category` is a top-level category key from prisma/seed-data/categories.ts; the finders use it to open the existing
  * directory/search, so results are always real businesses (an empty directory shows the empty state, never sample data).
  * Pure module: safe in server and client components.
  */
 export const SERVICES = [
-  { key: "cleaning", category: "cleaning", icon: "sparkle" },
-  { key: "movers", category: "transport-moving", icon: "truck" },
-  { key: "plumbers", category: "construction-crafts", icon: "wrench" },
-  { key: "electricians", category: "construction-crafts", icon: "bolt" },
-  { key: "applianceRepair", category: "construction-crafts", icon: "wrench" },
-  { key: "handyman", category: "construction-crafts", icon: "wrench" },
-  { key: "contractors", category: "construction-crafts", icon: "hammer" },
-  { key: "autoDetailing", category: "auto-garage", icon: "car" },
-  { key: "painters", category: "construction-crafts", icon: "brush" },
-  { key: "gardening", category: "construction-crafts", icon: "leaf" },
-  { key: "landscaping", category: "construction-crafts", icon: "leaf" },
-  { key: "furnitureAssembly", category: "construction-crafts", icon: "wrench" },
-  { key: "carRepair", category: "auto-garage", icon: "car" },
-  { key: "renovation", category: "construction-crafts", icon: "hammer" },
-  { key: "heatingCooling", category: "construction-crafts", icon: "bolt" },
-  { key: "roofing", category: "construction-crafts", icon: "hammer" },
-  { key: "locksmith", category: "construction-crafts", icon: "key" },
-  { key: "other", category: null, icon: "grid" },
+  { key: "cleaning", category: "cleaning", sub: null, icon: "sparkle" },
+  { key: "movers", category: "transport-moving", sub: "moving-services", icon: "truck" },
+  { key: "plumbers", category: "construction-crafts", sub: "plumbing", icon: "wrench" },
+  { key: "electricians", category: "construction-crafts", sub: "electricians", icon: "bolt" },
+  { key: "applianceRepair", category: "construction-crafts", sub: "appliance-repair", icon: "wrench" },
+  { key: "handyman", category: "construction-crafts", sub: "handyman", icon: "wrench" },
+  { key: "contractors", category: "construction-crafts", sub: "general-contractors", icon: "hammer" },
+  { key: "autoDetailing", category: "auto-garage", sub: "auto-detailing", icon: "car" },
+  { key: "painters", category: "construction-crafts", sub: "painters", icon: "brush" },
+  { key: "gardening", category: "construction-crafts", sub: "gardening", icon: "leaf" },
+  { key: "landscaping", category: "construction-crafts", sub: "landscaping", icon: "leaf" },
+  { key: "furnitureAssembly", category: "construction-crafts", sub: "furniture-assembly", icon: "wrench" },
+  { key: "carRepair", category: "auto-garage", sub: "car-repair", icon: "car" },
+  { key: "renovation", category: "construction-crafts", sub: "renovation", icon: "hammer" },
+  { key: "heatingCooling", category: "construction-crafts", sub: "heating-cooling", icon: "bolt" },
+  { key: "roofing", category: "construction-crafts", sub: "roofing", icon: "hammer" },
+  { key: "locksmith", category: "construction-crafts", sub: "locksmith", icon: "key" },
+  { key: "other", category: null, sub: null, icon: "grid" },
 ] as const;
 export type ServiceKey = (typeof SERVICES)[number]["key"];
 export const SERVICE_KEYS = SERVICES.map((s) => s.key) as readonly ServiceKey[];
