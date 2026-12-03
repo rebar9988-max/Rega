@@ -577,16 +577,11 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
           </div>
         </details>
         <input type="hidden" name="coordsSource" value={source} />
-        {/* Once confirmed (by search, map or this box) only the success note remains, to keep the step short. */}
-        {coordsOk && confirmed ? <input type="hidden" name="coordsConfirmed" value="1" /> : (
-          <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
-            <input type="checkbox" name="coordsConfirmed" value="1" checked={confirmed} disabled={!coordsOk} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-brand-control" data-testid="confirm-location" />
-            <span><span className="font-semibold">{t("confirm")}</span><br /><span className="text-muted">{t("confirmHint")}</span></span>
-          </label>
-        )}
-        {coordsOk && confirmed && (
-          <button type="button" onClick={() => setConfirmed(false)} className="min-h-10 text-start text-sm font-semibold text-brand-text underline-offset-4 hover:underline" data-testid="location-change">{t("locationChange")}</button>
-        )}
+        {/* Search, map and GPS tick this box for the owner; it stays in place so the layout never jumps. */}
+        <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
+          <input type="checkbox" name="coordsConfirmed" value="1" checked={confirmed} disabled={!coordsOk} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-brand-control" data-testid="confirm-location" />
+          <span><span className="font-semibold">{t("confirm")}</span><br /><span className="text-muted">{t("confirmHint")}</span></span>
+        </label>
       </fieldset>
       </div>
 
