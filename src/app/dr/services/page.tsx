@@ -108,7 +108,6 @@ export default async function DrServices({ searchParams }: { searchParams: Promi
                   <td className="px-4 py-3">{s.category ? <Text value={localize({ ...s.category, name: s.category.nameDe }, "name", locale)} pageLang={pageLang} /> : "—"}</td>
                   <td className="px-4 py-3" data-testid="service-status">{t(`status.${s.status}`)}</td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1.5">
-                    <>
                     {canWrite && manages(s.businessId) && <Link href={`/dr/services/${s.id}`} className={`${btn} inline-flex items-center`}>{t("bizForm.edit")}</Link>}
                     {canPublish && manages(s.businessId) && s.status !== "archived" && (s.status === "published" ? act(s.id, "unpublish") : act(s.id, "publish"))}
                     {canWrite && manages(s.businessId) && (s.status === "archived" ? act(s.id, "restore") : act(s.id, "archive"))}
@@ -121,7 +120,6 @@ export default async function DrServices({ searchParams }: { searchParams: Promi
                         body={<><strong className="font-semibold text-ink"><Text value={localize(s, "name", locale)} pageLang={pageLang} /></strong> — {t("svcForm.deleteBody")}</>}
                         confirmLabel={t("drAdmin.delete")} cancelLabel={t("common.cancel")} />
                     )}
-                    </>)}
                   </div></td>
                 </tr>
               ))}
