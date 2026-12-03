@@ -28,8 +28,8 @@ export default async function DrServices({ searchParams }: { searchParams: Promi
   const pageLang = LOCALE_META[locale].htmlLang;
   const canWrite = can(user.role, "service.write");
   const canPublish = can(user.role, "service.publish");
-  // Owner instruction 2026-12-03: delete is permanent and only for authorised administrators (no trash, no restore).
-  const canRemove = can(user.role, "business.delete");
+  // Owner instruction 2026-12-03: delete is permanent and for administrators and owners of the business (no trash, no restore).
+  const canRemove = can(user.role, "service.remove");
 
   const where: Prisma.ServiceWhereInput = {
     deletedAt: null,

@@ -53,10 +53,10 @@ export async function updateService(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
-/** Permanent delete of a service (authorised administrators only, after confirmation): no trash, no restore. */
+/** Permanent delete of a service (administrators and owners of the business, after confirmation): no trash, no restore. */
 export async function deleteService(formData: FormData): Promise<void> {
   const { id } = intentSchema.pick({ id: true }).parse({ id: formData.get("id") });
-  const user = await requirePermission("business.delete");
+  const user = await requirePermission("service.remove");
   const before = await prisma.service.findFirst({ where: { id }, select: { businessId: true } });
   if (!before) return; // already erased or unknown: a repeated request changes nothing
   await assertBusinessAccess(user, before.businessId);
