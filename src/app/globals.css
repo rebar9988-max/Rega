@@ -1626,3 +1626,5 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 :root[data-theme="dark"] .rega-set-icon.silver-icon-well { background: var(--surface-2); border-color: var(--line); box-shadow: none; }
 :root[data-theme="dark"] .rega-set-switch:not(.is-on) { background: rgb(255 255 255 / .18); }
 @media (prefers-reduced-motion: reduce) { .rega-set-switch, .rega-set-switch > span { transition: none; } }
+/* The summary already names the list: hide the switcher's own repeated "Language" caption inside the hub. */
+.rega-set-details > div > div > p:first-child { display: none; }

@@ -252,6 +252,6 @@ test("settings hub: language, dark mode switch (persisted), info and legal links
   await expect(hub.locator('a[href="/ckb/about"]')).toHaveCount(1);
   await expect(hub.locator('a[href="/ckb/privacy"]')).toHaveCount(1);
   await expect(hub.locator('a[href="/ckb/impressum"]')).toHaveCount(1);
-  await hub.getByText("زمان", { exact: true }).click();
+  await hub.locator("summary").click();
   await expect(hub.getByTestId("language-list").getByRole("link")).not.toHaveCount(0);
 });
