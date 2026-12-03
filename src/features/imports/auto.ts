@@ -1,0 +1,42 @@
+import "server-only";
+import { prisma } from "@/lib/db";
+import { log } from "@/lib/logger";
+import { writeAudit } from "@/lib/audit";
+import { SUPER_ADMIN_EMAILS } from "@/lib/rbac";
+import { DATASETS } from "./datasets";
+import { existingComparables } from "./server";
+import { businessCategoryIds, importRecord, type RecordOutcome } from "./run";
+
+const KEY = "imports.applied";
+const PER_TICK = 4;
+
+/**
+ * Applies `auto` datasets from the repository (reviewed and merged through protected main), called only by the signed
+ * scheduler. Progress per record lives in Setting "imports.applied", so each record is attempted once, a tick does at
+ * most PER_TICK records, and a finished dataset costs one small read. Writes are attributed to the owner account
+ * (SUPER_ADMIN, the only one allowed to publish imports) and audited as system:import.
+ */
+export async function applyAutoImports(): Promise<{ done: number; pending: number }> {
+  const row = await prisma.setting.findUnique({ where: { key: KEY }, select: { value: true } });
+  const applied = (row?.value && typeof row.value === "object" ? row.value : {}) as Record<string, Record<string, string>>;
+  const pending = DATASETS.filter((d) => d.auto).flatMap((d) => d.records.filter((r) => !applied[d.id]?.[r.key]).map((r) => ({ d, r })));
+  if (pending.length === 0) return { done: 0, pending: 0 };
+  const owner = await prisma.user.findFirst({ where: { email: { in: [...SUPER_ADMIN_EMAILS] }, role: "SUPER_ADMIN" }, select: { id: true } });
+  if (!owner) { log.warn("imports.auto.no-owner"); return { done: 0, pending: pending.length }; }
+  const batch = pending.slice(0, PER_TICK);
+  const categories = await businessCategoryIds(batch.map((x) => x.r.category));
+  const existing = await existingComparables();
+  const outcomes: (RecordOutcome & { dataset: string; source: string })[] = [];
+  for (const { d, r } of batch) {
+    let o: RecordOutcome;
+    try { o = await importRecord(r, owner, categories, existing); } catch (error) {
+      log.error("imports.auto.record", { key: r.key, error: error instanceof Error ? error.message : String(error) });
+      o = { key: r.key, result: "invalid", detail: "error" };
+    }
+    outcomes.push({ ...o, dataset: d.id, source: r.source });
+    (applied[d.id] ??= {})[r.key] = o.result;
+  }
+  await prisma.setting.upsert({ where: { key: KEY }, create: { key: KEY, value: applied, isSecret: false }, update: { value: applied } });
+  await writeAudit({ actorId: owner.id, actorEmail: "system:import", action: "import.auto", entity: "import", after: { outcomes } });
+  return { done: batch.length, pending: pending.length - batch.length };
+}
