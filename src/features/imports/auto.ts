@@ -7,7 +7,8 @@ import { DATASETS } from "./datasets";
 import { existingComparables } from "./server";
 import { businessCategoryIds, importRecord, type RecordOutcome } from "./run";
 
-const KEY = "imports.applied";
+// v2 (2026-12-04): re-evaluates every record once, so drafts left without a point by earlier runs get published.
+const KEY = "imports.applied.v2";
 const PER_TICK = 4;
 
 /**
