@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { requireDr } from "@/lib/dr-auth";
 import { prisma } from "@/lib/db";
@@ -74,7 +75,7 @@ export default async function CareAdmin({ searchParams }: { searchParams: Promis
           <label className="text-xs font-semibold text-muted sm:col-span-2">{a.note}<textarea name="note" maxLength={500} rows={2} defaultValue={editing?.note ?? ""} className={`${field} py-2`} dir="auto" /></label>
           <div className="flex gap-2 sm:col-span-2">
             <button type="submit" className={primaryBtn}>{a.save}</button>
-            {editing && <a href="/dr/care" className={ghostBtn}>{a.cancel}</a>}
+            {editing && <Link href="/dr/care" className={ghostBtn}>{a.cancel}</Link>}
           </div>
         </form>
       </section>
@@ -92,7 +93,7 @@ export default async function CareAdmin({ searchParams }: { searchParams: Promis
                   return (
                     <tr key={p.id} className="border-b border-line align-middle">
                       <td className="py-2 font-semibold text-ink">
-                        {b ? <a href={`/${locale}/businesses/${b.slug}`} className="hover:underline"><bdi>{b.name}</bdi></a> : <span className="text-muted" dir="ltr">{p.businessId}</span>}
+                        {b ? <Link href={`/${locale}/businesses/${b.slug}`} className="hover:underline"><bdi>{b.name}</bdi></Link> : <span className="text-muted" dir="ltr">{p.businessId}</span>}
                         <span className={`ms-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${live.has(p.id) ? "bg-brand-soft text-brand-text" : "bg-surface-2 text-muted"}`}>{live.has(p.id) ? a.live : a.notLive}</span>
                       </td>
                       <td>{c.services[p.service].name}</td>
@@ -106,7 +107,7 @@ export default async function CareAdmin({ searchParams }: { searchParams: Promis
                               <button type="submit" className={ghostBtn} disabled={s === "verified" && !canVerify(p)}>{s === "verified" ? a.verify : s === "rejected" ? a.reject : s === "suspended" ? a.suspend : a.reopen}</button>
                             </form>
                           ))}
-                          <a href={`/dr/care?edit=${p.id}#care-form`} className={ghostBtn}>{a.edit}</a>
+                          <Link href={`/dr/care?edit=${p.id}#care-form`} className={ghostBtn}>{a.edit}</Link>
                           <ConfirmAction action={removeProviderAction} fields={{ id: p.id }} trigger={a.remove} triggerClassName={ghostBtn} title={a.remove} body={a.removeConfirm} confirmLabel={a.remove} cancelLabel={a.cancel} tone="danger" />
                         </div>
                       </td>
