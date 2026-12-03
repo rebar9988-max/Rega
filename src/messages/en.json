@@ -734,9 +734,9 @@
     "mediaInvalid": "A photo could not be accepted. Upload it again with the upload button.",
     "wizard": {
       "steps": "Registration steps",
-      "step1": "Business and location",
-      "step2": "Contact and photos",
-      "step3": "Review & submit",
+      "step1": "Basics",
+      "step2": "Contact",
+      "step3": "Location",
       "next": "Next",
       "back": "Back",
       "saveDraft": "Save draft",
@@ -747,7 +747,9 @@
       "reviewHint": "After you submit, the REGA team checks your listing. It is published only after approval.",
       "pinConfirmed": "Confirmed on the map",
       "pinMissing": "Not set yet",
-      "draftChanged": "This draft has already been submitted or reviewed. Reload before editing."
+      "draftChanged": "This draft has already been submitted or reviewed. Reload before editing.",
+      "step4": "Hours",
+      "step5": "Photos & finish"
     },
     "categorySearch": "Search categories",
     "optionalDetails": "Optional details",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Copy Monday to all days",
+    "hoursAddSecond": "Add a second time"
   },
   "contact": {
     "title": "Contact",

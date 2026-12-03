@@ -734,9 +734,9 @@
     "mediaInvalid": "Une photo n’a pas pu être acceptée. Téléversez-la à nouveau avec le bouton de téléversement.",
     "wizard": {
       "steps": "Étapes de l’inscription",
-      "step1": "Activité et adresse",
-      "step2": "Contact et photos",
-      "step3": "Vérifier et envoyer",
+      "step1": "Infos",
+      "step2": "Contact",
+      "step3": "Lieu",
       "next": "Suivant",
       "back": "Retour",
       "saveDraft": "Enregistrer le brouillon",
@@ -747,7 +747,9 @@
       "reviewHint": "Après l’envoi, l’équipe REGA vérifie votre annonce. Elle n’est publiée qu’après approbation.",
       "pinConfirmed": "Confirmé sur la carte",
       "pinMissing": "Pas encore placé",
-      "draftChanged": "Ce brouillon a déjà été envoyé ou vérifié. Rechargez la page avant de le modifier."
+      "draftChanged": "Ce brouillon a déjà été envoyé ou vérifié. Rechargez la page avant de le modifier.",
+      "step4": "Horaires",
+      "step5": "Photos et fin"
     },
     "categorySearch": "Rechercher une catégorie",
     "optionalDetails": "Détails facultatifs",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Copier lundi sur tous les jours",
+    "hoursAddSecond": "Ajouter une deuxième plage"
   },
   "contact": {
     "title": "Contact",

@@ -734,9 +734,9 @@
     "mediaInvalid": "Bir fotoğraf kabul edilemedi. Yükleme düğmesiyle yeniden yükleyin.",
     "wizard": {
       "steps": "Kayıt adımları",
-      "step1": "İşletme ve konum",
-      "step2": "İletişim ve fotoğraflar",
-      "step3": "İncele ve gönder",
+      "step1": "Bilgiler",
+      "step2": "İletişim",
+      "step3": "Konum",
       "next": "İleri",
       "back": "Geri",
       "saveDraft": "Taslağı kaydet",
@@ -747,7 +747,9 @@
       "reviewHint": "Gönderdikten sonra REGA ekibi kaydınızı inceler. Yalnızca onaydan sonra yayımlanır.",
       "pinConfirmed": "Haritada onaylandı",
       "pinMissing": "Henüz ayarlanmadı",
-      "draftChanged": "Bu taslak gönderilmiş veya incelenmiş. Düzenlemeden önce sayfayı yenileyin."
+      "draftChanged": "Bu taslak gönderilmiş veya incelenmiş. Düzenlemeden önce sayfayı yenileyin.",
+      "step4": "Saatler",
+      "step5": "Fotoğraflar ve bitiş"
     },
     "categorySearch": "Kategori ara",
     "optionalDetails": "İsteğe bağlı ayrıntılar",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Pazartesiyi tüm günlere kopyala",
+    "hoursAddSecond": "İkinci saat ekle"
   },
   "contact": {
     "title": "İletişim",
