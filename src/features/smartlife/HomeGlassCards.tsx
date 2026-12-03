@@ -5,13 +5,12 @@ import { SmartIcon, type SmartIconName } from "./icons";
 import { HOME_GLASS_COPY as COPY, type CardKey } from "./home-glass-i18n";
 
 /**
- * Home glass cards: Travel, SmartLife, Welcome (owner design 2026-12-03, from the owner's Canva reference
+ * Home glass cards: SmartLife, Welcome (Travel has its own Rega24Travel banner above) (owner design 2026-12-03, from the owner's Canva reference
  * "Rega24-Glass-Cards"). Real photos (text-free WebP in /public/home/cards), glass panel, icon chip and button in
  * HTML/CSS, every word from the visitor's language below. Placed under the Rega24Travel banner; header and
  * top banner untouched.
  */
 const CARDS: { key: CardKey; href: string; icon: SmartIconName; section: string }[] = [
-  { key: "travel", href: "/travel", icon: "briefcase", section: "travel" },
   { key: "smartlife", href: "/smartlife", icon: "layers", section: "smartlife" },
   { key: "welcome", href: "/welcome", icon: "gate", section: "welcome" },
 ];
