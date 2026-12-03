@@ -12,14 +12,3 @@ export function Logo({ className = "", compact = false, inverse = false }: { cla
     <span className="flex flex-col leading-tight"><span lang="ckb" dir="rtl" className={`text-[26px] font-bold ${inverse ? "text-white" : "text-brand-text"}`}>ڕێگا</span><span className={`text-[11px] font-bold tracking-wide ${inverse ? "text-white" : "text-ink"}`}>REGA24</span></span>
   </span>;
 }
-
-/** Horizontal header lockup from the official master's complete silver mark and wordmark. */
-export function HeaderLogo() {
-  return <span className="rega-header-lockup" aria-hidden="true">
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/brand/rega24-header-symbol-240.webp" srcSet="/brand/rega24-header-symbol-240.webp 240w, /brand/rega24-header-symbol-480.webp 480w" sizes="48px" alt="" width={240} height={300} decoding="async" fetchPriority="high" className="rega-header-symbol" />
-    {/* Official wordmark letters on a transparent ground (cut from the master; letterforms unchanged). */}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/brand/rega24-wordmark-clear-240.webp" srcSet="/brand/rega24-wordmark-clear-240.webp 240w, /brand/rega24-wordmark-clear-480.webp 480w, /brand/rega24-wordmark-clear-776.webp 776w" sizes="(min-width: 1024px) 186px, (min-width: 768px) 164px, 142px" alt="" width={776} height={142} decoding="async" className="rega-header-wordmark" />
-  </span>;
-}
