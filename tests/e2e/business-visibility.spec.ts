@@ -1,6 +1,6 @@
 /**
  * Admin business actions in /dr: hide / show again (non-destructive), pin / unpin (pinned first, kept after reload),
- * delete (soft, confirmed with the exact name, undo and restore), and that people without the right get neither the
+ * permanent delete (confirmed with the exact name, no trash, no restore), and that people without the right get neither the
  * controls nor the server-side permission. Runs on desktop and on a phone (Pixel 5). Uses the local fakes of
  * admin-business.spec.ts; every record is created by this file.
  */
@@ -134,7 +134,7 @@ test("pin puts a business first and survives a reload; unpin returns it to the n
   await expect(page.getByRole("cell", { name: "business.unfeature" }).first()).toBeVisible();
 });
 
-test("delete names the business, can be cancelled, removes it everywhere, and can be undone or restored", async ({ page, request }) => {
+test("delete names the business, can be cancelled, and erases it permanently (no trash, no restore)", async ({ page, request }) => {
   await login(page, ADMIN);
   await page.goto(`/dr/businesses?q=${encodeURIComponent(OTHER)}`);
   await (await openMenu(page, OTHER)).getByTestId("delete-business").click();
@@ -147,25 +147,13 @@ test("delete names the business, can be cancelled, removes it everywhere, and ca
   await openDialog(page).getByTestId("confirm-submit").click();
   await expect(page.getByTestId("visibility-notice")).toHaveAttribute("data-notice", "deleted");
   await expect(rowOf(page, OTHER)).toHaveCount(0);
+  await expect(page.getByTestId("undo-delete")).toHaveCount(0);
+  await expect(page.getByTestId("tile-deleted")).toHaveCount(0);
   expect((await request.get(`/api/v1/businesses/${otherId}`)).status()).toBe(404);
-  // Undo straight from the notice: back, hidden.
-  await page.getByTestId("undo-delete").click();
-  await expect(page.getByTestId("visibility-notice")).toHaveAttribute("data-notice", "recovered");
-  await expect(rowOf(page, OTHER).getByTestId("row-status")).toHaveText("Ausgeblendet");
-
-  // Delete again and restore from "Deleted".
-  await (await openMenu(page, OTHER)).getByTestId("delete-business").click();
-  await openDialog(page).getByTestId("confirm-submit").click();
-  await expect(page.getByTestId("visibility-notice")).toHaveAttribute("data-notice", "deleted");
+  // Gone from the database: the old trash filter shows nothing and the edit page no longer exists.
   await page.goto(`/dr/businesses?status=deleted&q=${encodeURIComponent(OTHER)}`);
-  await expect(rowOf(page, OTHER).getByTestId("row-status")).toHaveText("Gelöscht");
-  await rowOf(page, OTHER).getByTestId("recover-business").click();
-  await expect(page.getByTestId("visibility-notice")).toHaveAttribute("data-notice", "recovered");
-  await page.goto(`/dr/businesses?q=${encodeURIComponent(OTHER)}`);
-  await expect(rowOf(page, OTHER).getByTestId("row-status")).toHaveText("Ausgeblendet");
-  // Its data survived: the edit page still has it.
-  await page.goto(`/dr/businesses/${otherId}`);
-  await expect(page.getByLabel("Telefon")).toHaveValue("+49 30 111111");
+  await expect(rowOf(page, OTHER)).toHaveCount(0);
+  expect((await page.goto(`/dr/businesses/${otherId}`))?.status()).toBe(404);
 });
 
 test("without the right there are no pin, delete or hide controls, and the server refuses the calls", async ({ page }) => {

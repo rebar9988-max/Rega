@@ -840,7 +840,7 @@
     "act_feature": "Lyft fram",
     "act_unfeature": "Ta bort framlyftning",
     "deleteTitle": "Ta bort den här tjänsten?",
-    "deleteBody": "Den försvinner från den publika webbplatsen och från listan. Inget går förlorat: den ligger kvar under filtret ”Borttagna” och kan återställas."
+    "deleteBody": "Raderas permanent från databasen, med bilder och filer. Detta kan inte ångras."
   },
   "offers": {
     "title": "Erbjudanden",
@@ -1316,13 +1316,13 @@
     "unpin": "Lossa",
     "delete": "Radera",
     "deleteTitle": "Radera det här företaget?",
-    "deleteBody": "det tas bort från den offentliga webbplatsen och från företagslistan. Inget raderas permanent: data finns kvar under ”Raderade” och en administratör kan återställa det.",
+    "deleteBody": "raderas permanent från databasen, med platser, tjänster, bilder och filer. Detta kan inte ångras.",
     "deleteConfirm": "Radera företaget",
     "hideTitle": "Dölja det här företaget?",
     "restore": "Återställ",
     "undo": "Ångra",
     "actionsFor": "Åtgärder för {name}",
-    "notice_deleted": "Raderat. Inget har tagits bort permanent — du kan ångra.",
+    "notice_deleted": "Permanent raderad.",
     "notice_recovered": "Återställt. Det förblir dolt tills du väljer ”Visa igen”.",
     "notice_pinned": "Fäst. Det ligger nu kvar överst i listan.",
     "notice_unpinned": "Lossat.",

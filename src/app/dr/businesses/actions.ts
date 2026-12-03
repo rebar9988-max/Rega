@@ -20,6 +20,7 @@ import { sendEmail, teamInbox } from "@/lib/email";
 import { hasConfirmedEmail } from "@/lib/email/verified";
 import { approvalData, lastHiding, lockBusiness, publicationSelect, restoreData } from "@/lib/business-publication";
 import { isLocale } from "@/config/locales";
+import { purgeBusiness } from "@/lib/hard-delete";
 
 const schema = z.object({
   id: z.string().min(1).max(64),
@@ -121,47 +122,17 @@ export async function updateBusiness(formData: FormData): Promise<void> {
 const recordSchema = z.object({ id: z.string().min(1).max(64), back: z.string().max(400).optional() });
 
 /**
- * Delete (administrators only): the existing soft delete — the listing leaves the public site and the business list,
- * nothing is erased (record, owner, locations, images and history stay) and it can be restored from "Deleted".
+ * Permanent delete (authorised administrators only, after the confirmation dialog): the business and everything
+ * that belongs only to it are erased from the database and storage. No trash, no restore (owner instruction 2026-12-03).
  */
 export async function deleteBusiness(formData: FormData): Promise<void> {
   const { id, back } = recordSchema.parse({ id: formData.get("id"), back: formData.get("back") || undefined });
-  const user = await requirePermission("business.remove");
+  const user = await requirePermission("business.delete");
   await assertBusinessAccess(user, id);
-  const done = await databaseTransaction(async (tx) => {
-    await lockBusiness(tx, id);
-    const before = await tx.business.findFirst({ where: { id, deletedAt: null }, select: { status: true, verified: true, featured: true, categoryId: true, archivedAt: true } });
-    if (!before) return false; // already deleted or unknown: a repeated request changes nothing
-    const now = new Date();
-    await tx.business.update({ where: { id }, data: { status: "archived", archivedAt: before.archivedAt ?? now, deletedAt: now } });
-    await reindexBusinessTree(tx, id);
-    await tx.auditLog.create({ data: { actorId: user.id, actorEmail: user.email, action: "business.delete.soft", entity: "Business", entityId: id,
-      before: { status: before.status, verified: before.verified, featured: before.featured, categoryId: before.categoryId }, after: { status: "archived", deleted: true } } });
-    return true;
-  });
+  const done = await purgeBusiness(id, { id: user.id, email: user.email });
   revalidatePath("/dr", "layout");
   revalidatePath("/", "layout");
   redirect(visibilityReturn(back, id, done ? "deleted" : "unchanged", true));
-}
-
-/** Undo a delete: the listing comes back hidden; "Show again" then applies the normal publication rules. */
-export async function recoverBusiness(formData: FormData): Promise<void> {
-  const { id, back } = recordSchema.parse({ id: formData.get("id"), back: formData.get("back") || undefined });
-  const user = await requirePermission("business.remove");
-  await assertBusinessAccess(user, id);
-  const done = await databaseTransaction(async (tx) => {
-    await lockBusiness(tx, id);
-    const before = await tx.business.findFirst({ where: { id, deletedAt: { not: null } }, select: { status: true, archivedAt: true } });
-    if (!before) return false;
-    await tx.business.update({ where: { id }, data: { deletedAt: null, status: "archived", archivedAt: before.archivedAt ?? new Date() } });
-    await reindexBusinessTree(tx, id);
-    await tx.auditLog.create({ data: { actorId: user.id, actorEmail: user.email, action: "business.recover", entity: "Business", entityId: id,
-      before: { status: before.status, deleted: true }, after: { status: "archived", deleted: false } } });
-    return true;
-  });
-  revalidatePath("/dr", "layout");
-  revalidatePath("/", "layout");
-  redirect(visibilityReturn(back, id, done ? "recovered" : "unchanged", true));
 }
 
 /** Tells the creator of a returned listing (in their own language) what to fix. Best effort: the status change already happened. */

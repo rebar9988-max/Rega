@@ -55,8 +55,8 @@ test("pin and delete are administrator decisions; managers can publish but not p
 });
 
 test("a business owner may retire and restore a listing they manage, but never erase a record", () => {
-  // business.remove is the recoverable delete in the dashboard; business.delete also carries the API's
-  // permanent delete, so it stays with administrators (asserted above).
+  // business.remove stays a permission of its own; the dashboard's permanent delete requires business.delete
+  // (administrators only, asserted above).
   for (const role of ["SUPER_ADMIN", "ADMIN", "MANAGER", "BUSINESS_OWNER"] as const) {
     assert.equal(can(role, "business.remove"), true, role);
   }
