@@ -173,11 +173,12 @@ test("postback: status mapping, parameter aliases, constant-time secret, secret 
   assert.match(route, /sameSecret\(token, secret\)/);
 });
 
-test("home glass cards: Travel, SmartLife, Welcome below the travel banner, every language complete, real WebP photos", async () => {
+test("home glass cards: SmartLife and Welcome below the travel banner (no duplicate Travel card), every language complete, real WebP photos", async () => {
   const home = readFileSync("src/app/[locale]/page.tsx", "utf8");
   assert.ok(home.indexOf("<HomeGlassCards") > home.indexOf("<TravelBanner"), "cards sit after the travel banner");
   const src = readFileSync("src/features/smartlife/HomeGlassCards.tsx", "utf8");
-  for (const href of ["/travel", "/smartlife", "/welcome"]) assert.ok(src.includes(`href: "${href}"`), href);
+  assert.ok(!src.includes('href: "/travel"'), "Travel card removed: Rega24Travel banner covers it");
+  for (const href of ["/smartlife", "/welcome"]) assert.ok(src.includes(`href: "${href}"`), href);
   assert.doesNotMatch(src, /title: "[^"]*Rega24/, "card titles do not repeat the Rega24 name");
   const { HOME_GLASS_COPY } = await import("../src/features/smartlife/home-glass-i18n");
   const { LOCALES } = await import("../src/config/locales");
@@ -185,11 +186,11 @@ test("home glass cards: Travel, SmartLife, Welcome below the travel banner, ever
   for (const l of LOCALES) {
     const c = HOME_GLASS_COPY[l];
     assert.ok(c, l);
-    for (const v of [c.cta, c.label, c.travel.title, c.travel.lead, c.smartlife.title, c.smartlife.lead, c.welcome.title, c.welcome.lead]) assert.ok(v && v.trim(), `${l}`);
-    assert.ok(!seen.has(c.travel.lead), `${l} reuses another language`); seen.add(c.travel.lead);
+    for (const v of [c.cta, c.label, c.smartlife.title, c.smartlife.lead, c.welcome.title, c.welcome.lead]) assert.ok(v && v.trim(), `${l}`);
+    assert.ok(!seen.has(c.smartlife.lead), `${l} reuses another language`); seen.add(c.smartlife.lead);
   }
   for (const l of ["ckb", "ar", "fa"] as const) assert.match(HOME_GLASS_COPY[l].welcome.title, /[\u0600-\u06FF]/);
-  for (const k of ["travel", "smartlife", "welcome"]) {
+  for (const k of ["smartlife", "welcome"]) {
     const b = readFileSync(`public/home/cards/${k}.webp`);
     assert.equal(b.subarray(0, 4).toString(), "RIFF"); assert.equal(b.subarray(8, 12).toString(), "WEBP");
     assert.ok(b.length < 120_000, `${k}.webp stays small`);

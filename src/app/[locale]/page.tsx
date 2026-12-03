@@ -22,6 +22,7 @@ import { TRAVEL_ROOT_KEYS } from "@/config/travel";
 import { TravelBanner } from "@/components/travel/TravelBanner";
 import { sectionEnabled } from "@/config/sections";
 import { HomeGlassCards } from "@/features/smartlife/HomeGlassCards";
+import { ProjectsHomeEntry } from "@/features/projects/HomeEntry";
 
 /** The landing page must render even if the database is briefly unavailable. */
 async function homeData() {
@@ -261,6 +262,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
         {/* ---------- Glass cards: Travel, SmartLife, Welcome (owner Canva design 2026-12-03); header/top banner untouched ---------- */}
         <HomeGlassCards locale={locale} className={`${BAND} rh-section`} />
+        <ProjectsHomeEntry locale={locale} className={`${BAND} rh-section`} />
       </div>
 
       {/* Below the frame: unchanged REGA section. */}
