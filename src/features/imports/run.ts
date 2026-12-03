@@ -1,0 +1,41 @@
+import "server-only";
+import { prisma } from "@/lib/db";
+import { geocodePlace } from "@/lib/geocoder";
+import { businessFormSchema, saveBusiness } from "@/lib/business-admin";
+import type { ImportRecord } from "./datasets";
+import { findDuplicate } from "./dedupe";
+import { existingComparables } from "./server";
+
+export type RecordOutcome = { key: string; result: "published" | "draft" | "duplicate" | "invalid"; slug?: string; detail?: string };
+type Existing = Awaited<ReturnType<typeof existingComparables>>;
+
+export async function businessCategoryIds(keys: string[]): Promise<Map<string, string>> {
+  const cats = await prisma.category.findMany({ where: { key: { in: [...new Set(keys)] }, sectionKey: "businesses", isActive: true, deletedAt: null }, select: { id: true, key: true } });
+  return new Map(cats.map((c) => [c.key, c.id]));
+}
+
+/**
+ * One record through the normal business save (same validation, readiness and search indexing as the admin form).
+ * Duplicates are re-checked right before writing. Published only with an exact point (recorded OSM object, or an open
+ * map building/street-level hit); otherwise saved as a draft, which the public never sees.
+ */
+export async function importRecord(r: ImportRecord, actor: { id: string }, categories: Map<string, string>, existing: Existing): Promise<RecordOutcome> {
+  const dup = findDuplicate(r, existing);
+  if (dup) return { key: r.key, result: "duplicate", slug: dup.slug };
+  const categoryId = categories.get(r.category);
+  if (!categoryId) return { key: r.key, result: "invalid", detail: "category" };
+  const point = r.lat !== undefined && r.lng !== undefined ? { lat: r.lat, lng: r.lng } : await geocodePlace(r.name, r.city, r.countryCode).catch(() => null);
+  const form = businessFormSchema.safeParse({
+    name: r.name, categoryId, phone: r.phone, email: r.email, website: r.website,
+    addressLine1: r.address, city: r.city, countryCode: r.countryCode,
+    ...(point ? { latitude: point.lat, longitude: point.lng, coordsSource: "geocoded", coordsConfirmed: "1" } : {}),
+    ...(r.hoursMode ? { hoursMode: r.hoursMode } : {}),
+    ...Object.fromEntries(Object.entries(r.hours ?? {}).map(([d, v]) => [`hours_${d}`, v])),
+    intent: point ? "publish" : "save",
+  });
+  if (!form.success) return { key: r.key, result: "invalid", detail: form.error.issues.map((i) => i.path.join(".")).join(",") };
+  const saved = await saveBusiness(form.data, actor, { canPublish: true, canCreateCity: true });
+  if (!saved.ok) return { key: r.key, result: "invalid", detail: saved.error };
+  existing.push({ id: saved.id, slug: saved.slug, name: r.name, nameCkb: null, phone: r.phone ?? null, website: r.website ?? null });
+  return { key: r.key, result: saved.published ? "published" : "draft", slug: saved.slug, detail: point ? undefined : "no-map-point" };
+}
