@@ -299,3 +299,7 @@ Report only: modified files or completed actions; verification results; critical
 Make Rega24 a reliable, fast, secure, premium global platform. Work intelligently. Execute efficiently. Preserve what works. Spend nothing. Avoid unnecessary complexity. Finish what was requested and prove the result.
 
 This directive applies to every Rega24 task unless the owner explicitly changes it.
+
+## 9. Permanent speed & efficiency rule (owner instruction, 2026-12-03)
+
+Applies automatically to every task: minimum tokens, minimum time, maximum speed, quality 100/100. No unnecessary waiting. This never relaxes sections 0–8: project isolation, security controls, required CI checks and verification still govern, and "100/100" is reported only with real evidence.
