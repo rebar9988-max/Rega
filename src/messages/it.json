@@ -844,7 +844,7 @@
     "act_feature": "Metti in evidenza",
     "act_unfeature": "Togli dall’evidenza",
     "deleteTitle": "Eliminare questo servizio?",
-    "deleteBody": "Viene rimosso dal sito pubblico e dall'elenco. Non si perde nulla: resta nel filtro «Eliminati» e può essere ripristinato."
+    "deleteBody": "Verrà eliminato definitivamente dal database, con immagini e file. L'operazione è irreversibile."
   },
   "offers": {
     "title": "Offerte",
@@ -1320,13 +1320,13 @@
     "unpin": "Sblocca",
     "delete": "Elimina",
     "deleteTitle": "Eliminare questa attività?",
-    "deleteBody": "verrà rimossa dal sito pubblico e dall’elenco delle attività. Non viene cancellato nulla: i dati restano in «Eliminate» e un amministratore può ripristinarla.",
+    "deleteBody": "verrà eliminata definitivamente dal database, con sedi, servizi, immagini e file. L'operazione è irreversibile.",
     "deleteConfirm": "Elimina attività",
     "hideTitle": "Nascondere questa attività?",
     "restore": "Ripristina",
     "undo": "Annulla",
     "actionsFor": "Azioni per {name}",
-    "notice_deleted": "Eliminata. Non è stato cancellato nulla — puoi annullare.",
+    "notice_deleted": "Eliminato definitivamente.",
     "notice_recovered": "Ripristinata. Resta nascosta finché non scegli «Mostra di nuovo».",
     "notice_pinned": "Fissata. Ora resta in cima all’elenco.",
     "notice_unpinned": "Non più fissata.",

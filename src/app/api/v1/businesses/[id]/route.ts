@@ -111,36 +111,20 @@ export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: s
   }
 }
 
-/** DELETE /api/v1/businesses/[id] — soft delete (archive + trash flag) by default, hard only with ?hard=true */
-export async function DELETE(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+/** DELETE /api/v1/businesses/[id] — permanent delete (administrators only): no trash, no restore. */
+export async function DELETE(_request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
     const { requirePermission } = await import("@/lib/auth-helpers");
-    const { writeAudit } = await import("@/lib/audit");
-
     const user = await requirePermission("business.delete");
     const { id } = await ctx.params;
     // Defence in depth: the permission alone said nothing about *which* listing the caller may erase.
     const { assertBusinessAccess } = await import("@/lib/business-access");
     await assertBusinessAccess(user, id);
-    const hard = new URL(request.url).searchParams.get("hard") === "true";
-
-    await databaseTransaction(async (tx) => {
-      await lockBusiness(tx, id);
-      if (hard) await tx.business.delete({ where: { id } });
-      else await tx.business.update({ where: { id }, data: { status: "archived", archivedAt: new Date(), deletedAt: new Date() } });
-    });
+    const { purgeBusiness } = await import("@/lib/hard-delete");
+    const done = await purgeBusiness(id, { id: user.id, email: user.email });
     const { revalidatePath } = await import("next/cache");
     revalidatePath("/", "layout");
-
-    await writeAudit({
-      actorId: user.id,
-      actorEmail: user.email,
-      action: hard ? "business.delete.hard" : "business.delete.soft",
-      entity: "Business",
-      entityId: id,
-    });
-
-    return ok({ id, hard });
+    return ok({ id, hard: true, deleted: Boolean(done) });
   } catch (error) {
     return handleError(error, "businesses.delete");
   }

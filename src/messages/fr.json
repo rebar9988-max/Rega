@@ -844,7 +844,7 @@
     "act_feature": "Mettre à la une",
     "act_unfeature": "Retirer de la une",
     "deleteTitle": "Supprimer ce service ?",
-    "deleteBody": "Il quitte le site public et la liste. Rien n'est perdu : il reste dans le filtre « Supprimé » et peut être restauré."
+    "deleteBody": "Sera définitivement effacé de la base de données, avec ses images et fichiers. Action irréversible."
   },
   "offers": {
     "title": "Offres",
@@ -1320,13 +1320,13 @@
     "unpin": "Désépingler",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer cette entreprise ?",
-    "deleteBody": "elle sera retirée du site public et de la liste des entreprises. Rien n’est effacé : les données restent sous « Supprimées » et un administrateur peut la restaurer.",
+    "deleteBody": "sera définitivement effacée de la base de données, avec ses adresses, services, images et fichiers. Action irréversible.",
     "deleteConfirm": "Supprimer l’entreprise",
     "hideTitle": "Masquer cette entreprise ?",
     "restore": "Restaurer",
     "undo": "Annuler",
     "actionsFor": "Actions pour {name}",
-    "notice_deleted": "Supprimée. Rien n’a été effacé — vous pouvez annuler.",
+    "notice_deleted": "Supprimé définitivement.",
     "notice_recovered": "Restaurée. Elle reste masquée jusqu’à ce que vous choisissiez « Afficher à nouveau ».",
     "notice_pinned": "Épinglée. Elle reste désormais en haut de la liste.",
     "notice_unpinned": "Désépinglée.",

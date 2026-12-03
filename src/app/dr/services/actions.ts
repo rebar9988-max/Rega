@@ -9,6 +9,7 @@ import { writeAudit } from "@/lib/audit";
 import { can } from "@/lib/rbac";
 import { assertBusinessAccess } from "@/lib/business-access";
 import { reindexBusinessTree } from "@/lib/search-index";
+import { purgeService } from "@/lib/hard-delete";
 import { SERVICE_INTENTS, saveService, serviceFormSchema } from "@/lib/service-admin";
 
 export type ServiceFormState = { error?: "invalid" | "not_found" | "business_not_found" | "category_not_found"; fields?: string[] } | undefined;
@@ -52,35 +53,15 @@ export async function updateService(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
-/**
- * Recoverable delete of a service: it leaves the public site and the list, but the row stays with a trash flag so
- * the owner (or an administrator) can bring it back from the "Deleted" filter. Mirrors deleteBusiness.
- */
+/** Permanent delete of a service (authorised administrators only, after confirmation): no trash, no restore. */
 export async function deleteService(formData: FormData): Promise<void> {
   const { id } = intentSchema.pick({ id: true }).parse({ id: formData.get("id") });
-  const user = await requirePermission("service.remove");
-  const before = await prisma.service.findFirst({ where: { id, deletedAt: null }, select: { businessId: true, status: true, featured: true, archivedAt: true } });
-  if (!before) return; // already deleted or unknown: a repeated request changes nothing
+  const user = await requirePermission("business.delete");
+  const before = await prisma.service.findFirst({ where: { id }, select: { businessId: true } });
+  if (!before) return; // already erased or unknown: a repeated request changes nothing
   await assertBusinessAccess(user, before.businessId);
-  const now = new Date();
-  await prisma.service.update({ where: { id }, data: { status: "archived", archivedAt: before.archivedAt ?? now, deletedAt: now } });
-  await reindexBusinessTree(prisma, before.businessId);
-  await writeAudit({ actorId: user.id, actorEmail: user.email, action: "service.delete.soft", entity: "Service", entityId: id,
-    before: { status: before.status, featured: before.featured }, after: { status: "archived", deleted: true } });
-  revalidatePath("/dr", "layout");
-  revalidatePath("/", "layout");
-}
-
-/** Undo a delete: the service comes back hidden, so publishing it again is a deliberate step. */
-export async function recoverService(formData: FormData): Promise<void> {
-  const { id } = intentSchema.pick({ id: true }).parse({ id: formData.get("id") });
-  const user = await requirePermission("service.remove");
-  const before = await prisma.service.findFirst({ where: { id, deletedAt: { not: null } }, select: { businessId: true, archivedAt: true } });
-  if (!before) return;
-  await assertBusinessAccess(user, before.businessId);
-  await prisma.service.update({ where: { id }, data: { deletedAt: null, status: "archived", archivedAt: before.archivedAt ?? new Date() } });
-  await reindexBusinessTree(prisma, before.businessId);
-  await writeAudit({ actorId: user.id, actorEmail: user.email, action: "service.delete.undo", entity: "Service", entityId: id, after: { status: "archived", deleted: false } });
+  const done = await purgeService(id, { id: user.id, email: user.email });
+  if (done) await reindexBusinessTree(prisma, done.businessId);
   revalidatePath("/dr", "layout");
   revalidatePath("/", "layout");
 }

@@ -844,7 +844,7 @@
     "act_feature": "Öne çıkar",
     "act_unfeature": "Öne çıkarmayı kaldır",
     "deleteTitle": "Bu hizmet silinsin mi?",
-    "deleteBody": "Herkese açık siteden ve listeden kaldırılır. Hiçbir şey kaybolmaz: “Silinmiş” filtresinde kalır ve geri alınabilir."
+    "deleteBody": "Görselleri ve dosyalarıyla birlikte veritabanından kalıcı olarak silinecek. Bu işlem geri alınamaz."
   },
   "offers": {
     "title": "Fırsatlar",
@@ -1320,13 +1320,13 @@
     "unpin": "Sabitlemeyi kaldır",
     "delete": "Sil",
     "deleteTitle": "Bu işletme silinsin mi?",
-    "deleteBody": "herkese açık siteden ve işletme listesinden kaldırılacak. Hiçbir şey yok edilmez: veriler “Silinenler” altında kalır ve bir yönetici geri yükleyebilir.",
+    "deleteBody": "konumları, hizmetleri, görselleri ve dosyalarıyla birlikte veritabanından kalıcı olarak silinecek. Bu işlem geri alınamaz.",
     "deleteConfirm": "İşletmeyi sil",
     "hideTitle": "Bu işletme gizlensin mi?",
     "restore": "Geri yükle",
     "undo": "Geri al",
     "actionsFor": "{name} için işlemler",
-    "notice_deleted": "Silindi. Hiçbir şey yok edilmedi — bunu geri alabilirsiniz.",
+    "notice_deleted": "Kalıcı olarak silindi.",
     "notice_recovered": "Geri yüklendi. “Yeniden göster”i seçene kadar gizli kalır.",
     "notice_pinned": "Sabitlendi. Artık listenin en üstünde kalır.",
     "notice_unpinned": "Sabitleme kaldırıldı.",

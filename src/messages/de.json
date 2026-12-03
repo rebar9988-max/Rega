@@ -844,7 +844,7 @@
     "act_feature": "Hervorheben",
     "act_unfeature": "Hervorhebung entfernen",
     "deleteTitle": "Diese Dienstleistung löschen?",
-    "deleteBody": "Sie wird von der öffentlichen Website und aus der Liste entfernt. Nichts geht verloren: Sie bleibt im Filter „Gelöscht“ und kann wiederhergestellt werden."
+    "deleteBody": "Wird endgültig aus der Datenbank gelöscht, samt Bildern und Dateien. Dies kann nicht rückgängig gemacht werden."
   },
   "offers": {
     "title": "Angebote",
@@ -1320,13 +1320,13 @@
     "unpin": "Lösen",
     "delete": "Löschen",
     "deleteTitle": "Dieses Unternehmen löschen?",
-    "deleteBody": "es wird von der öffentlichen Website und aus der Unternehmensliste entfernt. Es wird nichts vernichtet: Die Daten bleiben unter „Gelöscht“ erhalten und ein Administrator kann sie wiederherstellen.",
+    "deleteBody": "wird endgültig aus der Datenbank gelöscht, samt Standorten, Leistungen, Bildern und Dateien. Dies kann nicht rückgängig gemacht werden.",
     "deleteConfirm": "Unternehmen löschen",
     "hideTitle": "Dieses Unternehmen ausblenden?",
     "restore": "Wiederherstellen",
     "undo": "Rückgängig",
     "actionsFor": "Aktionen für {name}",
-    "notice_deleted": "Gelöscht. Es wurde nichts vernichtet – Sie können das rückgängig machen.",
+    "notice_deleted": "Endgültig gelöscht.",
     "notice_recovered": "Wiederhergestellt. Der Eintrag bleibt ausgeblendet, bis Sie „Wieder anzeigen“ wählen.",
     "notice_pinned": "Angeheftet. Der Eintrag steht jetzt oben in der Liste.",
     "notice_unpinned": "Gelöst.",

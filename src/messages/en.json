@@ -844,7 +844,7 @@
     "act_feature": "Feature",
     "act_unfeature": "Remove feature",
     "deleteTitle": "Delete this service?",
-    "deleteBody": "It leaves the public site and the list. Nothing is lost: it stays under the “Deleted” filter and can be restored."
+    "deleteBody": "It will be permanently erased from the database, with its images and files. This cannot be undone."
   },
   "offers": {
     "title": "Offers",
@@ -1320,13 +1320,13 @@
     "unpin": "Unpin",
     "delete": "Delete",
     "deleteTitle": "Delete this business?",
-    "deleteBody": "it will be removed from the public site and from the business list. Nothing is erased: the data stays under “Deleted” and an administrator can restore it.",
+    "deleteBody": "it will be permanently erased from the database, with its locations, services, images and files. This cannot be undone.",
     "deleteConfirm": "Delete business",
     "hideTitle": "Hide this business?",
     "restore": "Restore",
     "undo": "Undo",
     "actionsFor": "Actions for {name}",
-    "notice_deleted": "Deleted. Nothing was erased — you can undo this.",
+    "notice_deleted": "Permanently deleted.",
     "notice_recovered": "Restored. It stays hidden until you choose “Show again”.",
     "notice_pinned": "Pinned. It now stays at the top of the list.",
     "notice_unpinned": "Unpinned.",
