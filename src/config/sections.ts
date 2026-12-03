@@ -52,6 +52,8 @@ export const SECTIONS: readonly SectionDef[] = [
   // pages and from each other; like travel, deliberately not added to header, menu or footer.
   { key: "smartlife", path: "/smartlife", icon: "spark", order: 26, enabled: true, sitemap: true },
   { key: "welcome", path: "/welcome", icon: "book", order: 27, enabled: true, sitemap: true },
+  // Projects & Services: plan a project, find professionals, request and compare quotes (reuses Smart Request). Like travel/smartlife, not in header, menu or footer.
+  { key: "projects", path: "/projects", icon: "wrench", order: 28, enabled: true, sitemap: true },
   { key: "locations", path: "/locations", icon: "pin", order: 30, enabled: true, mobile: true, footer: "explore", sitemap: true, search: true },
   { key: "nearby", path: "/nearby", icon: "compass", order: 40, enabled: true, header: true, mobile: true, footer: "explore", sitemap: true },
   { key: "smartRequest", path: "/smart-request", icon: "spark", order: 45, enabled: true, mobile: true },

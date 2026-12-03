@@ -8,6 +8,8 @@ import { allowShared } from "@/lib/rate-limit";
 import { isLocale } from "@/config/locales";
 import { guardForm } from "@/features/forms/guard";
 import { createRequestSchema, offerSchema } from "./rules";
+import { linkQuoteRequest } from "@/features/projects/repo";
+import { projectsDb } from "@/features/projects/server";
 import { createRequest, endRequest, markSeen, selectOffer, setRequestsEnabled, submitOffer, withdrawOffer } from "./service";
 
 export type SmartFormState = { status: "idle" | "ok" | "error"; error?: "invalid" | "rate" | "failed" | "signin" | "unverified" | "limit" | "forbidden" | "closed" | "locked"; fields?: string[] };
@@ -31,6 +33,12 @@ export async function createRequestAction(_prev: SmartFormState, formData: FormD
   const result = await createRequest(user, parsed.data).catch(() => null);
   if (!result) return { status: "error", error: "failed" };
   if (!result.ok) return { status: "error", error: result.error === "limit" ? "limit" : "invalid" };
+  // Optional link to one of the user's own projects (Projects & Services); a failure here never blocks the request.
+  const projectId = String(formData.get("project") ?? "");
+  if (/^[\w-]{4,64}$/.test(projectId)) {
+    const db = await projectsDb();
+    if (db) await linkQuoteRequest(db, user.id, projectId, result.id, new Date().toISOString()).catch(() => null);
+  }
   revalidatePath(`/${localeOf(formData)}/smart-request`);
   redirect(`/${localeOf(formData)}/smart-request/${result.id}`);
 }

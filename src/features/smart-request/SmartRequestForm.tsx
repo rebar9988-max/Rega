@@ -12,7 +12,9 @@ const ERROR_KEY = { invalid: "errInvalid", rate: "errRate", failed: "errFailed",
 
 type Option = { id: string; label: string };
 
-export function SmartRequestForm({ categories, cities }: { categories: Option[]; cities: Option[] }) {
+export type RequestDefaults = { project?: string; categoryId?: string; title?: string; cityId?: string };
+
+export function SmartRequestForm({ categories, cities, defaults }: { categories: Option[]; cities: Option[]; defaults?: RequestDefaults }) {
   const t = useTranslations("smartRequest");
   const tf = useTranslations("forms");
   const locale = useLocale();
@@ -34,19 +36,20 @@ export function SmartRequestForm({ categories, cities }: { categories: Option[];
   return (
     <form action={action} data-testid="smart-request-form" className="relative grid gap-4">
       <input type="hidden" name="locale" value={locale} />
+      {defaults?.project && <input type="hidden" name="project" value={defaults.project} />}
       <Honeypot label={tf("leaveEmpty")} />
       {coords && <><input type="hidden" name="lat" value={coords.lat} /><input type="hidden" name="lng" value={coords.lng} /></>}
       {state.status === "error" && state.error && (
         <p role="alert" className="rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold">{t(ERROR_KEY[state.error])}</p>
       )}
       <label className="flex flex-col gap-1 text-sm font-semibold">{t("category")} <span aria-hidden="true" className="text-brand-text">*</span>
-        <select name="categoryId" required defaultValue="" aria-invalid={bad("categoryId")} className={field}>
+        <select name="categoryId" required defaultValue={defaults?.categoryId ?? ""} aria-invalid={bad("categoryId")} className={field}>
           <option value="" disabled>{t("categoryPlaceholder")}</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
       </label>
       <label className="flex flex-col gap-1 text-sm font-semibold">{t("titleLabel")} <span aria-hidden="true" className="text-brand-text">*</span>
-        <input name="title" required minLength={3} maxLength={120} aria-invalid={bad("title")} className={field} />
+        <input name="title" required minLength={3} maxLength={120} defaultValue={defaults?.title} aria-invalid={bad("title")} className={field} />
         <span className="text-xs font-normal text-muted">{t("titleHint")}</span>
       </label>
       <label className="flex flex-col gap-1 text-sm font-semibold">{t("description")}
@@ -55,7 +58,7 @@ export function SmartRequestForm({ categories, cities }: { categories: Option[];
       <fieldset className="grid gap-3 rounded-xl border border-line p-4">
         <legend className="px-1 text-sm font-semibold">{t("location")}</legend>
         <label className="flex flex-col gap-1 text-sm font-semibold">{t("city")}
-          <select name="cityId" defaultValue="" aria-invalid={bad("cityId")} className={field} disabled={coords !== null}>
+          <select name="cityId" defaultValue={defaults?.cityId ?? ""} aria-invalid={bad("cityId")} className={field} disabled={coords !== null}>
             <option value="">{t("cityPlaceholder")}</option>
             {cities.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>

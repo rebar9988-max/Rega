@@ -1,3 +1,4 @@
+import { projectCopy } from "@/features/projects/i18n";
 import "../globals.css";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -63,6 +64,8 @@ export default async function DrLayout({ children }: { children: React.ReactNode
                   .map((i) => ({ href: i.href, label: i.key === "travelManagement" ? travelManagementCopy(locale).nav : i.key === "smartlifeRevenue" ? smartlifeAdminCopy(locale).nav : t(i.key), icon: i.icon, group: i.group })),
                 // Rega24 CRM: owner only (operations.manage is held by SUPER_ADMIN alone).
                 ...(can(user.role, "operations.manage") ? [{ href: "/dr/crm", label: crmT(locale, meta.dir === "rtl")("title"), icon: "users" as const, group: "work" }] : []),
+                // Projects & Services management: owner only, like the CRM.
+                ...(can(user.role, "operations.manage") ? [{ href: "/dr/projects", label: projectCopy(locale).title, icon: "services" as const, group: "work" }] : []),
                 ...contentNav().filter((i) => can(user.role, i.permission))
                   .map((i) => ({ href: i.href, label: tn(i.key), icon: "content" as const, group: "content" })),
               ]}
