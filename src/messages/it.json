@@ -734,9 +734,9 @@
     "mediaInvalid": "Una foto non è stata accettata. Caricala di nuovo con il pulsante di caricamento.",
     "wizard": {
       "steps": "Passaggi della registrazione",
-      "step1": "Attività e posizione",
-      "step2": "Contatti e foto",
-      "step3": "Controlla e invia",
+      "step1": "Dati",
+      "step2": "Contatti",
+      "step3": "Posizione",
       "next": "Avanti",
       "back": "Indietro",
       "saveDraft": "Salva bozza",
@@ -747,7 +747,9 @@
       "reviewHint": "Dopo l’invio, il team REGA controlla il tuo annuncio. Viene pubblicato solo dopo l’approvazione.",
       "pinConfirmed": "Confermato sulla mappa",
       "pinMissing": "Non ancora impostato",
-      "draftChanged": "Questa bozza è già stata inviata o revisionata. Ricarica la pagina prima di modificarla."
+      "draftChanged": "Questa bozza è già stata inviata o revisionata. Ricarica la pagina prima di modificarla.",
+      "step4": "Orari",
+      "step5": "Foto e fine"
     },
     "categorySearch": "Cerca categorie",
     "optionalDetails": "Dettagli facoltativi",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Copia lunedì su tutti i giorni",
+    "hoursAddSecond": "Aggiungi un secondo orario"
   },
   "contact": {
     "title": "Contatti",

@@ -734,9 +734,9 @@
     "mediaInvalid": "Ett foto kunde inte godtas. Ladda upp det igen med uppladdningsknappen.",
     "wizard": {
       "steps": "Registreringssteg",
-      "step1": "Företag och plats",
-      "step2": "Kontakt och bilder",
-      "step3": "Granska och skicka",
+      "step1": "Grunddata",
+      "step2": "Kontakt",
+      "step3": "Plats",
       "next": "Nästa",
       "back": "Tillbaka",
       "saveDraft": "Spara utkast",
@@ -747,7 +747,9 @@
       "reviewHint": "När du har skickat granskar REGA-teamet din annons. Den publiceras först efter godkännande.",
       "pinConfirmed": "Bekräftad på kartan",
       "pinMissing": "Inte satt ännu",
-      "draftChanged": "Det här utkastet har redan skickats eller granskats. Ladda om sidan innan du redigerar."
+      "draftChanged": "Det här utkastet har redan skickats eller granskats. Ladda om sidan innan du redigerar.",
+      "step4": "Tider",
+      "step5": "Bilder & klart"
     },
     "categorySearch": "Sök kategorier",
     "optionalDetails": "Valfria uppgifter",
@@ -769,7 +771,9 @@
     "instagram": "Instagram",
     "snapchat": "Snapchat",
     "facebook": "Facebook",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "hoursCopyMonday": "Kopiera måndag till alla dagar",
+    "hoursAddSecond": "Lägg till en andra tid"
   },
   "contact": {
     "title": "Kontakt",
