@@ -39,7 +39,7 @@ test("Persian is a complete locale: rtl, lang, translated UI, no raw keys", asyn
   }
   const html = await (await page.request.get("/fa/projects")).text();
   expect(html).toContain('rel="canonical" href="https://www.rega24.com/fa/projects"');
-  expect(html).toMatch(/hrefLang="fa-IR" href="https:\/\/www\.rega24\.com\/fa\/businesses"/i);
+  expect(html).toMatch(/hrefLang="fa-IR" href="https:\/\/www\.rega24\.com\/fa\/projects"/i);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

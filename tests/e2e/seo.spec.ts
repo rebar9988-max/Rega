@@ -54,7 +54,7 @@ test("search is noindex; sitemap lists every locale with hreflang alternates", a
   expect(index).toContain(`${HOST}/sitemaps/pages.xml`);
   expect(index).toMatch(/\/sitemaps\/businesses-1\.xml/);
   const xml = await (await request.get("/sitemaps/pages.xml")).text();
-  for (const l of LOCALES) expect(xml).toContain(`<loc>${HOST}/${l}/businesses</loc>`);
+  for (const l of LOCALES) expect(xml).toContain(`<loc>${HOST}/${l}/projects</loc>`);
   for (const path of ["/impressum", "/privacy", "/terms", "/report", "/register", "/for-business", "/businesses/legal", "/city/berlin"]) expect(xml, path).toContain(`<loc>${HOST}/de${path}</loc>`);
   expect(xml, "guides").toContain(`<loc>${HOST}/de/guides</loc>`);
   for (const section of ["jobs", "events"]) expect(xml, section).not.toContain(`<loc>${HOST}/de/${section}</loc>`); // approved hidden/removed sections stay out of public discovery

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSchema } from "@/components/ui/PageSchema";
 import { Link } from "@/i18n/routing";
 import { isLocale, type Locale } from "@/config/locales";
 import { sectionEnabled } from "@/config/sections";
@@ -60,13 +61,14 @@ export default async function ProjectsPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <PageSchema type="CollectionPage" name={title} path={PATH} crumbs={[{ name: tn("home"), path: "" }, { name: title, path: PATH }]} />
       <PageHeader title={title} subtitle={t.lead} crumbs={[{ label: tn("home"), href: "/" }, { label: title }]} />
       <div className="container-page grid gap-5 pb-10">
         {!db && <p role="status" className={`${glass} p-4 text-sm text-muted`}>{t.notReady}</p>}
         <div><Link href={newHref} className={btn}>{t.startProject}</Link></div>
 
         {/* The business directory, merged in from the former «Businesses» section: one search, one category control. */}
-        <section aria-labelledby="directory" data-testid="projects-directory">
+        <section aria-labelledby="directory" data-testid="projects-directory" className="min-w-0">
           <h2 id="directory" className="mb-2 text-lg font-extrabold text-ink">{tAll("businesses.title")}</h2>
           <BusinessIndex embedded pathname={PATH} searchParams={sp} title={tAll("businesses.title")} crumbs={[{ label: tn("home"), href: "/" }, { label: title }]} />
         </section>

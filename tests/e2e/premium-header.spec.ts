@@ -48,7 +48,7 @@ for (const locale of ["en", "ckb", "de", "ar"]) {
     const form = page.locator("#home-search");
     await form.getByRole("searchbox").fill("Zagros");
     await form.locator('button[type="submit"]').click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}/businesses\\?.*q=Zagros`));
+    await expect(page).toHaveURL(new RegExp(`/${locale}/projects\\?.*q=Zagros`));
     await page.goto(`/${locale}`);
     await header.locator(".rega-reference-account").click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/login$`));
