@@ -26,7 +26,7 @@ jobs:
       HEALTH_URL: https://www.rega24.com/api/v1/health
       PROBE: ${{ github.workspace }}/scripts/health/probe.sh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             scripts/health
@@ -165,7 +165,9 @@ jobs:
           }
           check /ckb 200 'dir="rtl"'
           check /de 200 'lang="de'
-          check /de/businesses 200 '<h1'
+          # #253 (2026-12-04): the directory lives in the Projects & Services hub; /businesses redirects permanently there.
+          check /de/projects 200 '<h1'
+          check /de/businesses 308
           check /de/services 200 '<h1'
           check /de/locations 200 '<h1'
           check /de/search 200 '<form'
@@ -238,12 +240,12 @@ jobs:
             if [ "$2" = "$3" ]; then echo "ok   $1 -> $2"; else echo "FAIL $1 -> '$2' (expected '$3')"; fail=1; fi
           }
           # apex -> www: exactly one 301 hop that keeps the path
-          for p in / /de /ckb /en "/de/businesses?q=x"; do
+          for p in / /de /ckb /en "/de/projects?q=x"; do
             expect "apex $p" "$(hop "https://rega24.com$p")" "301 https://www.rega24.com$p"
             sleep 0.3
           done
           # www is served directly (no redirect to itself or to the apex); "/" only does the locale redirect to /ckb
-          for p in /de /ckb /en /de/businesses /robots.txt /sitemap.xml; do
+          for p in /de /ckb /en /de/projects /robots.txt /sitemap.xml; do
             expect "www $p" "$(hop "https://www.rega24.com$p" | sed 's/ $//')" "200"
             sleep 0.3
           done
@@ -256,11 +258,11 @@ jobs:
           echo "info http://www /de -> $code (expected 301/308 to https, or 200 when Always-HTTPS is off)"
           # SEO head, sitemap, robots (with retry)
           for l in ckb de en; do
-            code=$(fetch_body "https://www.rega24.com/$l/businesses" /tmp/seo.html)
-            if [ "$code" != "200" ]; then echo "FAIL /$l/businesses -> HTTP $code"; fail=1; continue; fi
+            code=$(fetch_body "https://www.rega24.com/$l/projects" /tmp/seo.html)
+            if [ "$code" != "200" ]; then echo "FAIL /$l/projects -> HTTP $code"; fail=1; continue; fi
             html=$(cat /tmp/seo.html)
-            for needle in "rel=\"canonical\" href=\"https://www.rega24.com/$l/businesses\"" 'property="og:image"' 'name="twitter:card"' 'hrefLang="x-default"'; do
-              if grep -qF -- "$needle" <<<"$html"; then echo "ok   /$l/businesses has $needle"; else echo "FAIL /$l/businesses missing $needle"; fail=1; fi
+            for needle in "rel=\"canonical\" href=\"https://www.rega24.com/$l/projects\"" 'property="og:image"' 'name="twitter:card"' 'hrefLang="x-default"'; do
+              if grep -qF -- "$needle" <<<"$html"; then echo "ok   /$l/projects has $needle"; else echo "FAIL /$l/projects missing $needle"; fail=1; fi
             done
             sleep 0.3
           done

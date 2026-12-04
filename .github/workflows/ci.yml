@@ -3,6 +3,8 @@ name: CI
 on:
   workflow_dispatch:
   pull_request:
+  # Merge queue: the queue tests each PR on top of the latest main, so PRs no longer have to be updated by hand.
+  merge_group:
   push:
     branches: [main]
 
@@ -41,7 +43,7 @@ jobs:
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate system documentation links
         run: node scripts/validate-system-docs.mjs
       - uses: actions/setup-node@v4
@@ -105,7 +107,7 @@ jobs:
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -170,7 +172,7 @@ jobs:
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -231,7 +233,7 @@ jobs:
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22

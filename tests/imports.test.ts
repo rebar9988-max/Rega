@@ -36,3 +36,10 @@ test("auto datasets: every record carries an exact OpenStreetMap point (no neigh
     assert.match(r.point ?? "", /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/, r.key);
   }
 });
+
+test("chain branches sharing one website are not duplicates when their phones differ; a re-run still finds them", () => {
+  const a = { name: "Asiacell Shop Majidi Mall", phone: "+964 773 157 3030", website: "https://www.asiacell.com/" };
+  const b = { name: "Asiacell Shop Grand Majidi Erbil", phone: "+964 771 153 8855", website: "https://www.asiacell.com/" };
+  assert.equal(findDuplicate(b, [a]), null);
+  assert.ok(findDuplicate(a, [a, b]));
+});

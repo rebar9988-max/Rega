@@ -21,8 +21,8 @@ async function login(page: Page, email: string, password: string, next = "%2Fdr"
 }
 
 /**
- * The owner's five-step form. Steps 1-4 (basics, contact, location, hours) are passed here; the caller continues on
- * step 5 (photos and review). Next stores the progress as a draft on the server.
+ * The owner's three-step form. Step 1 (basics and contact) and step 2 (location and hours) are passed here; the caller
+ * continues on step 3 (photos, social links and review). Next stores the progress as a draft on the server.
  */
 async function fillOwnerSteps(page: Page, name: string, opts: { german?: boolean } = {}) {
   await page.goto("/dr/businesses/new");
@@ -35,8 +35,6 @@ async function fillOwnerSteps(page: Page, name: string, opts: { german?: boolean
   }
   await page.getByTestId("wizard-next").click();
   await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
-  await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
   await page.getByLabel("Straße und Hausnummer").fill("Oranienstraße 1");
   await page.locator('select[name="countryCode"]').selectOption("DE");
   await page.getByLabel("Stadt", { exact: true }).fill("Berlin");
@@ -44,10 +42,9 @@ async function fillOwnerSteps(page: Page, name: string, opts: { german?: boolean
   await page.getByTestId("find-location").click();
   await expect(page.getByTestId("geocode-hits")).toBeVisible();
   await page.getByTestId("confirm-location").check();
+  await expect(page.getByTestId("location-confirmed")).toBeVisible();
   await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-4")).toHaveAttribute("aria-current", "step");
-  await page.getByTestId("wizard-next").click();
-  await expect(page.getByTestId("wizard-step-5")).toHaveAttribute("aria-current", "step");
+  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
 }
 
 test.describe.configure({ mode: "serial" });
@@ -183,9 +180,7 @@ test("owner wizard: each step checks its fields, Back and the step dots keep wha
   await page.getByLabel("Name", { exact: true }).fill(name);
   await page.getByRole("combobox", { name: "Kategorie", exact: true }).selectOption({ label: "Recht" });
   await expect(page.getByTestId("draft-saved")).toBeVisible();
-  await page.getByTestId("wizard-next").click();
-  // Step 2 (contact): a WhatsApp number must be a real international number.
-  await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
+  // Contact is on step 1: a WhatsApp number must be a real international number.
   await page.getByTestId("whatsapp").fill("https://evil.example/x");
   await expect(page.getByTestId("whatsapp-hint")).toContainText("gültige Nummer");
   await page.getByTestId("wizard-next").click();
@@ -195,19 +190,18 @@ test("owner wizard: each step checks its fields, Back and the step dots keep wha
   await page.getByTestId("whatsapp").fill("0178 4228269");
   await expect(page.getByTestId("whatsapp-hint")).toContainText("+491784228269");
   await page.getByTestId("wizard-next").click();
-  // Step 3 (location): an unconfirmed map pin cannot advance.
-  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
+  // Step 2 (location and hours): an unconfirmed map pin cannot advance.
+  await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
   await page.getByLabel("Straße und Hausnummer").fill("Oranienstraße 1");
   await page.getByLabel("Stadt", { exact: true }).fill("Berlin");
   await page.getByTestId("wizard-next").click();
   await expect(page.getByTestId("step-error")).toBeVisible();
-  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
+  await expect(page.getByTestId("wizard-step-2")).toHaveAttribute("aria-current", "step");
   await page.getByTestId("find-location").click();
   await expect(page.getByTestId("geocode-hits")).toBeVisible();
   await page.getByTestId("confirm-location").check();
-  await page.getByTestId("wizard-next").click();
-  // Step 4 (hours): copy Monday to every day, close Sunday, add a second time.
-  await expect(page.getByTestId("wizard-step-4")).toHaveAttribute("aria-current", "step");
+  await expect(page.getByTestId("location-confirmed")).toBeVisible();
+  // Hours on the same step: copy Monday to every day, close Sunday, add a second time.
   await page.locator('[name="hoursMode"][value="custom"]').check();
   await page.getByTestId("hours-mon").fill("10:00–22:00");
   await page.getByTestId("hours-copy-monday").click();
@@ -217,12 +211,13 @@ test("owner wizard: each step checks its fields, Back and the step dots keep wha
   await page.getByTestId("hours-add-fri").click();
   await page.getByTestId("hours-fri").pressSequentially("23:00–02:00");
   await expect(page.getByTestId("hours-fri")).toHaveValue("10:00–22:00, 23:00–02:00");
+  await page.getByTestId("wizard-next").click();
+  await expect(page.getByTestId("wizard-step-3")).toHaveAttribute("aria-current", "step");
   // Back and the finished step dots keep everything typed.
   await page.getByTestId("wizard-back").click();
   await expect(page.getByLabel("Straße und Hausnummer")).toHaveValue("Oranienstraße 1");
   await page.getByTestId("wizard-step-1").getByRole("button").click();
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);
-  await page.getByTestId("wizard-next").click();
   await expect(page.getByTestId("whatsapp")).toHaveValue("0178 4228269");
   await page.getByTestId("save-draft").click();
   await expect(page.getByTestId("draft-saved")).toBeVisible();

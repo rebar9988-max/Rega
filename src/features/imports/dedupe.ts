@@ -20,11 +20,25 @@ export function normHost(s?: string | null): string {
   try { return new URL(s).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; }
 }
 
-/** The first existing business the record duplicates, or null. */
+const tokens = (s: string) => new Set(normName(s).split(" ").filter((w) => w.length >= 3));
+/** Share of common name words (0..1). */
+export function nameOverlap(a: string, b: string): number {
+  const x = tokens(a), y = tokens(b);
+  if (!x.size || !y.size) return 0;
+  let common = 0;
+  for (const w of x) if (y.has(w)) common++;
+  return common / Math.min(x.size, y.size);
+}
+
+/**
+ * The first existing business the record duplicates, or null. Same normalized name or same phone is a duplicate.
+ * The same website alone is not: branches of one chain (two Toyota showrooms, several telecom shops) share a website,
+ * so a website match counts only when the names also largely agree and the phone numbers do not differ.
+ */
 export function findDuplicate<T extends Comparable>(record: Comparable, existing: T[]): T | null {
   const name = normName(record.name), n = name.length >= 4 ? name : "", p = normPhone(record.phone), h = normHost(record.website);
   return existing.find((e) =>
     (n && (normName(e.name) === n || (e.nameCkb && normName(e.nameCkb) === n))) ||
     (p && normPhone(e.phone) === p) ||
-    (h && normHost(e.website) === h)) ?? null;
+    (h && normHost(e.website) === h && nameOverlap(record.name, e.name) >= 0.8 && !(p && normPhone(e.phone) && normPhone(e.phone) !== p))) ?? null;
 }

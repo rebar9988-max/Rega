@@ -25,7 +25,7 @@ const note = (ok, label, detail = "") => {
 const PAGES = [
   ["/offline.html", "ltr"],
   ["/ckb", "rtl"], ["/de", "ltr"], ["/en", "ltr"], ["/ar", "rtl"],
-  ["/de/businesses", "ltr"], ["/ckb/businesses", "rtl"], ["/de/services", "ltr"], ["/de/nearby", "ltr"], ["/ckb/nearby", "rtl"],
+  ["/de/projects", "ltr"], ["/ckb/projects", "rtl"], ["/de/services", "ltr"], ["/de/nearby", "ltr"], ["/ckb/nearby", "rtl"],
   ["/de/search?q=a", "ltr"], ["/de/ai", "ltr"], ["/de/for-business", "ltr"], ["/de/register", "ltr"], ["/de/login", "ltr"],
   ["/de/impressum", "ltr"], ["/de/privacy", "ltr"], ["/de/terms", "ltr"], ["/de/about", "ltr"],
 ];
@@ -230,7 +230,7 @@ async function checkSavedPageIsolated(page, vp) {
       note(facts.h1.length > 0, `${label}: page title`, facts.h1);
       note(/noindex/.test(facts.robots), `${label}: noindex`, facts.robots);
       note(facts.overflow <= 1, `${label}: no horizontal scroll (empty state)`, `${facts.overflow}px`);
-      note(/\/businesses$/.test(facts.browse), `${label}: empty state links to the directory`, facts.browse);
+      note(/\/projects$/.test(facts.browse), `${label}: empty state links to the directory (unified Projects & Services hub)`, facts.browse);
       note(facts.load >= 0 && facts.load < 8000, `${label}: page load under 8 s`, `${facts.load} ms`);
       const axe = await new AxeBuilder({ page }).include("main").analyze();
       const serious = axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => v.id);
@@ -334,9 +334,11 @@ try {
     const foreign = cities.filter((c) => FOREIGN_CITIES.some((f) => c.trim().startsWith(f)));
     note(cities.length > 1, `${vp} directory: city options present`, `${cities.length - 1} cities`);
     note(foreign.length === 0, `${vp} directory: Germany-only cities`, foreign.join(", "));
-    // /businesses itself shows no search bar or filters panel (owner decision); chips, results and sort stay.
+    // Owner decision 2026-12-04: /projects is the main directory; the old /businesses address redirects there permanently.
     await page.goto(`${BASE}/de/businesses`, { waitUntil: "domcontentloaded" });
-    note((await page.locator("#f-city-search").count()) === 0, `${vp} directory: /businesses has no search/filters panel`);
+    note(new URL(page.url()).pathname === "/de/projects", `${vp} directory: /businesses redirects to /projects`, page.url());
+    await page.goto(`${BASE}/de/projects`, { waitUntil: "domcontentloaded" });
+    note((await page.locator("#f-city-search").count()) === 1, `${vp} directory: /projects has one search/filters panel`);
 
     // A real business profile, reached from the directory (skipped honestly when nothing is published yet).
     // Results stream in after the filters (Suspense): wait for them instead of reading the first HTML chunk.

@@ -25,4 +25,6 @@ test("CI: runs on main are never cancelled by a newer push; pull requests still 
   const ci = read(".github/workflows/ci.yml");
   assert.match(ci, /group: ci-\$\{\{ github\.event_name == 'pull_request' && github\.ref \|\| github\.sha \}\}/);
   assert.match(ci, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
+  // The required `verify` check must also run for the merge queue, or queued PRs would wait forever.
+  assert.match(ci, /^  merge_group:$/m);
 });

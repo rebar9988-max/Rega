@@ -4,7 +4,7 @@
  * Admin create/edit form: business details, address and a confirmed map location. Everything is validated again
  * on the server (saveBusinessAction); this component only helps the admin fill it in correctly.
  *
- * Owners use five steps: basics, contact and social links, location, opening hours, then photos and review. All panels stay mounted.
+ * Owners use three steps: business and contact details, location and opening hours, then photos and review. All panels stay mounted.
  * Valid draft progress is saved through the existing server action; staff keep the single-page form.
  */
 import dynamic from "next/dynamic";
@@ -47,10 +47,11 @@ export type FormInitial = {
   transportTypes?: string[]; serviceAreas?: string[];
 };
 
-type Step = 1 | 2 | 3 | 4 | 5;
-const STEPS = [1, 2, 3, 4, 5] as const;
+type Step = 1 | 2 | 3;
+const STEPS = [1, 2, 3] as const;
+type Section = 1 | 2 | 3 | 4 | 5;
 /** Line icons for the step headings (24px, currentColor). */
-const STEP_ICONS: Record<Step, string> = {
+const STEP_ICONS: Record<Section, string> = {
   1: "M4 9h16l-1.5-5h-13zM5 9v11h14V9M9 20v-6h6v6",
   2: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z",
   3: "M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
@@ -58,7 +59,7 @@ const STEP_ICONS: Record<Step, string> = {
   5: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 16l-5-5-9 9",
 };
 /** A step heading: the red icon tile and title of the design; decorative icon, the legend text names the section. */
-function StepTitle({ step, children }: { step: Step; children: React.ReactNode }) {
+function StepTitle({ step, children }: { step: Section; children: React.ReactNode }) {
   return <span className="flex items-center gap-3">
     <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-brand-ink">
       <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={STEP_ICONS[step]} /></svg>
@@ -195,40 +196,47 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
   const cityCentre = cityMatch?.lat != null && cityMatch.lng != null ? { lat: cityMatch.lat, lng: cityMatch.lng } : null;
 
   const waResult = wa.trim() ? normalizeWhatsapp(wa, country) : null;
+  /** A city from the list, or a new name the server checks against the address search before adding it. */
+  const cityKnownOrNew = Boolean(cityMatch) || city.trim().length >= 2;
 
   /** What is missing on a step (convenience only: the server checks everything again). */
   function missingOn(n: number): string[] {
-    if (n === 1) return [...(name.trim().length < 2 ? ["name"] : []), ...(categoryId ? [] : ["categoryId"])];
-    if (n === 3) return [
-      ...(address.trim().length < 3 ? ["addressLine1"] : []), ...(cityMatch ? [] : ["city"]), ...(country ? [] : ["countryCode"]),
-      ...(coordsOk && confirmed ? [] : ["latitude"]),
+    if (n === 1) return [...(name.trim().length < 2 ? ["name"] : []), ...(categoryId ? [] : ["categoryId"]), ...contactInvalid(["website"])];
+    if (n === 2) return [
+      ...(address.trim().length < 3 ? ["addressLine1"] : []), ...(cityKnownOrNew ? [] : ["city"]), ...(country ? [] : ["countryCode"]),
+      ...(coordsOk && confirmed ? [] : ["latitude"]), ...hoursInvalid(),
     ];
-    if ((n === 2 || n === 4) && formRef.current) {
-      const data = new FormData(formRef.current);
-      const hours = parseOpeningHours(Object.fromEntries([
-        ...WEEK.map((day) => [day, String(data.get(`hours_${day}`) ?? "")] as const),
-        ["mode", String(data.get("hoursMode") ?? "custom")] as const,
-      ]));
-      const socialDomains: Record<string, string> = { instagramUrl: "instagram.com", snapchatUrl: "snapchat.com", facebookUrl: "facebook.com", tiktokUrl: "tiktok.com" };
-      const invalidUrls = ["website", ...Object.keys(socialDomains)].filter((key) => {
-        const field = formRef.current?.elements.namedItem(key);
-        if (!(field instanceof HTMLInputElement) || !field.value) return false;
-        if (!field.validity.valid) return true;
-        const domain = socialDomains[key];
-        if (!domain) return false;
-        try {
-          const url = new URL(field.value);
-          return url.protocol !== "https:" || !(url.hostname === domain || url.hostname.endsWith(`.${domain}`));
-        } catch { return true; }
-      });
-      if (n === 4) return hours.ok ? [] : hours.invalid.map((day) => day === "mode" ? "hoursMode" : `hours_${day}`);
-      return [...(waResult && !waResult.ok ? ["whatsapp"] : []), ...invalidUrls];
-    }
+    if (n === 3) return contactInvalid(["instagramUrl", "snapchatUrl", "facebookUrl", "tiktokUrl"]);
     return [];
+  }
+  /** Contact fields that are filled in but not valid: WhatsApp, website and the four social links (each optional). */
+  function contactInvalid(keys: string[]): string[] {
+    const socialDomains: Record<string, string> = { instagramUrl: "instagram.com", snapchatUrl: "snapchat.com", facebookUrl: "facebook.com", tiktokUrl: "tiktok.com" };
+    const invalidUrls = keys.filter((key) => {
+      const field = formRef.current?.elements.namedItem(key);
+      if (!(field instanceof HTMLInputElement) || !field.value) return false;
+      if (!field.validity.valid) return true;
+      const domain = socialDomains[key];
+      if (!domain) return false;
+      try {
+        const url = new URL(field.value);
+        return url.protocol !== "https:" || !(url.hostname === domain || url.hostname.endsWith(`.${domain}`));
+      } catch { return true; }
+    });
+    return [...(keys.includes("website") && waResult && !waResult.ok ? ["whatsapp"] : []), ...invalidUrls];
+  }
+  function hoursInvalid(): string[] {
+    if (!formRef.current) return [];
+    const data = new FormData(formRef.current);
+    const hours = parseOpeningHours(Object.fromEntries([
+      ...WEEK.map((day) => [day, String(data.get(`hours_${day}`) ?? "")] as const),
+      ["mode", String(data.get("hoursMode") ?? "custom")] as const,
+    ]));
+    return hours.ok ? [] : hours.invalid.map((day) => day === "mode" ? "hoursMode" : `hours_${day}`);
   }
 
   function goTo(n: Step) {
-    if (n === 5 && formRef.current) {
+    if (n === 3 && formRef.current) {
       const data = new FormData(formRef.current);
       setReviewImages([data.get("logoUrl"), data.get("coverUrl"), ...data.getAll("photoUrls")].filter((v): v is string => typeof v === "string" && v.startsWith("https://")));
       setReviewContact(["phone", "email", "whatsapp", "website", "instagramUrl", "snapchatUrl", "facebookUrl", "tiktokUrl"].map((key) => data.get(key)).filter((v): v is string => typeof v === "string" && Boolean(v)));
@@ -264,18 +272,38 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
     setPostalHit(null);
     lookedUp.current = `${result.countryCode || country}:${result.postalCode}`;
     place(result, "geocoded");
+    // Choosing an address from the search is the confirmation: the pin is set and confirmed in one tap.
+    setConfirmed(true);
     setDirtyAt(Date.now());
   }
-  async function pickMap(v: { lat: number; lng: number }) {
+  async function pickMap(v: { lat: number; lng: number }, fillAddress = false) {
     place(v, "manual");
+    // Tapping or dragging the pin to the entrance is the confirmation too.
+    setConfirmed(true);
     const version = ++reverseVersion.current;
     setReverseResults([]);
     try {
       const response = await fetch(`/api/v1/address?${new URLSearchParams({ lat: String(v.lat), lng: String(v.lng) })}`);
       if (!response.ok) return;
       const body = await response.json();
-      if (version === reverseVersion.current) setReverseResults(body.data);
+      if (version !== reverseVersion.current) return;
+      const [first] = body.data as AddressResult[];
+      if (fillAddress && first) { selectAddress({ ...first, lat: v.lat, lng: v.lng }); return; }
+      setReverseResults(body.data);
     } catch { /* Coordinates remain usable when reverse lookup is unavailable. */ }
+  }
+
+  /** The device's own position (GPS): sets and confirms the pin and fills in the nearest address while the fields are empty. */
+  const [gps, setGps] = useState<"idle" | "busy" | "denied">("idle");
+  function useMyLocation() {
+    if (!navigator.geolocation) return setGps("denied");
+    setGps("busy");
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      setGps("idle");
+      const v = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) };
+      const fill = !address.trim();
+      await pickMap(v, fill);
+    }, () => setGps("denied"), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
 
   function place(v: { lat: number; lng: number }, how: "geocoded" | "manual") {
@@ -310,7 +338,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
         data.set("draftRevision", String(dirtyAt));
         if (wizard && data.get("intent") === "submit") {
-          for (const n of [1, 2, 3, 4] as const) {
+          for (const n of [1, 2, 3] as const) {
             const missing = missingOn(n);
             if (missing.length) { goTo(n); setStepErrors(missing); return; }
           }
@@ -321,8 +349,8 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       {businessId && <input type="hidden" name="id" value={businessId} />}
       {wizard && (
         <nav aria-label={t("wizard.steps")}>
-          {/* Five numbered circles on one line, joined by a line that turns red behind finished steps; done steps show a check and can be reopened. Order follows dir (RTL mirrors). */}
-          <ol className="grid grid-cols-5" data-testid="wizard-steps">
+          {/* Three numbered circles on one line, joined by a line that turns red behind finished steps; done steps show a check and can be reopened. Order follows dir (RTL mirrors). */}
+          <ol className="grid grid-cols-3" data-testid="wizard-steps">
             {STEPS.map((n) => {
               const done = n < step;
               const dot = <>
@@ -333,7 +361,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
               </>;
               return (
                 <li key={n} aria-current={step === n ? "step" : undefined} data-testid={`wizard-step-${n}`}
-                  className={`relative flex min-w-0 flex-col items-center px-0.5 ${n < 5 ? `after:absolute after:top-[1.125rem] after:start-1/2 after:h-0.5 after:w-full ${done ? "after:bg-brand" : "after:bg-line"}` : ""}`}>
+                  className={`relative flex min-w-0 flex-col items-center px-0.5 ${n < 3 ? `after:absolute after:top-[1.125rem] after:start-1/2 after:h-0.5 after:w-full ${done ? "after:bg-brand" : "after:bg-line"}` : ""}`}>
                   {done && !saving && mediaBusy === 0
                     ? <button type="button" onClick={() => goTo(n)} className="flex flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-brand">{dot}</button>
                     : <div className="flex flex-col items-center">{dot}</div>}
@@ -428,7 +456,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </fieldset>
       </div>
 
-      <div hidden={!show(2)}>
+      <div hidden={!show(1)}>
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
         <legend className="px-1 text-base font-bold"><StepTitle step={2}>{t("sectionContact")}</StepTitle></legend>
         <p className="text-xs text-muted ">{t("publicContactHint")}</p>
@@ -454,10 +482,18 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       </div>
 
-      <div hidden={!show(3)} className="grid gap-8">
+      <div hidden={!show(2)} className="grid gap-8">
       <fieldset className="space-y-4 rounded-[var(--radius-card)] border border-line bg-surface p-5">
         <legend className="px-1 text-base font-bold"><StepTitle step={3}>{t("sectionLocation")}</StepTitle></legend>
-        <AddressSearch country={country} onSelect={selectAddress} />
+        <div className="grid gap-2">
+          <AddressSearch country={country} onSelect={selectAddress} />
+          <button type="button" onClick={useMyLocation} disabled={gps === "busy"} data-testid="use-my-location"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">
+            <svg viewBox="0 0 24 24" className="size-5 text-brand-text" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" /></svg>
+            {gps === "busy" ? t("finding") : t("useMyLocation")}
+          </button>
+          {gps === "denied" && <p role="alert" className="text-sm text-brand-text" data-testid="gps-denied">{t("gpsDenied")}</p>}
+        </div>
         <div className="grid gap-4  lg:grid-cols-4">
           <label className="flex flex-col gap-1 text-sm font-semibold lg:col-span-2">{t("address")}
             <input name="addressLine1" required minLength={3} maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} className={input} aria-invalid={bad("addressLine1")} />
@@ -516,19 +552,32 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
         <p className="text-sm text-muted">{t("pickerHint")}</p>
         {/* Mounted only while its step is on screen: a map created in a hidden box would have no size. */}
-        {show(3) && reverseResults.length > 0 && <div className="rounded-xl border border-line bg-surface p-3"><p className="text-sm">{t("useSuggestion")}</p>{reverseResults.map((result, i) => <button key={i} type="button" className="block min-h-11 w-full p-3 text-start text-sm hover:bg-brand-soft" onClick={() => selectAddress(result)}>{result.label}</button>)}</div>}
-        {show(3) && <LocationPicker value={value} focus={postalHit} fallbackCenter={cityCentre} onPick={pickMap} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
+        {show(2) && reverseResults.length > 0 && <div className="rounded-xl border border-line bg-surface p-3"><p className="text-sm">{t("useSuggestion")}</p>{reverseResults.map((result, i) => <button key={i} type="button" className="block min-h-11 w-full p-3 text-start text-sm hover:bg-brand-soft" onClick={() => selectAddress(result)}>{result.label}</button>)}</div>}
+        {show(2) && <LocationPicker value={value} focus={postalHit} fallbackCenter={cityCentre} onPick={pickMap} label={t("location")} unavailable={tm("unavailable")} dir={dir} />}
 
-        <div className="grid gap-4 ">
+        {coordsOk && confirmed && (
+          <p role="status" className="flex items-center gap-3 rounded-xl border border-[oklch(0.45_0.12_150)] bg-surface px-4 py-3 text-sm" data-testid="location-confirmed">
+            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-[oklch(0.45_0.12_150)] text-white">
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+            </span>
+            <span><span className="font-bold text-[oklch(0.4_0.12_150)]">{t("locationSet")}</span><br /><span className="text-muted">{t("locationSetHint")}</span></span>
+          </p>
+        )}
+        {/* Coordinates are filled in by the search and the map; typing them stays possible for people who have them. */}
+        <details className="rounded-xl border border-line" open={canPublish || (coordsGiven && !coordsOk)}>
+          <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">{t("advancedCoords")}</summary>
+          <div className="grid gap-4 border-t border-line p-3">
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("latitude")}
             <input name="latitude" inputMode="decimal" dir="ltr" value={lat} onChange={(e) => { setLat(e.target.value); setSource("manual"); setConfirmed(false); }} className={input} aria-invalid={(coordsGiven && !coordsOk) || bad("latitude")} data-testid="lat" />
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold">{t("longitude")}
             <input name="longitude" inputMode="decimal" dir="ltr" value={lng} onChange={(e) => { setLng(e.target.value); setSource("manual"); setConfirmed(false); }} className={input} aria-invalid={(coordsGiven && !coordsOk) || bad("longitude")} data-testid="lng" />
           </label>
-        </div>
         {coordsGiven && !coordsOk && <p role="alert" className="text-sm font-semibold text-brand-text" data-testid="coords-invalid">{t("coordsInvalid")}</p>}
+          </div>
+        </details>
         <input type="hidden" name="coordsSource" value={source} />
+        {/* Search, map and GPS tick this box for the owner; it stays in place so the layout never jumps. */}
         <label className="flex items-start gap-3 rounded-xl bg-surface-2 p-3 text-sm">
           <input type="checkbox" name="coordsConfirmed" value="1" checked={confirmed} disabled={!coordsOk} onChange={(e) => setConfirmed(e.target.checked)} className="mt-0.5 size-5 accent-brand-control" data-testid="confirm-location" />
           <span><span className="font-semibold">{t("confirm")}</span><br /><span className="text-muted">{t("confirmHint")}</span></span>
@@ -536,7 +585,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </fieldset>
       </div>
 
-      <div hidden={!show(4)} className="grid gap-8">
+      <div hidden={!show(2)} className="grid gap-8">
       <details open={canPublish || wizard || WEEK.some((day) => bad(`hours_${day}`))} className="rounded-[var(--radius-card)] border border-line bg-surface p-5"><summary className="cursor-pointer text-base font-bold"><StepTitle step={4}>{t("sectionHours")}</StepTitle></summary>
       <fieldset className="mt-3 space-y-4">
         <legend className="sr-only">{t("sectionHours")}</legend>
@@ -547,7 +596,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
 
       </div>
 
-      <div hidden={!show(2)} className="grid gap-8">
+      <div hidden={!show(3)} className="grid gap-8">
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="business-social-links">
         <legend className="px-1 text-base font-bold">{t("socialLinks")}</legend>
         <p className="text-sm text-muted">{t("socialLinksHint")}</p>
@@ -559,7 +608,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         ))}
       </fieldset>
       </div>
-      <div hidden={!show(5)} className="grid gap-8">
+      <div hidden={!show(3)} className="grid gap-8">
       <fieldset className="grid gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 ">
         <legend className="px-1 text-base font-bold"><StepTitle step={5}>{t("sectionMedia")}</StepTitle></legend>
         <BusinessImageField name="logoUrl" label={t("logo")} initial={initial.logoUrl ?? ""} businessId={businessId} storageReady={storageReady} invalid={bad("logoUrl")} onBusyChange={onMediaBusy} onValueChange={onMediaChange} />
@@ -568,7 +617,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
       </fieldset>
 
       </div>
-      <div hidden={!show(5)}>
+      <div hidden={!show(3)}>
       {wizard && (
         <section aria-labelledby="review-title" className="rounded-[var(--radius-card)] border border-line bg-surface p-5" data-testid="wizard-review">
           <h2 id="review-title" className="mb-3 text-base font-bold">{t("wizard.review")}</h2>
@@ -597,7 +646,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
               <button type="button" onClick={() => goTo((step - 1) as Step)} disabled={saving || mediaBusy > 0} data-testid="wizard-back" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 text-base font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">
                 <svg viewBox="0 0 24 24" className="rtl-flip size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>{t("wizard.back")}</button>
             ) : <span />}
-            {step < 5 ? (
+            {step < 3 ? (
               <button type="button" onClick={next} disabled={saving || mediaBusy > 0} data-testid="wizard-next" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 text-base font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("wizard.next")}
                 <svg viewBox="0 0 24 24" className="rtl-flip size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
             ) : <span />}
@@ -606,7 +655,7 @@ export function BusinessForm({ initial, categories, countries, cities, canPublis
         <button type="submit" name="intent" value={wizard && isDraft ? "draft" : "save"} disabled={saving || mediaBusy > 0 || (wizard && isDraft && name.trim().length < 2)} data-testid={wizard && isDraft ? "save-draft" : "save"} className="min-h-12 rounded-xl border border-line bg-surface px-6 text-sm font-bold hover:border-brand hover:text-brand-text disabled:opacity-60">{wizard && isDraft ? t("wizard.saveDraft") : t("save")}</button>
         {canPublish ? (
           <button type="submit" name="intent" value="publish" disabled={saving || mediaBusy > 0} className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("savePublish")}</button>
-        ) : (!wizard || step === 5) && (
+        ) : (!wizard || step === 3) && (
           <button type="submit" name="intent" value="submit" disabled={saving || mediaBusy > 0 || initial.status === "pending" || initial.status === "published"} data-testid="submit-review" className="min-h-12 rounded-xl bg-brand px-6 text-sm font-bold text-brand-ink hover:bg-brand-hover disabled:opacity-60">{t("submitReview")}</button>
         )}
       </div>
