@@ -21,11 +21,14 @@ export async function businessCategoryIds(keys: string[]): Promise<Map<string, s
  */
 export async function importRecord(r: ImportRecord, actor: { id: string }, categories: Map<string, string>, existing: Existing): Promise<RecordOutcome> {
   const dup = findDuplicate(r, existing);
-  if (dup) return { key: r.key, result: "duplicate", slug: dup.slug };
+  // A draft left by an earlier run (no exact point then) is completed in place, never duplicated.
+  const upgrade = dup && dup.status === "draft" && r.lat !== undefined && r.lng !== undefined ? dup : null;
+  if (dup && !upgrade) return { key: r.key, result: "duplicate", slug: dup.slug };
   const categoryId = categories.get(r.category);
   if (!categoryId) return { key: r.key, result: "invalid", detail: "category" };
   const point = r.lat !== undefined && r.lng !== undefined ? { lat: r.lat, lng: r.lng } : await geocodePlace(r.name, r.city, r.countryCode).catch(() => null);
   const form = businessFormSchema.safeParse({
+    ...(upgrade ? { id: upgrade.id } : {}),
     name: r.name, categoryId, phone: r.phone, email: r.email, website: r.website,
     addressLine1: r.address, city: r.city, countryCode: r.countryCode,
     ...(point ? { latitude: point.lat, longitude: point.lng, coordsSource: "geocoded", coordsConfirmed: "1" } : {}),
@@ -36,6 +39,6 @@ export async function importRecord(r: ImportRecord, actor: { id: string }, categ
   if (!form.success) return { key: r.key, result: "invalid", detail: form.error.issues.map((i) => i.path.join(".")).join(",") };
   const saved = await saveBusiness(form.data, actor, { canPublish: true, canCreateCity: true });
   if (!saved.ok) return { key: r.key, result: "invalid", detail: saved.error };
-  existing.push({ id: saved.id, slug: saved.slug, name: r.name, nameCkb: null, phone: r.phone ?? null, website: r.website ?? null });
+  if (!upgrade) existing.push({ id: saved.id, slug: saved.slug, name: r.name, nameCkb: null, phone: r.phone ?? null, website: r.website ?? null, status: saved.published ? "published" : "draft" });
   return { key: r.key, result: saved.published ? "published" : "draft", slug: saved.slug, detail: point ? undefined : "no-map-point" };
 }
