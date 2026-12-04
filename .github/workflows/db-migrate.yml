@@ -51,7 +51,7 @@ jobs:
           echo "::add-mask::$direct"
           echo "DIRECT_DATABASE_URL=$direct" >> "$GITHUB_ENV"
           if [ "$direct" != "$DIRECT_DATABASE_URL" ]; then echo "pooled host detected -> using the direct host for migrations"; else echo "direct host already configured"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # P0 isolation: REGA != R&L. Read-only; fails closed before any production-changing step below.
       - name: Project identity guard (REGA only)
         run: node scripts/project-identity-guard.mjs --project REGA --domain www.rega24.com --worker rega24
