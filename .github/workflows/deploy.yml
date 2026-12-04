@@ -104,7 +104,7 @@ jobs:
           count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$release_sha&status=completed" --jq '[.workflow_runs[] | select(.head_sha == "'"$release_sha"'" and .event == "push" and .conclusion == "success")] | length')"
           test "$count" -ge 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.scope.outputs.skip != 'true'
         with:
           node-version: 22
