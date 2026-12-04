@@ -25,7 +25,7 @@ const note = (ok, label, detail = "") => {
 const PAGES = [
   ["/offline.html", "ltr"],
   ["/ckb", "rtl"], ["/de", "ltr"], ["/en", "ltr"], ["/ar", "rtl"],
-  ["/de/businesses", "ltr"], ["/ckb/businesses", "rtl"], ["/de/services", "ltr"], ["/de/nearby", "ltr"], ["/ckb/nearby", "rtl"],
+  ["/de/projects", "ltr"], ["/ckb/projects", "rtl"], ["/de/services", "ltr"], ["/de/nearby", "ltr"], ["/ckb/nearby", "rtl"],
   ["/de/search?q=a", "ltr"], ["/de/ai", "ltr"], ["/de/for-business", "ltr"], ["/de/register", "ltr"], ["/de/login", "ltr"],
   ["/de/impressum", "ltr"], ["/de/privacy", "ltr"], ["/de/terms", "ltr"], ["/de/about", "ltr"],
 ];
@@ -334,9 +334,10 @@ try {
     const foreign = cities.filter((c) => FOREIGN_CITIES.some((f) => c.trim().startsWith(f)));
     note(cities.length > 1, `${vp} directory: city options present`, `${cities.length - 1} cities`);
     note(foreign.length === 0, `${vp} directory: Germany-only cities`, foreign.join(", "));
-    // Owner decision 2026-12-03: /businesses moved into the unified /projects hub, which has the one search + filters.
+    // Owner decision 2026-12-04: /projects is the main directory; the old /businesses address redirects there permanently.
     await page.goto(`${BASE}/de/businesses`, { waitUntil: "domcontentloaded" });
     note(new URL(page.url()).pathname === "/de/projects", `${vp} directory: /businesses redirects to /projects`, page.url());
+    await page.goto(`${BASE}/de/projects`, { waitUntil: "domcontentloaded" });
     note((await page.locator("#f-city-search").count()) === 1, `${vp} directory: /projects has one search/filters panel`);
 
     // A real business profile, reached from the directory (skipped honestly when nothing is published yet).
