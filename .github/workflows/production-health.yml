@@ -258,11 +258,11 @@ jobs:
           echo "info http://www /de -> $code (expected 301/308 to https, or 200 when Always-HTTPS is off)"
           # SEO head, sitemap, robots (with retry)
           for l in ckb de en; do
-            code=$(fetch_body "https://www.rega24.com/$l/businesses" /tmp/seo.html)
-            if [ "$code" != "200" ]; then echo "FAIL /$l/businesses -> HTTP $code"; fail=1; continue; fi
+            code=$(fetch_body "https://www.rega24.com/$l/projects" /tmp/seo.html)
+            if [ "$code" != "200" ]; then echo "FAIL /$l/projects -> HTTP $code"; fail=1; continue; fi
             html=$(cat /tmp/seo.html)
-            for needle in "rel=\"canonical\" href=\"https://www.rega24.com/$l/businesses\"" 'property="og:image"' 'name="twitter:card"' 'hrefLang="x-default"'; do
-              if grep -qF -- "$needle" <<<"$html"; then echo "ok   /$l/businesses has $needle"; else echo "FAIL /$l/businesses missing $needle"; fail=1; fi
+            for needle in "rel=\"canonical\" href=\"https://www.rega24.com/$l/projects\"" 'property="og:image"' 'name="twitter:card"' 'hrefLang="x-default"'; do
+              if grep -qF -- "$needle" <<<"$html"; then echo "ok   /$l/projects has $needle"; else echo "FAIL /$l/projects missing $needle"; fail=1; fi
             done
             sleep 0.3
           done
