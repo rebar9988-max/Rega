@@ -3,6 +3,8 @@ name: CI
 on:
   workflow_dispatch:
   pull_request:
+  # Merge queue: the queue tests each PR on top of the latest main, so PRs no longer have to be updated by hand.
+  merge_group:
   push:
     branches: [main]
 
