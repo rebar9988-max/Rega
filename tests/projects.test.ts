@@ -121,3 +121,15 @@ test("every trade service has an exact directory sub-category ready for imported
   assert.ok(!/\b(UPDATE|DELETE|DROP)\b/i.test(sql.split("\n").filter((l) => !l.startsWith("--")).join("\n")), "data file is additive only");
   assert.ok(readFileSync("prisma/seed.ts", "utf8").includes("SERVICE_SUBCATEGORIES"), "seed creates them");
 });
+
+test("the Projects & Services hub page text is translated in all 11 site languages (owner request 2026-12-04)", () => {
+  const en = projectCopy("en");
+  for (const l of LOCALES) {
+    if (l === "en") continue;
+    const c = projectCopy(l);
+    for (const k of ["title", "lead", "startProject", "myProjects", "myProjectsEmpty", "servicesTitle", "inspirationTitle", "notReady", "fPrivacy", "requestQuotes"] as const) {
+      assert.notEqual(c[k], en[k], `${l}.${k} falls back to English`);
+    }
+    assert.notEqual(c.statuses.active, en.statuses.active, `${l}.statuses falls back to English`);
+  }
+});
