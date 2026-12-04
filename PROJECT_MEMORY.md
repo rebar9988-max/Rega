@@ -1857,3 +1857,11 @@ The previous design displayed English lettering from the reference bitmap even a
 - Honest scoring: only Responsive and Accessibility are measured 100/100; the other eight areas are expert judgement and need owner approval and user testing.
 - Artifacts (private to owner): prototype "Rega24 Luxury Adaptive Glass V2", design system "Rega24 — Luxury Adaptive Glass 2026" (both updated to V2).
 - Production impact: none. No app code, database, API or deployment change. Next step: owner review; adoption in `src/` is a separate approved task.
+
+## 2026-12-04 — Design system V3 "Rega24 — Luxury Adaptive Liquid Glass 2026" (design only, no code change)
+- Owner feedback on V2: not yet approved; asked for lower header, smaller cards, no cut text, stronger transparent glass/3D/natural light, dark = light quality.
+- V3 measured vs V2: phone Home hero 443 → 264px, inner title band 178 → 160px, desktop header 70 → 58px, profile cover 230 → 168px, business card 148 → 119px; cut text 24 → 0 (same detector run on both builds).
+- Glass: fill 62% (strong 88%), top-start glint, three-depth shadows, inner thickness shade; cards lit from above (`card-top`, `card-hi`). Filter chips wrap (no off-screen labels). Quick actions in a floating glass dock.
+- Verified: 84 axe runs 0 WCAG 2.2 AA violations; 84/84 contrast pairs (42 light, 42 dark); 0 overflow; 1,904 targets ≥ 44px; 0 JS errors; 13 previews 0 violations.
+- Measured 100/100: cut text, dark = light, responsive, accessibility. The other eight areas are expert judgement (96–98) pending owner approval and user testing.
+- Artifacts renamed: prototype "Rega24 Luxury Adaptive Liquid Glass V3"; design system "Rega24 — Luxury Adaptive Liquid Glass 2026". Production impact: none.
