@@ -1865,3 +1865,10 @@ The previous design displayed English lettering from the reference bitmap even a
 - Verified: 84 axe runs 0 WCAG 2.2 AA violations; 84/84 contrast pairs (42 light, 42 dark); 0 overflow; 1,904 targets ≥ 44px; 0 JS errors; 13 previews 0 violations.
 - Measured 100/100: cut text, dark = light, responsive, accessibility. The other eight areas are expert judgement (96–98) pending owner approval and user testing.
 - Artifacts renamed: prototype "Rega24 Luxury Adaptive Liquid Glass V3"; design system "Rega24 — Luxury Adaptive Liquid Glass 2026". Production impact: none.
+
+## 2026-12-04 — Design system V4 "Rega24 — Calm Luxury 3D Liquid Glass 2026" (design only, no code change)
+- Owner did not approve V3; V4 brief: keep V3 layout, replace large red fields with pearl-white glass, red only for identity/primary buttons/active states, stronger glass and 3D depth, soft 3D buttons, calm Light and Dark.
+- Changes (artifacts only): pearl tokens `pearl-top`/`pearl-bottom`, page ground `#f4f2ef`, new `shadow-soft3d`, softer 3D `shadow-brand`; removed `hero-start`/`hero-end`/`glass-on-brand*` and `lg-glass-brand`; hero/bands/cover/account header are pearl glass panels; official wordmark chip used as supplied.
+- Measured (Playwright + axe-core 4.10.2, 84 states = 3 devices × 2 themes × 2 languages × 7 screens): 0 WCAG 2.2 AA violations, 84/84 contrast pairs pass, 0 overflow, 0 cut text, 1,904 targets ≥ 44px, 0 JS errors, 13 previews 0 violations. Red screen share (artwork excluded) V3 → V4: 20.6% → 2.4% light, 12.9% → 2.3% dark. Layout within ±2px of V3.
+- Scores: cut text, Dark = Light, responsive, accessibility measured 100; nine other areas are expert judgement (95–98) pending owner review and user testing.
+- Artifacts: prototype "Rega24 Calm Luxury 3D Liquid Glass V4"; design system "Rega24 — Calm Luxury 3D Liquid Glass 2026". Production, database, APIs: untouched. Next: owner review; implementation in `src/` only after explicit approval.
