@@ -11,7 +11,8 @@ import { FigmaIcon } from "@/components/home/FigmaIcon";
  */
 const ITEMS = [
   { href: "/", icon: "house", ns: "nav", key: "home" },
-  { href: "/businesses", icon: "building-2", ns: "nav", key: "businesses" },
+  // The unified Projects & Services hub (it replaced the separate Businesses tab); short label, full name for assistive tech.
+  { href: "/projects", icon: "briefcase-business", ns: "nav", key: "projects", shortKey: "projectsShort" },
   { href: "/search", icon: "search", ns: "common", key: "search" },
   { href: "/nearby", icon: "map-pin", ns: "nav", key: "nearby" },
   // The brand short form fits a tab in every language; the full localized name is the accessible label.
@@ -26,7 +27,9 @@ export function BottomNav() {
     <nav aria-label={tn("quick")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" data-testid="bottom-nav">
       <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
         {ITEMS.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+          // Business and category pages belong to the unified hub, so its tab stays highlighted there.
+          const active = item.href === "/" ? pathname === "/" : under(item.href) || (item.href === "/projects" && (under("/business") || under("/businesses")));
           return (
             <li key={item.href} className="min-w-0">
               {/* No prefetch: on every mobile page view the five tabs would each cost an uncached server render
@@ -39,6 +42,8 @@ export function BottomNav() {
                   : <FigmaIcon name={item.icon} className="size-[22px] shrink-0" />}
                 {"short" in item
                   ? <><span aria-hidden="true" dir="ltr" className="max-w-full truncate">{item.short}</span><span className="sr-only">{tn(item.key)}</span></>
+                  : "shortKey" in item
+                  ? <><span aria-hidden="true" className="max-w-full truncate">{tn(item.shortKey)}</span><span className="sr-only">{tn(item.key)}</span></>
                   : <span className="max-w-full truncate">{item.ns === "nav" ? tn(item.key) : tc(item.key)}</span>}
               </Link>
             </li>

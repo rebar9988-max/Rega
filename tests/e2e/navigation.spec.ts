@@ -29,19 +29,19 @@ test("skip link is the first focus stop and targets main", async ({ page }) => {
 });
 
 test("language switcher keeps the current page", async ({ page }) => {
-  await page.goto("/de/businesses");
+  await page.goto("/de/projects");
   // On inner pages the switcher lives in the menu sheet.
   const langMenu = await openLanguageMenu(page);
   await langMenu.getByRole("link", { name: "Türkçe" }).click();
-  await expect(page).toHaveURL(/\/tr\/businesses$/);
+  await expect(page).toHaveURL(/\/tr\/projects$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
 
 test("main navigation reaches every section", async ({ page, isMobile }) => {
   await page.goto("/de");
   const routes: [string, RegExp][] = isMobile
-    ? [["Unternehmen", /\/de\/businesses$/], ["Dienstleistungen", /\/de\/services$/], ["Standorte", /\/de\/locations$/], ["REGA-Assistent", /\/de\/ai$/]]
-    : [["Unternehmen", /\/de\/businesses$/], ["Dienstleistungen", /\/de\/services$/], ["In der Nähe", /\/de\/nearby$/], ["REGA-Assistent", /\/de\/ai$/]];
+    ? [["Projekte & Dienstleistungen", /\/de\/projects$/], ["Dienstleistungen", /\/de\/services$/], ["Standorte", /\/de\/locations$/], ["REGA-Assistent", /\/de\/ai$/]]
+    : [["Projekte & Dienstleistungen", /\/de\/projects$/], ["Dienstleistungen", /\/de\/services$/], ["In der Nähe", /\/de\/nearby$/], ["REGA-Assistent", /\/de\/ai$/]];
   for (const [name, url] of routes) {
     await page.getByRole("button", { name: "Menü" }).click();
     await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link", { name, exact: true }).click();
@@ -69,7 +69,7 @@ test("unknown pages return a real 404 inside the shell", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Seite nicht gefunden" })).toBeVisible();
   // The 404 offers search and the main sections.
   await expect(page.getByRole("main").getByRole("search").getByRole("searchbox")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "Unternehmen", exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Projekte & Dienstleistungen", exact: true })).toBeVisible();
   const biz = await page.goto("/de/businesses/does-not-exist");
   expect(biz?.status()).toBe(404);
 });
@@ -83,7 +83,7 @@ test("robots.txt and sitemap.xml are served", async ({ request }) => {
   expect(await listings.text()).toContain("/business/zagros-restaurant");
 });
 
-const MAIN_ROUTES = ["/ckb", "/ckb/businesses", "/ckb/services", "/ckb/locations", "/ckb/nearby", "/ckb/ai", "/ckb/about", "/ckb/login", "/ckb/contact"];
+const MAIN_ROUTES = ["/ckb", "/ckb/projects", "/ckb/services", "/ckb/locations", "/ckb/nearby", "/ckb/ai", "/ckb/about", "/ckb/login", "/ckb/contact"];
 
 test("footer is on the home page only: compact navigation there, none elsewhere; legal links in the menu on every page", async ({ page }) => {
   // Home: one compact footer, last on the page, with About, contact and the legal column.
@@ -189,7 +189,7 @@ test("mobile menu: contact is the last item, once; close button works; RTL", asy
   const menu = page.getByRole("dialog");
   await expect(menu).toBeVisible();
   const items = menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).getByRole("link");
-  await expect(items).toHaveText(["سەرەتا", "بازرگانییەکان", "خزمەتگوزارییەکان", "خزمەتگوزاریی پسپۆڕ", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "ڕێکخستنەکان", "چوونەژوورەوە", "پەیوەندی"]);
+  await expect(items).toHaveText(["سەرەتا", "پڕۆژە و خزمەتگوزاری", "خزمەتگوزارییەکان", "خزمەتگوزاریی پسپۆڕ", "شوێنەکان", "نزیک", "داواکاریی زیرەک", "یاریدەدەری REGA", "ڕێبەرەکان", "دەربارە", "بۆ بازرگانان", "ڕێکخستنەکان", "چوونەژوورەوە", "پەیوەندی"]);
   await expect(items.last()).toHaveAttribute("href", "/ckb/contact");
   await expect(menu.getByRole("link", { name: "پەیوەندی", exact: true })).toHaveCount(1);
   expect(await menu.getByRole("navigation", { name: "ناوبەری سەرەکی" }).evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");

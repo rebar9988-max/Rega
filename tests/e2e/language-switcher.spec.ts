@@ -34,12 +34,12 @@ test("Persian is a complete locale: rtl, lang, translated UI, no raw keys", asyn
   // Reference v2 hero (fa.json home.findTitle + findAccent): "find everything you need".
   await expect(page.getByRole("heading", { level: 1 })).toContainText("نیاز دارید");
   await expect(page.locator("body")).not.toContainText(/\b(nav|home|common|footer)\.[a-zA-Z]+\b/);
-  for (const p of ["/fa/businesses", "/fa/services", "/fa/locations", "/fa/search", "/fa/ai", "/fa/about", "/fa/login"]) {
+  for (const p of ["/fa/projects", "/fa/services", "/fa/locations", "/fa/search", "/fa/ai", "/fa/about", "/fa/login"]) {
     expect((await page.goto(p))?.status(), p).toBe(200);
   }
-  const html = await (await page.request.get("/fa/businesses")).text();
-  expect(html).toContain('rel="canonical" href="https://www.rega24.com/fa/businesses"');
-  expect(html).toMatch(/hrefLang="fa-IR" href="https:\/\/www\.rega24\.com\/fa\/businesses"/i);
+  const html = await (await page.request.get("/fa/projects")).text();
+  expect(html).toContain('rel="canonical" href="https://www.rega24.com/fa/projects"');
+  expect(html).toMatch(/hrefLang="fa-IR" href="https:\/\/www\.rega24\.com\/fa\/projects"/i);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -85,13 +85,13 @@ for (const [from, to] of MATRIX) {
 }
 
 test("switching the language keeps the page, the search text and the filters; only the language changes", async ({ page }) => {
-  await page.goto("/ckb/businesses?q=rest&country=DE&verified=1");
+  await page.goto("/ckb/projects?q=rest&country=DE&verified=1");
   await (await openLanguageMenu(page)).getByRole("link", { name: new RegExp(NATIVE.it) }).click();
-  await expect(page).toHaveURL(/\/it\/businesses\?q=rest&country=DE&verified=1$/);
+  await expect(page).toHaveURL(/\/it\/projects\?q=rest&country=DE&verified=1$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "it-IT");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await (await openLanguageMenu(page)).getByRole("link", { name: new RegExp(NATIVE.ar) }).click();
-  await expect(page).toHaveURL(/\/ar\/businesses\?q=rest&country=DE&verified=1$/);
+  await expect(page).toHaveURL(/\/ar\/projects\?q=rest&country=DE&verified=1$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
 

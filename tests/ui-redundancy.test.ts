@@ -15,9 +15,12 @@ test("business directory: chips are the only category control and the search for
   assert.equal(count(src, /role="search"/g), 1, "one search form");
 });
 
-test("/businesses hides the search bar and filters panel; city and category pages keep them (owner request 2026-11-15)", () => {
-  assert.match(read("src/app/[locale]/businesses/(list)/page.tsx"), /<BusinessIndex[^>]*\bhideSearchAndFilters\b/);
-  for (const p of ["src/app/[locale]/businesses/[slug]/page.tsx", "src/app/[locale]/city/[citySlug]/page.tsx", "src/app/[locale]/city/[citySlug]/[categorySlug]/page.tsx"]) {
+test("/businesses moves to the unified /projects hub, which shows the one search and filters panel (owner decision 2026-12-03)", () => {
+  const list = read("src/app/[locale]/businesses/(list)/page.tsx");
+  assert.doesNotMatch(list, /<BusinessIndex\b/, "the old list renders no second directory");
+  assert.match(list, /permanentRedirect\(`\/\$\{locale\}\/projects/);
+  assert.match(read("src/app/[locale]/projects/page.tsx"), /<BusinessIndex embedded\b/);
+  for (const p of ["src/app/[locale]/projects/page.tsx", "src/app/[locale]/businesses/[slug]/page.tsx", "src/app/[locale]/city/[citySlug]/page.tsx", "src/app/[locale]/city/[citySlug]/[categorySlug]/page.tsx"]) {
     assert.doesNotMatch(read(p), /hideSearchAndFilters/, p);
   }
   // Sort keeps working without the visible form: a hidden form with the same id carries the current query.

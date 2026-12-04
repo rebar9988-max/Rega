@@ -5,7 +5,7 @@ const get = (request: import("@playwright/test").APIRequestContext, host: string
   request.get(path, { headers: { host }, maxRedirects: 0 });
 
 test("canonical host (www) is served directly, never redirected to itself", async ({ request }) => {
-  for (const path of ["/ckb", "/de/businesses", "/robots.txt", "/sitemap.xml", "/api/v1/health"]) {
+  for (const path of ["/ckb", "/de/projects", "/robots.txt", "/sitemap.xml", "/api/v1/health"]) {
     const res = await get(request, "www.rega24.com", path);
     expect(res.status(), `${path} on www`).toBe(200);
     expect(res.headers()["location"]).toBeUndefined();

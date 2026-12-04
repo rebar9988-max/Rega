@@ -86,9 +86,9 @@ test("categories: seven names, the right language on public pages, deactivate hi
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByTestId("form-notice")).toHaveText("Gespeichert.");
 
-  await page.goto("/en/businesses");
+  await page.goto("/en/projects");
   await expect(page.getByTestId("category-navigation").getByRole("link", { name: new RegExp(`E2E Category ${stamp}`) })).toHaveCount(1);
-  await page.goto("/fa/businesses");
+  await page.goto("/fa/projects");
   await expect(page.getByTestId("category-navigation").getByRole("link", { name: new RegExp(`دسته آزمایشی ${stamp}`) })).toHaveCount(1);
   // Base categories have English names now (no German fallback on English pages).
   await page.goto("/en");
@@ -98,7 +98,7 @@ test("categories: seven names, the right language on public pages, deactivate hi
   await page.goto("/dr/categories");
   await page.getByRole("row", { name: new RegExp(`E2E Kategorie ${stamp}`) }).getByRole("button", { name: "Deaktivieren" }).click();
   await expect(page.getByRole("row", { name: new RegExp(`E2E Kategorie ${stamp}`) })).toContainText("Inaktiv");
-  await page.goto("/en/businesses");
+  await page.goto("/en/projects");
   await expect(page.getByTestId("category-navigation").getByRole("link", { name: new RegExp(`E2E Category ${stamp}`) })).toHaveCount(0);
 });
 
@@ -217,7 +217,7 @@ test("temporary closures, special hours and public holidays: validated, kept whe
 test("search: Arabic-keyboard spelling finds Kurdish names; words in any order; filters change results and totals", async ({ page, request }) => {
   const kaf = await (await request.get(`/api/v1/search?q=${encodeURIComponent("كوردستان")}&type=businesses`)).json();
   expect(kaf.data.businesses.map((b: { slug: string }) => b.slug)).toContain("kurdistan-rechtsberatung");
-  await page.goto(`/ckb/businesses?q=${encodeURIComponent("كوردستان")}`);
+  await page.goto(`/ckb/projects?q=${encodeURIComponent("كوردستان")}`);
   await expect(page.getByRole("link", { name: "ڕاوێژکاری یاسایی کوردستان" }).first()).toBeVisible();
 
   for (const q of ["rechtsberatung berlin", "berlin rechtsberatung"]) {
