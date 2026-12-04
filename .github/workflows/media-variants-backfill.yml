@@ -31,7 +31,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID || 'ee07860dbb8e61ff6915758785baf89a' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # P0 isolation: REGA != R&L. Read-only; fails closed before any production step below.
       - name: Project identity guard (REGA only)
         run: node scripts/project-identity-guard.mjs --project REGA --domain www.rega24.com --worker rega24

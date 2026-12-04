@@ -27,7 +27,7 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.creds.outputs.present == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - if: steps.creds.outputs.present == 'true'
         uses: actions/setup-node@v4
         with:
