@@ -1,0 +1,34 @@
+name: Apply verified imports
+
+# After every successful production deploy (and on demand), run the Worker's signed scheduler route until verified
+# import datasets have no pending records, printing per-record outcomes. Same route and signature as the Cron Trigger.
+on:
+  workflow_run:
+    workflows: ["Deploy to Cloudflare Workers"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-imports
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project identity guard (REGA only)
+        run: node scripts/project-identity-guard.mjs --project REGA --domain www.rega24.com
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the signed scheduler until imports are applied
+        env:
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+        run: node scripts/health/run-scheduler.mjs --max=25
