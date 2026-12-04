@@ -1848,3 +1848,12 @@ The previous design displayed English lettering from the reference bitmap even a
 - Verified on the prototype (Playwright + axe-core 4.10.2): 0 WCAG 2.2 AA violations in 84 runs (3 devices × 2 themes × 2 languages × 7 screens); 44/44 token contrast pairs AA; 0 horizontal overflow; 1,900 targets all ≥ 24px (compact chips 40px, small buttons 36px).
 - Limits: live www.rega24.com unreachable from the session (proxy), so "before" is a reconstruction from globals.css values, not a Production screenshot. Rubric scores for simplicity/modernity/UI-UX are design-review estimates, not user tests. Business entries in the prototype are labelled samples.
 - Next safe step: owner review; then an approved, scoped implementation PR that maps these tokens onto `globals.css` and `src/components/ui` without changing routes, data or APIs.
+
+## 2026-12-04 — Design system V2 "Luxury Adaptive Glass 2026" (design only, no code change)
+- Task: owner rejected V1 (82/100, glass 65/100); asked for prototype V2 with stronger identity and real liquid glass.
+- Root cause of V1 weakness: glass on a flat pearl ground read as white cards; red identity too muted.
+- V2: ruby hero/title bands (`hero-start #b8231a` → `hero-end #85070b`), official `rega24-banner-scene` art on Home, liquid glass (sheen→fill body, specular gradient rim, tinted glass on ruby, red aura), red gliding nav pill, motion tokens (`dur-slow`, `ease-glide`), all targets ≥ 44px.
+- Verified on the prototype (Playwright + axe-core 4.10.2): 84 runs, 0 WCAG 2.2 AA violations, 64/64 contrast pairs, 0 overflow, 1,904 targets ≥ 44px, 0 JS errors; 13 component previews 0 violations.
+- Honest scoring: only Responsive and Accessibility are measured 100/100; the other eight areas are expert judgement and need owner approval and user testing.
+- Artifacts (private to owner): prototype "Rega24 Luxury Adaptive Glass V2", design system "Rega24 — Luxury Adaptive Glass 2026" (both updated to V2).
+- Production impact: none. No app code, database, API or deployment change. Next step: owner review; adoption in `src/` is a separate approved task.
