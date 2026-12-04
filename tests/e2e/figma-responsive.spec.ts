@@ -56,7 +56,7 @@ test("editorial search submits real query and keeps city selector interactive", 
   const hero = page.locator(".rega-editorial-hero");
   await hero.locator('input[name="q"]').fill("Zagros");
   await hero.locator('button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/en\/businesses\?.*q=Zagros/);
+  await expect(page).toHaveURL(/\/en\/projects\?.*q=Zagros/);
   await expect(page.getByRole("heading", { name: /Zagros/i })).toBeVisible();
 });
 
@@ -66,7 +66,7 @@ test("reference v2: category shortcuts, business tabs and the Rega24Travel banne
   const cards = hero.locator("[data-testid^='banner-card-']");
   await expect(cards).toHaveCount(5);
   for (const href of await cards.evaluateAll((els) => els.map((el) => el.getAttribute("href")))) {
-    expect(href).toMatch(/^\/en\/(businesses|services)(\/[a-z0-9-]+)?$/);
+    expect(href).toMatch(/^\/en\/(businesses|services|projects)(\/[a-z0-9-]+)?$/);
   }
   await hero.locator("[data-testid='banner-card-food']").click();
   await expect(page).toHaveURL(/\/en\/businesses(\/[a-z0-9-]+)?$/);

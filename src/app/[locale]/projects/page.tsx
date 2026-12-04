@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageSchema } from "@/components/ui/PageSchema";
 import { Link } from "@/i18n/routing";
 import { isLocale, type Locale } from "@/config/locales";
 import { sectionEnabled } from "@/config/sections";
 import { pageMetadata } from "@/lib/seo";
 import { currentAccount } from "@/lib/auth-helpers";
 import { log } from "@/lib/logger";
+import { BusinessIndex } from "@/features/listings/BusinessIndex";
 import { SERVICE_GROUPS } from "@/features/projects/config";
 import { ServiceGroupIconSvg } from "@/features/projects/service-ui";
 import { projectCopy } from "@/features/projects/i18n";
@@ -14,13 +16,14 @@ import { listMyProjects, listPublishedInspiration, type InspirationRow, type Pro
 import { projectsDb } from "@/features/projects/server";
 
 const PATH = "/projects";
-type Props = { params: Promise<{ locale: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale) || !sectionEnabled("projects")) return {};
   const t = projectCopy(locale);
-  return pageMetadata({ locale, path: PATH, title: t.title, description: t.lead });
+  const tn = await getTranslations({ locale, namespace: "nav" });
+  return pageMetadata({ locale, path: PATH, title: tn("projects"), description: t.lead });
 }
 
 const btn = "inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-bold text-brand-ink hover:bg-brand-hover";
@@ -30,12 +33,19 @@ function inspirationTitle(row: InspirationRow, locale: Locale) {
   return (locale === "ckb" ? row.titleCkb : locale === "de" ? row.titleDe : row.titleEn) ?? row.titleEn ?? row.titleDe ?? row.titleCkb ?? "";
 }
 
-export default async function ProjectsPage({ params }: Props) {
+/**
+ * The unified Projects & Services hub (owner decision 2026-12-03): starting a project, choosing a service and the whole
+ * business directory (search, categories, filters, sort, pagination) live on this one page; /businesses redirects here.
+ */
+export default async function ProjectsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!isLocale(locale) || !sectionEnabled("projects")) notFound();
   setRequestLocale(locale);
   const t = projectCopy(locale);
   const tn = await getTranslations("nav");
+  const tAll = await getTranslations();
+  const sp = await searchParams;
+  const title = tn("projects");
   const user = await currentAccount().catch(() => null);
   const db = await projectsDb();
   let mine: ProjectRow[] = [];
@@ -51,10 +61,17 @@ export default async function ProjectsPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader title={t.title} subtitle={t.lead} crumbs={[{ label: tn("home"), href: "/" }, { label: t.title }]} />
+      <PageSchema type="CollectionPage" name={title} path={PATH} crumbs={[{ name: tn("home"), path: "" }, { name: title, path: PATH }]} />
+      <PageHeader title={title} subtitle={t.lead} crumbs={[{ label: tn("home"), href: "/" }, { label: title }]} />
       <div className="container-page grid gap-5 pb-10">
         {!db && <p role="status" className={`${glass} p-4 text-sm text-muted`}>{t.notReady}</p>}
         <div><Link href={newHref} className={btn}>{t.startProject}</Link></div>
+
+        {/* The business directory, merged in from the former «Businesses» section: one search, one category control. */}
+        <section aria-labelledby="directory" data-testid="projects-directory" className="min-w-0">
+          <h2 id="directory" className="mb-2 text-lg font-extrabold text-ink">{tAll("businesses.title")}</h2>
+          <BusinessIndex embedded pathname={PATH} searchParams={sp} title={tAll("businesses.title")} crumbs={[{ label: tn("home"), href: "/" }, { label: title }]} />
+        </section>
 
         <section aria-labelledby="my-projects">
           <h2 id="my-projects" className="mb-2 text-lg font-extrabold text-ink">{t.myProjects}</h2>

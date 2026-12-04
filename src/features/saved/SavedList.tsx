@@ -55,7 +55,7 @@ export function SavedList({ locale, pageLang, labels }: { locale: Locale; pageLa
       <div className="rounded-[var(--radius-card)] border border-line bg-surface p-6 text-center shadow-card" data-testid="saved-empty">
         <FigmaIcon name="bookmark" className="mx-auto size-8 text-brand-text" />
         <p className="mt-3 text-muted">{labels.empty}</p>
-        <Link href="/businesses" className={buttonClass("primary", "mt-4 min-h-11 px-5")}>{labels.browse}</Link>
+        <Link href="/projects" className={buttonClass("primary", "mt-4 min-h-11 px-5")}>{labels.browse}</Link>
       </div>
     );
   }

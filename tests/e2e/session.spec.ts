@@ -55,7 +55,7 @@ test("refresh and navigation across pages and languages keep the visitor signed 
   await page.reload();
   await expect(page).toHaveURL(/\/de\/account$/);
   await expect(page.getByText(EMPLOYEE.email)).toBeVisible();
-  for (const path of ["/de/businesses", "/en", "/ckb/search", "/en/account", "/ckb/account", "/de/account"]) {
+  for (const path of ["/de/projects", "/en", "/ckb/search", "/en/account", "/ckb/account", "/de/account"]) {
     await page.goto(path);
     expect((await (await page.request.get("/api/auth/session")).json())?.user?.email, `signed in on ${path}`).toBe(EMPLOYEE.email);
   }

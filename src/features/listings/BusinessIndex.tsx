@@ -32,13 +32,15 @@ export type BusinessIndexProps = {
   categoryBase?: string;
   /** Owner request 2026-11-15: hides the search bar and the filters panel (only /businesses). Chips, results, count, sort and pagination stay. */
   hideSearchAndFilters?: boolean;
+  /** Rendered inside another page (the unified Projects & Services hub): no page header, schema or own container. */
+  embedded?: boolean;
 };
 
 /**
- * The business list used by /businesses, /businesses/[category], /city/[city] and /city/[city]/[category]: one component,
+ * The business list used by /projects (the unified hub, embedded), /businesses/[category], /city/[city] and /city/[city]/[category]: one component,
  * so filters, counts, empty states and pagination behave identically everywhere.
  */
-export async function BusinessIndex({ pathname, searchParams, title, crumbs, fixed, subtitle, categoryBase, hideSearchAndFilters = false }: BusinessIndexProps) {
+export async function BusinessIndex({ pathname, searchParams, title, crumbs, fixed, subtitle, categoryBase, hideSearchAndFilters = false, embedded = false }: BusinessIndexProps) {
   const parsed = parseParams(businessShape, searchParams);
   const query: BusinessQuery = { ...parsed, ...(fixed?.category ? { category: fixed.category } : {}), ...(fixed?.city ? { city: fixed.city } : {}) };
   const t = await getTranslations();
@@ -61,9 +63,9 @@ export async function BusinessIndex({ pathname, searchParams, title, crumbs, fix
 
   return (
     <>
-      <PageSchema type="CollectionPage" name={title} path={pathname} crumbs={crumbs.map((c) => ({ name: String(c.label), path: c.href ?? pathname }))} />
-      <PageHeader title={title} subtitle={subtitle ?? t("businesses.lead")} crumbs={crumbs} />
-      <div className="container-page">
+      {!embedded && <PageSchema type="CollectionPage" name={title} path={pathname} crumbs={crumbs.map((c) => ({ name: String(c.label), path: c.href ?? pathname }))} />}
+      {!embedded && <PageHeader title={title} subtitle={subtitle ?? t("businesses.lead")} crumbs={crumbs} />}
+      <div className={embedded ? "min-w-0" : "container-page"}>
         <CategoryNavigation base={categoryBase} categoryId={fixed?.category ?? query.category} showCounts={!Boolean(query.q || query.city || query.country || fixed?.city)} />
         {hideSearchAndFilters ? (
           /* No visible search/filters: a hidden form keeps the sort control working and preserves the current query. */
@@ -124,7 +126,7 @@ export async function BusinessIndex({ pathname, searchParams, title, crumbs, fix
           <div className="min-w-0">
             {/* Streamed results: filters render instantly, the list shows a skeleton while the query runs. */}
             <Suspense key={JSON.stringify(query)} fallback={<ResultsSkeleton />}>
-              <Results query={query} pathname={pathname} fixed={fixed} heading={title} formId={formId} />
+              <Results query={query} pathname={pathname} fixed={fixed} heading={embedded ? undefined : title} formId={formId} />
             </Suspense>
           </div>
         </div>
@@ -142,7 +144,7 @@ function ResultsSkeleton() {
   );
 }
 
-async function Results({ query, pathname, fixed, heading, formId }: { query: BusinessQuery; pathname: string; fixed?: BusinessIndexProps["fixed"]; heading: string; formId: string }) {
+async function Results({ query, pathname, fixed, heading, formId }: { query: BusinessQuery; pathname: string; fixed?: BusinessIndexProps["fixed"]; heading?: string; formId: string }) {
   const result = await listBusinesses(query);
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
@@ -151,7 +153,7 @@ async function Results({ query, pathname, fixed, heading, formId }: { query: Bus
   return (
     <>
       {/* Keeps the heading order h1 -> h2 -> h3 (card titles) for screen readers. */}
-      <h2 className="sr-only">{heading}</h2>
+      {heading && <h2 className="sr-only">{heading}</h2>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="text-sm font-semibold text-ink">{t("search.resultCount", { count: formatNumber(result.total, locale) })}</p>
         <div className="flex items-center gap-2">
