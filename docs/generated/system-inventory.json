@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:12:40.842Z",
+  "generatedAt": "2026-12-04T08:00:34.917Z",
   "package": {
     "name": "rega-platform",
     "version": "0.1.0",
@@ -36,6 +36,7 @@
   ],
   "workflows": [
     "ai-python-deploy.yml",
+    "apply-imports.yml",
     "branch-cleanup.yml",
     "ci.yml",
     "cloudflare-diagnostics.yml",

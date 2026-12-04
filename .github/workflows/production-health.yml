@@ -165,7 +165,9 @@ jobs:
           }
           check /ckb 200 'dir="rtl"'
           check /de 200 'lang="de'
-          check /de/businesses 200 '<h1'
+          # #253 (2026-12-04): the directory lives in the Projects & Services hub; /businesses redirects permanently there.
+          check /de/projects 200 '<h1'
+          check /de/businesses 308
           check /de/services 200 '<h1'
           check /de/locations 200 '<h1'
           check /de/search 200 '<form'
@@ -243,7 +245,7 @@ jobs:
             sleep 0.3
           done
           # www is served directly (no redirect to itself or to the apex); "/" only does the locale redirect to /ckb
-          for p in /de /ckb /en /de/businesses /robots.txt /sitemap.xml; do
+          for p in /de /ckb /en /de/projects /robots.txt /sitemap.xml; do
             expect "www $p" "$(hop "https://www.rega24.com$p" | sed 's/ $//')" "200"
             sleep 0.3
           done
