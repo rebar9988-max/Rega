@@ -31,4 +31,8 @@ jobs:
       - name: Run the signed scheduler until imports are applied
         env:
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-        run: node scripts/health/run-scheduler.mjs --max=25
+        # AUTH_SECRET lives in Cloudflare; when it is not also a GitHub secret this step is skipped (the Worker's own
+        # 15-minute Cron Trigger applies the same datasets), instead of failing red.
+        run: |
+          if [ -z "$AUTH_SECRET" ]; then echo "::notice::AUTH_SECRET is not a GitHub secret; the Worker cron applies imports every 15 minutes."; exit 0; fi
+          node scripts/health/run-scheduler.mjs --max=25
