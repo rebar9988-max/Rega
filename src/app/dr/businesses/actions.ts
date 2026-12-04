@@ -12,7 +12,7 @@ import { requirePermission } from "@/lib/auth-helpers";
 import { writeAudit } from "@/lib/audit";
 import { can, type Permission } from "@/lib/rbac";
 import { businessFormSchema, saveBusiness } from "@/lib/business-admin";
-import { geocodeAddress, lookupPostalCode, type GeocodeOutcome, type PostalOutcome } from "@/lib/geocoder";
+import { geocodeAddress, geocodeCity, lookupPostalCode, type GeocodeOutcome, type PostalOutcome } from "@/lib/geocoder";
 import { addCreatorAsMember, assertBusinessAccess } from "@/lib/business-access";
 import { reindexBusinessTree } from "@/lib/search-index";
 import { getTranslations } from "next-intl/server";
@@ -163,7 +163,12 @@ export async function saveBusinessAction(_prev: BusinessFormState, formData: For
   const canPublish = can(user.role, "business.publish");
   // An address must be confirmed before a listing goes to moderation.
   if (input.intent === "submit" && !(await hasConfirmedEmail(user))) return { error: "unverified" };
-  const result = await saveBusiness(input, user, { canPublish, canCreateCity: canPublish });
+  let result = await saveBusiness(input, user, { canPublish, canCreateCity: canPublish });
+  // An owner may add a city that is not in the list yet only when the address search finds it in that country:
+  // a real place, never an invented name (staff add cities freely).
+  if (!result.ok && result.error === "city_unknown" && !canPublish && input.city && input.countryCode && await geocodeCity(input.city, input.countryCode)) {
+    result = await saveBusiness(input, user, { canPublish, canCreateCity: true });
+  }
   if (!result.ok) return { error: result.error, ...(result.error === "city_unknown" ? { fields: ["city"] } : {}) };
   if (result.created || !input.id) await addCreatorAsMember(user, result.id);
   if (result.submittedNow) {

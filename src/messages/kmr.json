@@ -735,9 +735,9 @@
     "mediaInvalid": "Yek ji wêneyan nehat qebûlkirin. Bi bişkoka barkirinê dîsa bar bike.",
     "wizard": {
       "steps": "Gavên tomarkirinê",
-      "step1": "Bingehîn",
-      "step2": "Têkilî",
-      "step3": "Cih",
+      "step1": "Agahiyên bingehîn",
+      "step2": "Cih û demên xebatê",
+      "step3": "Wêne û weşandin",
       "next": "Pêş",
       "back": "Paş",
       "saveDraft": "Reşnivîsê tomar bike",
@@ -774,7 +774,13 @@
     "facebook": "Facebook",
     "tiktok": "TikTok",
     "hoursCopyMonday": "Duşemê ji bo hemû rojan kopî bike",
-    "hoursAddSecond": "Demeke duyem lê zêde bike"
+    "hoursAddSecond": "Demeke duyem lê zêde bike",
+    "useMyLocation": "Cihê min ê niha (GPS)",
+    "gpsDenied": "Cihê te nehat dîtin. Destûra cihê bide an li navnîşanê bigere.",
+    "locationSet": "Cih bi serkeftî hate destnîşankirin",
+    "locationSetHint": "Ev navnîşan li ser nexşeyê hatiye destnîşankirin.",
+    "locationChange": "Cih biguherîne",
+    "advancedCoords": "Pêşketî: koordînat"
   },
   "contact": {
     "title": "Têkilî",
