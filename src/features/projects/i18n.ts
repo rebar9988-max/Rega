@@ -1,8 +1,9 @@
 /**
- * Copy for Projects & Services (/projects). Sorani (default), English and German are complete here; every other site
- * language falls back to English until its own translation is added (Locale -> PROJECT_COPY entry).
+ * Copy for Projects & Services (/projects). Sorani (default), English and German are complete here; the other eight
+ * site languages take their page text from i18n-page.ts and their service labels from SERVICE_LABELS below.
  */
 import type { Locale } from "@/config/locales";
+import { PAGE_TEXT } from "./i18n-page";
 import type { ProjectStatus, ServiceGroupKey, ServiceKey } from "./config";
 
 export type ProjectCopy = {
@@ -80,7 +81,7 @@ const ckb: ProjectCopy = {
   searchServices: "گەڕان بە خزمەتگوزارییەکان…", noServiceMatch: "هیچ خزمەتگوزارییەکی گونجاو نییە.",
 };
 
-/** Service and group names for the languages whose full page copy still falls back to English: the service picker, the
+/** Service and group names for the eight languages without a full copy object here (their page text is in i18n-page.ts): the service picker, the
  * group cards and admin filters show in all 11 site languages. */
 type ServiceLabels = Pick<ProjectCopy, "groups" | "services" | "searchServices" | "noServiceMatch">;
 const SERVICE_LABELS: Partial<Record<Locale, ServiceLabels>> = {
@@ -115,7 +116,7 @@ export function projectCopy(locale: Locale): ProjectCopy {
   const full = COPY[locale];
   if (full) return full;
   const labels = SERVICE_LABELS[locale];
-  return labels ? { ...en, ...labels } : en;
+  return { ...en, ...PAGE_TEXT[locale], ...labels };
 }
 export const SERVICE_ORDER = SERVICE_KEYS_ORDER;
 
