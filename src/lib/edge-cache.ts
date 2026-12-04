@@ -87,7 +87,7 @@ export function edgeCacheKey(request: Request, version = ""): string | null {
   const url = new URL(request.url);
   if (BYPASS_PATH.test(url.pathname)) return null;
   // Business-bearing views must reflect moderation on the next request, in every edge location.
-  if (/^\/[a-z]{2,3}(?:\/(?:businesses|business|city|search|services|locations|nearby|offers)(?:\/|$)|\/?$)/.test(url.pathname)
+  if (/^\/[a-z]{2,3}(?:\/(?:businesses|business|projects|city|search|services|locations|nearby|offers)(?:\/|$)|\/?$)/.test(url.pathname)
     || /^\/sitemaps?(?:\/|\.)/.test(url.pathname)) return null;
   if (request.headers.has("authorization")) return null;
   if (PERSONAL_COOKIE.test(request.headers.get("cookie") ?? "")) return null;

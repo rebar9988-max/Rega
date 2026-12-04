@@ -1,21 +1,21 @@
 import { expect, test } from "./fixtures";
 
 test("business list shows published demo businesses and filters by text", async ({ page }) => {
-  await page.goto("/de/businesses");
+  await page.goto("/de/projects");
   await expect(page.getByRole("link", { name: "Zagros Restaurant" })).toBeVisible();
-  // /businesses has no own search bar (owner request 2026-11-15); a text query in the URL still filters.
-  await page.goto("/de/businesses?q=rechtsberatung");
+  // /projects is the unified hub (owner decision 2026-12-03): its directory filters by the URL text query.
+  await page.goto("/de/projects?q=rechtsberatung");
   await expect(page.getByRole("link", { name: "Kurdistan Rechtsberatung" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Zagros Restaurant" })).toHaveCount(0);
 });
 
 test("empty result shows a helpful empty state", async ({ page }) => {
-  await page.goto("/de/businesses?q=zzzzzzzz");
-  await expect(page.getByRole("status")).toContainText("Keine Ergebnisse");
+  await page.goto("/de/projects?q=zzzzzzzz");
+  await expect(page.getByTestId("projects-directory").getByText("Keine Ergebnisse").first()).toBeVisible();
 });
 
 test("invalid query params never crash the page", async ({ page }) => {
-  const res = await page.goto("/de/businesses?page=-5&sort=evil&category[]=x&verified=maybe");
+  const res = await page.goto("/de/projects?page=-5&sort=evil&category[]=x&verified=maybe");
   expect(res?.status()).toBe(200);
 });
 
@@ -97,7 +97,7 @@ test("home search form: what + where (city) navigate to filtered businesses", as
   await form.getByRole("button", { name: /^Wo\? Stadt/ }).click();
   await page.getByRole("dialog").getByRole("listbox").getByRole("option", { name: /^Berlin/ }).click();
   await form.getByRole("button", { name: "Suche" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === "/de/businesses" && url.searchParams.get("q") === "rechtsberatung" && Boolean(url.searchParams.get("city")));
+  await expect(page).toHaveURL((url) => url.pathname === "/de/projects" && url.searchParams.get("q") === "rechtsberatung" && Boolean(url.searchParams.get("city")));
   await expect(page.getByRole("link", { name: "Kurdistan Rechtsberatung" }).first()).toBeVisible();
 });
 
@@ -117,7 +117,7 @@ test("draft businesses are never public", async ({ request }) => {
 });
 
 test("directory: sort applies on change and keeps the other filters", async ({ page }) => {
-  for (const path of ["/de/businesses?q=e", "/de/businesses/legal?q=e"]) {
+  for (const path of ["/de/projects?q=e", "/de/businesses/legal?q=e"]) {
     await page.goto(path);
     await page.getByLabel("Sortieren nach").selectOption("name");
     await expect(page).toHaveURL((url) => url.searchParams.get("sort") === "name" && url.searchParams.get("q") === "e");
@@ -126,11 +126,11 @@ test("directory: sort applies on change and keeps the other filters", async ({ p
 });
 
 test("no redundant controls: one search, one category control, one submit per directory; categories once on home", async ({ page }) => {
-  for (const path of ["/de/businesses", "/ckb/businesses", "/de/businesses/legal"]) {
+  for (const path of ["/de/projects", "/ckb/projects", "/de/businesses/legal"]) {
     await page.goto(path);
     const main = page.getByRole("main");
-    // /businesses: no search bar or filters panel at all (owner request 2026-11-15); category pages keep exactly one.
-    const n = path.endsWith("/legal") ? 1 : 0;
+    // The unified /projects hub and category pages: exactly one search, one submit, one filters panel.
+    const n = 1;
     await expect(main.locator("form[role=search]")).toHaveCount(n);
     await expect(main.locator('button[type=submit], input[type=submit]')).toHaveCount(n);
     await expect(main.locator("#dir-filters-title")).toHaveCount(n);

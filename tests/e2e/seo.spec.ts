@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const HOST = "https://www.rega24.com";
 const LOCALES = ["ckb", "kmr", "de", "en", "ar", "fa", "tr", "fr", "sv", "nl", "it"];
-const PAGES = ["", "/businesses", "/services", "/locations", "/ai", "/about"];
+const PAGES = ["", "/projects", "/services", "/locations", "/ai", "/about"];
 
 for (const locale of LOCALES) {
   for (const path of PAGES) {
@@ -54,7 +54,7 @@ test("search is noindex; sitemap lists every locale with hreflang alternates", a
   expect(index).toContain(`${HOST}/sitemaps/pages.xml`);
   expect(index).toMatch(/\/sitemaps\/businesses-1\.xml/);
   const xml = await (await request.get("/sitemaps/pages.xml")).text();
-  for (const l of LOCALES) expect(xml).toContain(`<loc>${HOST}/${l}/businesses</loc>`);
+  for (const l of LOCALES) expect(xml).toContain(`<loc>${HOST}/${l}/projects</loc>`);
   for (const path of ["/impressum", "/privacy", "/terms", "/report", "/register", "/for-business", "/businesses/legal", "/city/berlin"]) expect(xml, path).toContain(`<loc>${HOST}/de${path}</loc>`);
   expect(xml, "guides").toContain(`<loc>${HOST}/de/guides</loc>`);
   for (const section of ["jobs", "events"]) expect(xml, section).not.toContain(`<loc>${HOST}/de/${section}</loc>`); // approved hidden/removed sections stay out of public discovery
@@ -80,7 +80,7 @@ test("manifest identity is preserved; About uses approved global Rega24 copy", a
 
 test("crawlable internal links: home footer reaches About; header reaches all sections", async ({ page }) => {
   await page.goto("/de");
-  for (const href of ["/de/businesses", "/de/services", "/de/locations", "/de/ai", "/de/about"]) {
+  for (const href of ["/de/projects", "/de/services", "/de/locations", "/de/ai", "/de/about"]) {
     await expect(page.locator(`a[href="${href}"]`).first()).toBeAttached();
   }
 });

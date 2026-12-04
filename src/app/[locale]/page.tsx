@@ -126,12 +126,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   // Banner shortcuts of the owner's reference. Each one points at a route that already exists; a category that is
   // not seeded falls back to the full directory, so the banner never links into a 404.
-  const catHref = (slug: string) => (categories.some((c) => c.slug === slug) ? `/businesses/${slug}` : "/businesses");
+  const catHref = (slug: string) => (categories.some((c) => c.slug === slug) ? `/businesses/${slug}` : "/projects");
   const bannerCards = [
     { key: "shopping", label: t("cardShopping"), icon: "store", href: catHref("groceries-markets") },
     ...(sectionEnabled("jobs") ? [{ key: "jobs", label: t("cardJobs"), icon: "briefcase-business", href: "/jobs" }] : []),
     { key: "food", label: t("cardFood"), icon: "utensils", href: catHref("food") },
-    { key: "more", label: t("cardMore"), icon: "layout-grid", href: "/businesses" },
+    { key: "more", label: t("cardMore"), icon: "layout-grid", href: "/projects" },
     { key: "services", label: t("cardServices"), icon: "hammer", href: "/services" },
     { key: "health", label: t("cardHealth"), icon: "heart-pulse", href: catHref("health") },
   ];
@@ -160,7 +160,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="rega-reference-lead">{t("bannerLead")}</p>
           </div>
           <div className="rb-inner">
-            <form id="home-search" tabIndex={-1} action={`/${locale}/businesses`} role="search" className="rega-home-search rb-search">
+            <form id="home-search" tabIndex={-1} action={`/${locale}/projects`} role="search" className="rega-home-search rb-search">
               <div className="rb-search-loc">
                 <FigmaIcon name="map-pin" className="rb-search-pin" />
                 <div className="min-w-0 flex-1">
@@ -221,7 +221,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
         {/* ---------- Popular businesses with real filters ---------- */}
         <section className={`${BAND} rh-section`} aria-labelledby="home-latest">
-          <SectionHead id="home-latest" title={t("popularBusinesses")} href="/businesses" linkLabel={t("viewAll")} />
+          <SectionHead id="home-latest" title={t("popularBusinesses")} href="/projects" linkLabel={t("viewAll")} />
           {tabs.length > 0 ? (
             <HomeBusinessTabs items={all} tabs={tabs} label={t("tabsLabel")} emptyLabel={t("tabEmpty")} />
           ) : (

@@ -148,7 +148,7 @@ test("owner registers, creates a listing, submits it; an admin approves; it is p
   await adminCtx.close();
 
   // 5. Public now.
-  await page.goto(`/de/businesses?q=${encodeURIComponent(name)}`);
+  await page.goto(`/de/projects?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("main").getByRole("link", { name })).toBeVisible();
 });
 

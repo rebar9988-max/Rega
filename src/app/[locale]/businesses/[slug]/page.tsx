@@ -39,7 +39,7 @@ export default async function BusinessesSlugPage({ params, searchParams }: Props
   return (
     <BusinessIndex
       pathname={`/businesses/${slug}`} searchParams={await searchParams} title={name} fixed={{ category: category.id }}
-      crumbs={[{ label: t("nav.home"), href: "/" }, { label: t("businesses.title"), href: "/businesses" }, { label: name }]}
+      crumbs={[{ label: t("nav.home"), href: "/" }, { label: t("nav.projects"), href: "/projects" }, { label: name }]}
     />
   );
 }

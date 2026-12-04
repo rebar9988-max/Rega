@@ -23,8 +23,8 @@ test("CSP does not break the app: pages hydrate without CSP violations", async (
   page.on("console", (m) => /Content Security Policy|Refused to/i.test(m.text()) && violations.push(m.text()));
   await page.goto("/ckb");
   await page.getByRole("button", { name: "مێنیو" }).click();
-  await page.getByRole("dialog").getByRole("navigation", { name: "ناوبەری سەرەکی" }).getByRole("link", { name: "بازرگانییەکان", exact: true }).click();
-  await expect(page).toHaveURL(/\/ckb\/businesses/);
+  await page.getByRole("dialog").getByRole("navigation", { name: "ناوبەری سەرەکی" }).getByRole("link", { name: "پڕۆژە و خزمەتگوزاری", exact: true }).click();
+  await expect(page).toHaveURL(/\/ckb\/projects/);
   expect(violations, violations.join("\n")).toEqual([]);
 });
 
