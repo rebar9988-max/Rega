@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { geocodePlace } from "@/lib/geocoder";
 import { businessFormSchema, saveBusiness } from "@/lib/business-admin";
 import type { ImportRecord } from "./datasets";
-import { findDuplicate } from "./dedupe";
+import { findDuplicate, nameOverlap } from "./dedupe";
 import { existingComparables } from "./server";
 
 export type RecordOutcome = { key: string; result: "published" | "draft" | "duplicate" | "invalid"; slug?: string; detail?: string };
@@ -26,7 +26,12 @@ export async function importRecord(r: ImportRecord, actor: { id: string }, categ
   if (dup && !upgrade) return { key: r.key, result: "duplicate", slug: dup.slug };
   const categoryId = categories.get(r.category);
   if (!categoryId) return { key: r.key, result: "invalid", detail: "category" };
-  const point = r.lat !== undefined && r.lng !== undefined ? { lat: r.lat, lng: r.lng } : await geocodePlace(r.name, r.city, r.countryCode).catch(() => null);
+  // Recorded OSM point, or an open-map POI found by name that really is this place (its name matches, building-level).
+  const hit = r.lat !== undefined && r.lng !== undefined ? null : await geocodePlace(r.lookup ?? r.name, r.city, r.countryCode).catch(() => null);
+  const point = r.lat !== undefined && r.lng !== undefined ? { lat: r.lat, lng: r.lng }
+    : hit && hit.precision === "address" && nameOverlap(r.lookup ?? r.name, hit.label.split(",")[0]) >= 0.5 ? hit : null;
+  // No exact location → nothing is written (no hidden half-records); the outcome says why.
+  if (!point && !upgrade) return { key: r.key, result: "invalid", detail: "no-exact-map-point" };
   const form = businessFormSchema.safeParse({
     ...(upgrade ? { id: upgrade.id } : {}),
     name: r.name, categoryId, phone: r.phone, email: r.email, website: r.website,
