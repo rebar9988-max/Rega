@@ -114,6 +114,14 @@ test("save keeps the business on this device and the saved page lists and remove
     await expect(list.locator("li")).toHaveCount(1);
     await expect(list.locator('a[href$="/business/zagros-restaurant"]')).toBeVisible();
     expect(await overflowX(page), locale).toBeLessThanOrEqual(0);
+    // A long business name must truncate, not widen the row past the list (2026-12-04: on phones an auto grid column grew
+    // to the full name width, the page zoomed out and "remove" could not be tapped). Reproduced by lengthening the name.
+    const fits = await list.evaluate((el) => {
+      const name = el.querySelector("li a");
+      if (name) name.textContent = "American University of Kurdistan International Campus Duhok and Erbil";
+      return el.querySelector("li")!.getBoundingClientRect().width <= el.getBoundingClientRect().width + 1;
+    });
+    expect(fits, locale).toBe(true);
     await list.getByRole("button").click();
     await expect(page.getByTestId("saved-empty")).toBeVisible();
     expect(await page.evaluate(() => window.localStorage.getItem("rega-saved"))).toBeNull();
