@@ -240,7 +240,7 @@ jobs:
             if [ "$2" = "$3" ]; then echo "ok   $1 -> $2"; else echo "FAIL $1 -> '$2' (expected '$3')"; fail=1; fi
           }
           # apex -> www: exactly one 301 hop that keeps the path
-          for p in / /de /ckb /en "/de/businesses?q=x"; do
+          for p in / /de /ckb /en "/de/projects?q=x"; do
             expect "apex $p" "$(hop "https://rega24.com$p")" "301 https://www.rega24.com$p"
             sleep 0.3
           done

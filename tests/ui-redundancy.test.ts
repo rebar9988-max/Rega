@@ -55,7 +55,7 @@ test("locations page has one search box and one city control", () => {
 });
 
 test("list pages render one filter form each", () => {
-  for (const p of ["src/app/[locale]/services/(list)/page.tsx", "src/app/[locale]/search/page.tsx", "src/features/content/ContentIndex.tsx"]) {
+  for (const p of ["src/app/[locale]/services/page.tsx", "src/app/[locale]/search/page.tsx", "src/features/content/ContentIndex.tsx"]) {
     const src = read(p);
     assert.ok(count(src, /<FilterBar\b/g) + count(src, /role="search"/g) <= 1, `${p}: more than one search/filter form`);
   }
