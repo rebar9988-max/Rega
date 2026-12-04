@@ -140,7 +140,7 @@ jobs:
           npm run e2e
       - name: Upload Playwright traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-traces-d1
           path: test-results/
@@ -201,7 +201,7 @@ jobs:
         run: npm run e2e
       - name: Upload Playwright traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-traces-postgres
           path: test-results/
