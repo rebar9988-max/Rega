@@ -40,5 +40,5 @@ export function findDuplicate<T extends Comparable>(record: Comparable, existing
   return existing.find((e) =>
     (n && (normName(e.name) === n || (e.nameCkb && normName(e.nameCkb) === n))) ||
     (p && normPhone(e.phone) === p) ||
-    (h && normHost(e.website) === h && nameOverlap(record.name, e.name) >= 0.6 && !(p && normPhone(e.phone) && normPhone(e.phone) !== p))) ?? null;
+    (h && normHost(e.website) === h && nameOverlap(record.name, e.name) >= 0.8 && !(p && normPhone(e.phone) && normPhone(e.phone) !== p))) ?? null;
 }
