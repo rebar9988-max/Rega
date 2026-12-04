@@ -77,7 +77,7 @@ export function SavedList({ locale, pageLang, labels }: { locale: Locale; pageLa
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid gap-3 sm:grid-cols-2" data-testid="saved-list">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="saved-list">
         {rows.map((b) => {
           const name = localize(b, "name", locale);
           const city = b.locations[0]?.city;
