@@ -221,7 +221,7 @@ export default async function BusinessPage({ params }: Props) {
                   </li>
                 )}
                 {mainHours && (
-                  <li>
+                  <li className="min-[380px]:col-span-2">
                     <a href="#locations" className="flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2 hover:border-brand">
                       <FigmaIcon name="clock" className="size-5 shrink-0 text-brand-text" />
                       <span className="min-w-0">

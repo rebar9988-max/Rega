@@ -1,0 +1,57 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-04T12:33:34Z"
+ },
+ "title": "Rega24 — Calm Luxury 3D Liquid Glass 2026",
+ "namespace": "Rega24Glass",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "rega24-badge-512.png",
+    "rega-lockup-600.webp",
+    "rega24-wordmark-clear-776.webp"
+   ],
+   "files": {
+    "rega24-badge-512.png": {
+     "name": "rega24-badge-512.png",
+     "blob": "156ea846f432079c58d98bc3757f68d1",
+     "size": 167484,
+     "type": "image/png"
+    },
+    "rega-lockup-600.webp": {
+     "name": "rega-lockup-600.webp",
+     "blob": "b2cbdb989c443e5fe242dde8c26c118c",
+     "size": 22334,
+     "type": "image/webp"
+    },
+    "rega24-wordmark-clear-776.webp": {
+     "name": "rega24-wordmark-clear-776.webp",
+     "blob": "b21a67d18ecb983b083b6e6b34bce451",
+     "size": 23418,
+     "type": "image/webp"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-09T12:00:00Z",
+  "via": "Claude Code · rebar9988-max/Rega",
+  "note": "V4.1 owner-approved: shadows -15%, section spacing -10%, full search hints, tab bar clearance; shipped to production"
+ }
+}

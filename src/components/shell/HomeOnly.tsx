@@ -10,5 +10,5 @@ import { usePathname } from "@/i18n/routing";
  */
 export function HomeOnly({ children }: { children: ReactNode }) {
   if (usePathname() === "/") return <>{children}</>;
-  return <div aria-hidden="true" data-testid="tabbar-spacer" className="h-[calc(5.5rem+env(safe-area-inset-bottom))] shrink-0 md:hidden" />;
+  return <div aria-hidden="true" data-testid="tabbar-spacer" className="h-[calc(6.25rem+env(safe-area-inset-bottom))] shrink-0 md:hidden" />;
 }
