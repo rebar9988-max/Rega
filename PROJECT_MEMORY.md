@@ -1839,3 +1839,43 @@ The previous design displayed English lettering from the reference bitmap even a
 - Root cause of red Beta health since #253/#254: checks still expected `/businesses` 200, which now 308-redirects to `/projects` (owner: `/projects` is the main directory). PR #267 moves the apex/SEO checks and the browser check to `/projects` (includes #263's browser-check alignment).
 - Real production bug found by the browser check: `/[locale]/services` crashed in browsers ("This page couldn't load", `ERR_TOO_MANY_REDIRECTS`). The page chunk lived under the `(list)` route group; Chromium requests `%28list%29`, Cloudflare static assets 307-redirect to `(list)`, the browser re-encodes: loop. Fix: the group held one page, no layout → `services/page.tsx` (same URL). Rule: avoid route groups `(…)` for pages with client chunks on this Worker; `businesses/(list)` remains but is unreachable (permanent redirect).
 - Follow-up (same day): after #267 Beta health turned green; Production browser check then found a real mobile bug: on `/de/saved` the "remove" button could not be tapped on phones. Root cause: below `sm` the saved list grid had no column template, so its auto column grew to the full (nowrap) business-name width, the layout viewport widened to ~490 px on a 393 px phone and the name column intercepted the tap. Fix: `grid-cols-1` (one `minmax(0,1fr)` column) in `src/features/saved/SavedList.tsx`; regression in `tests/e2e/business-profile.spec.ts` lengthens the name and requires the row to fit the list (fails on mobile without the fix).
+
+## 2026-12-04 — Design system "Rega24 — Luxury Adaptive Glass 2026" + prototype (design only, no code change)
+- Owner brief: extract the design system from the code and make a new one, plus a high-fidelity interactive prototype (phone/tablet/desktop), before/after and numeric evaluation; no Production change until final approval.
+- Source: `src/app/globals.css` tokens (brand `#d42a20` and logo tones, pearl `#f8f7f6`, ink `#171f29`, dark oklch neutrals), `src/components/ui/*`, `docs/BRAND-COLORS.md`, real category names (`prisma/seed-data/categories.ts`) and copy keys (`src/messages/ckb.json`, `en.json`).
+- Output (claude.ai artifacts, owner-private): design system "Rega24 — Luxury Adaptive Glass 2026" (31 colour tokens light/dark, type scales Vazirmatn + DM Sans/Plus Jakarta Sans, spacing, radius, shadow, glass blur, 11 components, official logos) and prototype "Rega24 Luxury Adaptive Glass".
+- Direction: flat official red, quiet cards, one glass recipe only for floating nav/search/map controls/sheets; replaces ruby bands, glossy 3D buttons and stacked brand shadows.
+- Verified on the prototype (Playwright + axe-core 4.10.2): 0 WCAG 2.2 AA violations in 84 runs (3 devices × 2 themes × 2 languages × 7 screens); 44/44 token contrast pairs AA; 0 horizontal overflow; 1,900 targets all ≥ 24px (compact chips 40px, small buttons 36px).
+- Limits: live www.rega24.com unreachable from the session (proxy), so "before" is a reconstruction from globals.css values, not a Production screenshot. Rubric scores for simplicity/modernity/UI-UX are design-review estimates, not user tests. Business entries in the prototype are labelled samples.
+- Next safe step: owner review; then an approved, scoped implementation PR that maps these tokens onto `globals.css` and `src/components/ui` without changing routes, data or APIs.
+
+## 2026-12-04 — Design system V2 "Luxury Adaptive Glass 2026" (design only, no code change)
+- Task: owner rejected V1 (82/100, glass 65/100); asked for prototype V2 with stronger identity and real liquid glass.
+- Root cause of V1 weakness: glass on a flat pearl ground read as white cards; red identity too muted.
+- V2: ruby hero/title bands (`hero-start #b8231a` → `hero-end #85070b`), official `rega24-banner-scene` art on Home, liquid glass (sheen→fill body, specular gradient rim, tinted glass on ruby, red aura), red gliding nav pill, motion tokens (`dur-slow`, `ease-glide`), all targets ≥ 44px.
+- Verified on the prototype (Playwright + axe-core 4.10.2): 84 runs, 0 WCAG 2.2 AA violations, 64/64 contrast pairs, 0 overflow, 1,904 targets ≥ 44px, 0 JS errors; 13 component previews 0 violations.
+- Honest scoring: only Responsive and Accessibility are measured 100/100; the other eight areas are expert judgement and need owner approval and user testing.
+- Artifacts (private to owner): prototype "Rega24 Luxury Adaptive Glass V2", design system "Rega24 — Luxury Adaptive Glass 2026" (both updated to V2).
+- Production impact: none. No app code, database, API or deployment change. Next step: owner review; adoption in `src/` is a separate approved task.
+
+## 2026-12-04 — Design system V3 "Rega24 — Luxury Adaptive Liquid Glass 2026" (design only, no code change)
+- Owner feedback on V2: not yet approved; asked for lower header, smaller cards, no cut text, stronger transparent glass/3D/natural light, dark = light quality.
+- V3 measured vs V2: phone Home hero 443 → 264px, inner title band 178 → 160px, desktop header 70 → 58px, profile cover 230 → 168px, business card 148 → 119px; cut text 24 → 0 (same detector run on both builds).
+- Glass: fill 62% (strong 88%), top-start glint, three-depth shadows, inner thickness shade; cards lit from above (`card-top`, `card-hi`). Filter chips wrap (no off-screen labels). Quick actions in a floating glass dock.
+- Verified: 84 axe runs 0 WCAG 2.2 AA violations; 84/84 contrast pairs (42 light, 42 dark); 0 overflow; 1,904 targets ≥ 44px; 0 JS errors; 13 previews 0 violations.
+- Measured 100/100: cut text, dark = light, responsive, accessibility. The other eight areas are expert judgement (96–98) pending owner approval and user testing.
+- Artifacts renamed: prototype "Rega24 Luxury Adaptive Liquid Glass V3"; design system "Rega24 — Luxury Adaptive Liquid Glass 2026". Production impact: none.
+
+## 2026-12-04 — Design system V4 "Rega24 — Calm Luxury 3D Liquid Glass 2026" (design only, no code change)
+- Owner did not approve V3; V4 brief: keep V3 layout, replace large red fields with pearl-white glass, red only for identity/primary buttons/active states, stronger glass and 3D depth, soft 3D buttons, calm Light and Dark.
+- Changes (artifacts only): pearl tokens `pearl-top`/`pearl-bottom`, page ground `#f4f2ef`, new `shadow-soft3d`, softer 3D `shadow-brand`; removed `hero-start`/`hero-end`/`glass-on-brand*` and `lg-glass-brand`; hero/bands/cover/account header are pearl glass panels; official wordmark chip used as supplied.
+- Measured (Playwright + axe-core 4.10.2, 84 states = 3 devices × 2 themes × 2 languages × 7 screens): 0 WCAG 2.2 AA violations, 84/84 contrast pairs pass, 0 overflow, 0 cut text, 1,904 targets ≥ 44px, 0 JS errors, 13 previews 0 violations. Red screen share (artwork excluded) V3 → V4: 20.6% → 2.4% light, 12.9% → 2.3% dark. Layout within ±2px of V3.
+- Scores: cut text, Dark = Light, responsive, accessibility measured 100; nine other areas are expert judgement (95–98) pending owner review and user testing.
+- Artifacts: prototype "Rega24 Calm Luxury 3D Liquid Glass V4"; design system "Rega24 — Calm Luxury 3D Liquid Glass 2026". Production, database, APIs: untouched. Next: owner review; implementation in `src/` only after explicit approval.
+
+## 2026-12-09 — V4.1 "Calm Luxury 3D Liquid Glass 2026" approved by the owner and implemented on the site
+- Owner approved V4 ("ڕەزامەندم") with five fixes: card shadows −15%, section spacing −10%, search hints fully visible, tab bar never covering content, real data in production; then asked to publish on www.rega24.com.
+- Implementation (no route/API/DB/data change): final "REGA24 V4" layer in `src/app/globals.css` (pearl ground `#f4f2ef`, shadows ×0.85, spacing ×0.9, soft 3D red `--glass-ruby-fill/-shadow`, pearl travel tile and photo-less listing cover, dark-mode tokens for the home frame — fixes dark headings on the dark ground that existed before, dark header menu / glass buttons, opening-state chip corners); `src/components/shell/PlaceholderFit.tsx` (hint ≥ 13px, then short hint, full hint as title) mounted in `[locale]/layout.tsx`; `HomeOnly` spacer 5.5rem → 6.25rem; business hours fact spans the row.
+- Sources and evidence committed in `docs/design-system-v4/` (tokens, previews, prototype, generators, checks).
+- Local verification (this branch, local D1 with the repository's demo seed): lint 0 errors, typecheck OK, `npm test` 570 pass / 4 skipped / 0 fail, `test:d1` 39 pass; axe WCAG 2.2 AA 56 runs 0 violations; cut search hints 30 → 0; content under the tab bar 0 (12 pages × 320/360/390 × light/dark).
+- Environment limit: www.rega24.com is not reachable from this cloud session's network (proxy tunnel refused), so live verification uses GitHub CI/deploy results only.

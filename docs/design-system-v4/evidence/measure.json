@@ -1,0 +1,22 @@
+{
+ "runs": 84,
+ "violations": {},
+ "viol": 0,
+ "overflow": [],
+ "pillMiss": [],
+ "clipped": [],
+ "small24": [],
+ "small44": [],
+ "targets": 1904,
+ "shots": [
+  "phone-light-ckb-home",
+  "phone-light-ckb-nearby",
+  "phone-light-ckb-biz",
+  "phone-light-ckb-ai",
+  "phone-dark-en-search",
+  "tablet-light-ckb-nearby",
+  "desktop-light-ckb-home",
+  "desktop-light-en-search"
+ ],
+ "errors": []
+}
