@@ -1879,3 +1879,9 @@ The previous design displayed English lettering from the reference bitmap even a
 - Sources and evidence committed in `docs/design-system-v4/` (tokens, previews, prototype, generators, checks).
 - Local verification (this branch, local D1 with the repository's demo seed): lint 0 errors, typecheck OK, `npm test` 570 pass / 4 skipped / 0 fail, `test:d1` 39 pass; axe WCAG 2.2 AA 56 runs 0 violations; cut search hints 30 → 0; content under the tab bar 0 (12 pages × 320/360/390 × light/dark).
 - Environment limit: www.rega24.com is not reachable from this cloud session's network (proxy tunnel refused), so live verification uses GitHub CI/deploy results only.
+
+### 2026-12-09 — V4.1 Calm Luxury 3D Liquid Glass: production release verified
+- PR #272 (squash 616df52) shipped V4.1. Its deploy run 48396397082 stopped at "Require successful CI for this exact current main SHA": GitHub's `status=completed` filtered runs index never listed 616df52's successful push CI run (still 0 after 20 min; the unfiltered query returned it).
+- Fix PR #274 (squash 4ff2030): the redundant `status=completed` query parameter was dropped; the jq filter still requires `event == push` and `conclusion == success`, so the gate is unchanged.
+- main 4ff2030: CI 48405050139 success → Deploy 48410065057 success (identity guard, CI gate, OpenNext build, Worker/domain verification, D1 snapshot gate, wrangler deploy) → `rega24` Current Version ID e2549951-f579-4b56-88ec-f5bb653109a1. Production browser check 48410324096 against www.rega24.com: 337 ok, 0 failed. Beta health success.
+- Environment limit: this session cannot fetch www.rega24.com (agent proxy 403); live evidence comes from the GitHub deploy and production browser-check runs.
