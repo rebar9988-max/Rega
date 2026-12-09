@@ -101,7 +101,7 @@ jobs:
           release_sha="$(git rev-parse HEAD)"
           main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
           test "$release_sha" = "$main_sha"
-          count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$release_sha&status=completed" --jq '[.workflow_runs[] | select(.head_sha == "'"$release_sha"'" and .event == "push" and .conclusion == "success")] | length')"
+          count="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$release_sha" --jq '[.workflow_runs[] | select(.head_sha == "'"$release_sha"'" and .event == "push" and .conclusion == "success")] | length')"
           test "$count" -ge 1
 
       - uses: actions/setup-node@v4
