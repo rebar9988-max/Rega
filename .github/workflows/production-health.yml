@@ -26,7 +26,7 @@ jobs:
       HEALTH_URL: https://www.rega24.com/api/v1/health
       PROBE: ${{ github.workspace }}/scripts/health/probe.sh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             scripts/health

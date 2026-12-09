@@ -10,11 +10,13 @@ import { businessCategoryIds, importRecord, type RecordOutcome } from "./run";
 // v2 (2026-12-04): re-evaluates every record once, so drafts left without a point by earlier runs get published.
 const KEY = "imports.applied.v2";
 const PER_TICK = 4;
+/** Records that carry a recorded OSM point need no geocoding call, so a tick may take more of them. */
+const PER_TICK_POINTED = 12;
 
 /**
  * Applies `auto` datasets from the repository (reviewed and merged through protected main), called only by the signed
  * scheduler. Progress per record lives in Setting "imports.applied", so each record is attempted once, a tick does at
- * most PER_TICK records, and a finished dataset costs one small read. Writes are attributed to the owner account
+ * most PER_TICK_POINTED records (of them at most PER_TICK that need a geocoding lookup), and a finished dataset costs one small read. Writes are attributed to the owner account
  * (SUPER_ADMIN, the only one allowed to publish imports) and audited as system:import.
  */
 export async function applyAutoImports(): Promise<{ done: number; pending: number; reason?: string; outcomes?: { key: string; result: string; detail?: string }[] }> {
@@ -24,7 +26,15 @@ export async function applyAutoImports(): Promise<{ done: number; pending: numbe
   if (pending.length === 0) return { done: 0, pending: 0 };
   const owner = await prisma.user.findFirst({ where: { email: { in: [...SUPER_ADMIN_EMAILS] }, role: "SUPER_ADMIN" }, select: { id: true } });
   if (!owner) { log.warn("imports.auto.no-owner"); return { done: 0, pending: pending.length, reason: "no-owner-account" }; }
-  const batch = pending.slice(0, PER_TICK);
+  const batch: typeof pending = [];
+  let lookups = 0;
+  for (const x of pending) {
+    if (batch.length >= PER_TICK_POINTED) break;
+    const needsLookup = x.r.lat === undefined || x.r.lng === undefined;
+    if (needsLookup && lookups >= PER_TICK) continue;
+    if (needsLookup) lookups++;
+    batch.push(x);
+  }
   const categories = await businessCategoryIds(batch.map((x) => x.r.category));
   const existing = await existingComparables();
   const outcomes: (RecordOutcome & { dataset: string; source: string })[] = [];
