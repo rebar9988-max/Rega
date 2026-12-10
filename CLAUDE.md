@@ -14,7 +14,7 @@ These rules come from the project owner and apply to every task in this reposito
 | Repository | `rebar9988-max/Rega` | `rebar9988-max/rega-cargo` |
 | Production | https://www.rega24.com | https://www.rlgo.net |
 | Identity | REGA Platform | R&L Marketplace & Delivery |
-| Cloudflare Worker | `rega-platform` (+ `rega-ai-python`) | `rega-cargo` (+ `rega-cargo-staging`) |
+| Cloudflare Worker | `rega24` (+ `rega-ai-python`) | `rega-cargo` (+ `rega-cargo-staging`) |
 
 **This repository is PROJECT A — REGA Platform.** The two are separate projects; never treat them as one system. Shared technologies do not imply shared project ownership.
 
@@ -149,7 +149,7 @@ the Doc keeps the cross-tool summary and change log, the repository keeps detail
    and `PROJECT_MEMORY.md`.
 3. If a source cannot be reached from the current session (no Cloudflare connector, no network access), say so and
    record it as an environment limitation, never as a code failure. Read-only fallbacks: the `Workers Builds:
-   rega-platform` check run and the `Deploy to Cloudflare Workers` workflow run on a GitHub commit show build/deploy
+   rega24` check run and the `Deploy to Cloudflare Workers` workflow run on a GitHub commit show build/deploy
    results; a public fetch of `https://www.rega24.com` shows the site is served. Neither proves which version
    is active at 100%; do not claim that without Cloudflare access.
 4. `main` is the only production branch unless the owner explicitly changes this rule. Never bypass GitHub protection,
@@ -324,7 +324,7 @@ Adds to, and never replaces or relaxes, every rule above. The owner has four ful
 
 **This repository is Rega24 (REGA Platform).**
 - Repository: `rebar9988-max/Rega` · remote `https://github.com/rebar9988-max/Rega.git` · production branch `main` · `CLAUDE.md` lives in the repository root only.
-- Production: https://www.rega24.com · Worker: `rega24` (`wrangler.jsonc`; + `rega-ai-python`). Note: older lines in this file name it `rega-platform`; `wrangler.jsonc` is authoritative.
+- Production: https://www.rega24.com · Worker: `rega24` (`wrangler.jsonc`; + `rega-ai-python`). `rega-platform` is a retired name and never a valid target; `wrangler.jsonc` is authoritative.
 - Data: D1 `rega24-migration` — belongs to this project only.
 - Deploy: GitHub Actions `deploy.yml` after `CI` succeeds on `main`.
 - Checks: `npm run guard:identity` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npm run cf:dry-run`.
