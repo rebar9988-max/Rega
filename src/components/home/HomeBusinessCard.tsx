@@ -36,24 +36,10 @@ export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: H
       <div className="rh-biz-media">
         {b.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...responsiveImage(b.coverUrl)} sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 72vw" alt="" width={480} height={300} loading="lazy" decoding="async" className="rh-biz-img" />
+          <img {...responsiveImage(b.coverUrl)} sizes="96px" alt="" width={480} height={300} loading="lazy" decoding="async" className="rh-biz-img" />
         ) : (
           <div className="rh-biz-fallback"><Avatar name={name.text} src={b.logoUrl} size="size-16" /></div>
         )}
-        <div className="rh-biz-shade" aria-hidden="true" />
-        {b.verified && (
-          <span className="rh-verified">
-            <FigmaIcon name="badge-check" className="size-4 shrink-0" />
-            {t("verified")}
-          </span>
-        )}
-        {b.ratingCount > 0 && (
-          <span className="rh-rating" role="img" aria-label={th("ratingLabel", { rating: formatNumber(b.ratingAvg, locale, { maximumFractionDigits: 1 }), count: b.ratingCount })}>
-            <FigmaIcon name="star" className="rh-rating-star" />
-            <span aria-hidden="true">{formatNumber(b.ratingAvg, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({formatNumber(b.ratingCount, locale)})</span>
-          </span>
-        )}
-        {loc && <OpenBadge hours={loc.openingHours} countryCode={loc.countryCode} regionSlug={city?.region?.slug} label={th("openNow")} />}
       </div>
       <div className="rh-biz-body">
         <h3 className="rh-biz-name">
@@ -68,6 +54,23 @@ export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: H
             {cityName && <span className="rh-biz-meta-item"><Text value={cityName} pageLang={pageLang} /></span>}
             {country && <span className="rh-biz-meta-item">{country}</span>}
           </p>
+        )}
+        {(b.verified || b.ratingCount > 0 || loc) && (
+          <div className="rh-biz-tags">
+            {b.verified && (
+              <span className="rh-verified">
+                <FigmaIcon name="badge-check" className="size-4 shrink-0" />
+                {t("verified")}
+              </span>
+            )}
+            {b.ratingCount > 0 && (
+              <span className="rh-rating" role="img" aria-label={th("ratingLabel", { rating: formatNumber(b.ratingAvg, locale, { maximumFractionDigits: 1 }), count: b.ratingCount })}>
+                <FigmaIcon name="star" className="rh-rating-star" />
+                <span aria-hidden="true">{formatNumber(b.ratingAvg, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({formatNumber(b.ratingCount, locale)})</span>
+              </span>
+            )}
+            {loc && <OpenBadge hours={loc.openingHours} countryCode={loc.countryCode} regionSlug={city?.region?.slug} label={th("openNow")} />}
+          </div>
         )}
         {(tel || whatsapp || directions) && (
           <div className="rh-biz-actions">
