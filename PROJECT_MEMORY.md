@@ -1891,3 +1891,9 @@ The previous design displayed English lettering from the reference bitmap even a
 - Test fix during the PR: no RTL reordering of the `dir="ltr"` header (language-switcher geometry contract); header fits at 320px.
 - main 03c1030: CI 48484574248 success → Deploy 48487789599 success → `rega24` Version ID 490dcedc-35ca-40ed-a6c8-5905d85e5d7b. Production browser check 48487991032 success; Beta health success. Live HTML of www.rega24.com/ckb (Firecrawl, maxAge 0) contains `v4-home`, `v4-wordmark`, `v4-search`, `v4-art`, `v4-nav`.
 - Next safe step: apply V4 composition to other screens (business detail, search list, map, categories, account) one PR at a time.
+
+### 2026-12-10 — V4.3 approved prototype composition on inner screens
+- PR #278 (squash 8bbfcce): search (glass page hero, pill search with red submit, soft-3D filter chips, glass result cards), business profile (pearl cover band with category disc when no photos, overlapping glass profile card, soft-3D actions), nearby (glass hero and panels); the shared page hero gives every inner page the V4 band. CSS + wrapper classes only; data, APIs, routes, test hooks unchanged.
+- main 8bbfcce: CI 48583085671 success → Deploy 48587974543 success → `rega24` Version ID aefe0b28-91b8-4e8c-97c3-840f36ec168f. Production browser check 48588264464 first attempt failed only on desktop `/de` (178px overflow, empty `--brand`: stylesheet not yet applied on the first cold request after deploy; every other page reported `#d42a20`); re-run of the failed job passed (`/de` 0px, `#d42a20`).
+- Live HTML (Firecrawl, maxAge 0): /ckb/search contains `v4-page`, `v4-searchbar`, `v4-chip`; /ckb/business/al-hamra-insurance-company contains `v4-biz`, `v4-pcard`, `v4-cover`.
+- Known: in dark mode the secondary business actions (call/share/save) still render flat (older dark rule wins); readable, no axe violation.
