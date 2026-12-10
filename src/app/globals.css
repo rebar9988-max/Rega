@@ -2225,3 +2225,131 @@ html[dir="rtl"] .v4-home .v4-art-badge { padding: 6px 6px 6px 12px; }
   .rega-reference-controls > .rega-reference-updates { display: none; }
   .v4-wordmark img { height: 24px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   REGA24 V4.3 — approved prototype composition for inner screens (search, business profile, nearby and every page
+   that uses the shared page hero). Same tokens as V4.2; colour, font, RTL and data unchanged.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+:root { --lg-radius-lg: 22px; }
+
+/* Page hero = prototype .lg-band .band (pearl glass band, ink title) */
+.rega-page-hero {
+  margin: 0 0 18px; color: var(--ink);
+  border: 1px solid transparent; border-top: 0; border-radius: 0 0 var(--lg-radius-xl) var(--lg-radius-xl);
+  background: radial-gradient(80% 120% at 0% 0%, var(--light), transparent 60%) padding-box,
+    radial-gradient(60% 90% at 100% 0%, var(--aura), transparent 70%) padding-box,
+    linear-gradient(175deg, var(--pearl-top), var(--pearl-bottom)) padding-box,
+    linear-gradient(180deg, transparent 30%, var(--glass-rim)) border-box;
+  box-shadow: inset 0 -1px 0 var(--card-hi), 0 1px 2px rgb(43 8 5 / .04), 0 18px 40px -26px rgb(43 8 5 / .28);
+}
+.rega-page-hero > header { padding-top: 16px; padding-bottom: 18px; }
+.rega-page-hero h1, .rega-page-hero .rega-page-title { margin: 0; color: var(--ink); text-shadow: none; font-size: 22px; line-height: 1.3; font-weight: 700; }
+.rega-page-hero .rega-page-title::before { display: none; }
+.rega-page-hero nav { margin-bottom: 8px; }
+.rega-page-hero p { color: var(--muted); }
+@media (min-width: 768px) {
+  .rega-page-hero { margin: 16px max(24px, calc((100% - 1200px) / 2)) 22px; border: 1px solid transparent; border-radius: var(--lg-radius-xl); }
+  .rega-page-hero > header { padding-top: 20px; padding-bottom: 22px; }
+  .rega-page-hero h1, .rega-page-hero .rega-page-title { font-size: 26px; }
+}
+
+/* Search bar = prototype .lg-search (glass pill, icon, round red submit) */
+.v4-searchbar {
+  display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px; padding-inline-start: 14px;
+  border: 1px solid transparent; border-radius: 999px; max-width: 720px;
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--glass-rim), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d);
+}
+.v4-searchbar:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.v4-searchbar-icon { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.v4-searchbar input[type="search"] { flex: 1; min-width: 0; min-height: 44px; border: 0; background: none; outline: none; color: var(--ink); font-size: 16px; }
+.v4-searchbar input::placeholder { color: var(--muted); opacity: 1; }
+.v4-searchbar button {
+  flex: none; min-height: 44px; min-width: 44px; padding: 0 18px; border: 0; border-radius: 999px; color: var(--brand-ink); font-size: 14px; font-weight: 700;
+  background: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / 0) 46%), linear-gradient(180deg, var(--brand), var(--brand-hover));
+  box-shadow: var(--shadow-brand); cursor: pointer;
+}
+.v4-searchbar button:hover { filter: brightness(1.04); }
+
+/* Filter tabs = prototype .lg-chip (soft 3D pill; red only when current) */
+.v4-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px;
+  color: var(--ink); font-size: 13.5px; font-weight: 600;
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--line), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d); transition: background var(--dur-fast) var(--ease-standard);
+}
+.v4-chip:hover { background: linear-gradient(180deg, var(--card-top), var(--surface-2)) padding-box, linear-gradient(180deg, var(--line), var(--line-strong)) border-box; }
+.v4-chip[aria-current="true"] {
+  color: var(--brand-ink);
+  background: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / 0) 46%) padding-box, linear-gradient(180deg, var(--brand), var(--brand-hover)) padding-box, linear-gradient(180deg, var(--brand), var(--brand-hover)) border-box;
+  box-shadow: var(--shadow-brand);
+}
+
+/* Result cards = prototype .lg-card .lg-biz */
+main .rega-card {
+  border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(180deg, var(--card-top), var(--surface) 60%);
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast);
+}
+main .rega-card:hover, main .rega-card:focus-within { transform: translateY(-1px); border-color: var(--line); box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-hover); }
+main .rega-card:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+:root[data-theme="dark"] main .rega-card { background: linear-gradient(180deg, var(--card-top), var(--surface) 60%); border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) { main .rega-card, main .rega-card:hover { transition: none; transform: none; } }
+
+/* Search shells, panels and section titles on inner pages */
+main .rega-search-shell {
+  border: 1px solid transparent; border-radius: var(--lg-radius-lg);
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--glass-rim), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d);
+}
+:root[data-theme="dark"] main .rega-search-shell { background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--line), var(--line-strong)) border-box; }
+main .rega-shell {
+  border: 1px solid var(--line); border-radius: var(--lg-radius-lg);
+  background: linear-gradient(180deg, var(--card-top), var(--surface) 60%);
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card);
+}
+.v4-page h2 { letter-spacing: 0; }
+.v4-page [data-testid="discovery-map"] { border-radius: var(--lg-radius-lg); box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card); }
+
+/* Business profile = prototype .pcover + .pdisc + .pcard + .lg-action */
+.v4-biz .v4-cover {
+  position: relative; display: grid; place-items: center; aspect-ratio: auto; height: 168px;
+  border: 1px solid transparent; border-radius: var(--lg-radius-xl);
+  background: radial-gradient(80% 120% at 0% 0%, var(--light), transparent 60%) padding-box,
+    radial-gradient(60% 90% at 100% 0%, var(--aura), transparent 70%) padding-box,
+    linear-gradient(175deg, var(--pearl-top), var(--pearl-bottom)) padding-box,
+    linear-gradient(180deg, transparent 30%, var(--glass-rim)) border-box;
+  box-shadow: inset 0 -1px 0 var(--card-hi), 0 18px 40px -26px rgb(43 8 5 / .28);
+}
+.v4-cover-disc {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 24px; margin-top: -24px; color: var(--brand-text);
+  border: 1px solid transparent;
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--glass-rim), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d);
+}
+.v4-cover-disc svg { width: 34px; height: 34px; }
+.v4-biz .v4-pcard {
+  position: relative; z-index: 2; border: 1px solid var(--line); border-radius: var(--lg-radius-lg);
+  background: linear-gradient(180deg, var(--card-top), var(--surface) 60%);
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card);
+}
+.v4-biz .v4-cover + .v4-pcard { margin: -52px 12px 0; }
+@media (min-width: 1024px) { .v4-biz .v4-cover { height: 100%; min-height: 220px; } .v4-biz .v4-cover + .v4-pcard { margin: 0; } .v4-cover-disc { margin-top: 0; } }
+.v4-biz [data-testid="business-actions"] > :is(a, button, details > summary, div > button) { border-radius: 16px; }
+.v4-biz [data-testid="business-facts"] > li > :is(a), .v4-biz [data-testid="business-facts"] > li.flex {
+  border-radius: 14px; background: linear-gradient(180deg, var(--card-top), var(--surface)); box-shadow: inset 0 1px 0 var(--card-hi);
+}
+.v4-biz section > h2 { font-size: 18px; line-height: 1.4; }
+.v4-biz section > :is(ul.divide-y, div > .rounded-\[var\(--radius-card\)\]), .v4-biz #locations .rounded-\[var\(--radius-card\)\] {
+  border-radius: 16px; background: linear-gradient(180deg, var(--card-top), var(--surface) 60%); box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card);
+}
+/* V4.3 soft-3D secondary controls and readable facts in both themes (older glass rules forced light fills here). */
+main .v4-biz .rega-control-secondary, main .v4-page .rega-control-secondary {
+  color: var(--ink); border: 1px solid transparent;
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--line), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d);
+}
+main .v4-biz .rega-control-secondary:hover, main .v4-page .rega-control-secondary:hover { color: var(--brand-text); }
+.v4-biz [data-testid="business-facts"] a { color: var(--ink); border-color: var(--line); }
