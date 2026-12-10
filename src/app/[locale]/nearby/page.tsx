@@ -47,18 +47,20 @@ export default async function NearbyPage({ params, searchParams }: { params: Pro
     getCategories().catch(() => { degraded = true; return []; }),
   ]);
   return (
-    <>
+    <div className="v4-page">
       {degraded && <NoEdgeCache />}
       <PageSchema name={t("nearby.title")} description={t("nearby.subtitle")} path="/nearby" crumbs={[{ name: t("nearby.title"), path: "/nearby" }]} />
-      <header className="container-page mb-4">
+      <div className="rega-page-hero">
+      <header className="container-page pb-6 pt-6">
         <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t("nearby.title")}</h1>
         <p className="mt-1 text-sm text-muted">{t("nearby.subtitle")}</p>
       </header>
+      </div>
       <NearbyDiscovery radiusLabels={radiusLabels} cities={cities as unknown as NearbyCity[]} categories={[
         // Rega24Travel as one choice ("travel" = every travel & transport category), shown first when it exists.
         ...(sectionEnabled("travel") && travelCategoryIds(categories).length ? [{ id: TRAVEL_SCOPE_ID, nameDe: t("nav.travel") }] : []),
         ...categories.filter((c) => !c.parentId),
       ] as unknown as NearbyCategory[]} initial={initial} />
-    </>
+    </div>
   );
 }

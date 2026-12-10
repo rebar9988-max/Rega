@@ -10,7 +10,7 @@ import { Link } from "@/i18n/routing";
 import { localize, localizeText } from "@/lib/content";
 import { getBusiness, getCategories } from "@/lib/data";
 import { languageNames } from "@/components/cards/BusinessRow";
-import { FigmaIcon } from "@/components/home/FigmaIcon";
+import { CATEGORY_ICON, FigmaIcon } from "@/components/home/FigmaIcon";
 import { directionsUrl, mapLinks, safeHttpUrl, safeTel } from "@/lib/urls";
 import { whatsappLink } from "@/lib/whatsapp";
 import { offerTimezone } from "@/lib/offers";
@@ -76,6 +76,8 @@ export default async function BusinessPage({ params }: Props) {
   const offers = b.offers.map((o) => ({ ...o, discountValue: o.discountValue == null ? null : Number(o.discountValue), startsAt: o.startsAt.toISOString(), endsAt: o.endsAt.toISOString() }));
   const category = b.categoryId ? (await getCategories()).find((c) => c.id === b.categoryId) : undefined;
   const categoryName = category ? localize({ ...category, name: category.nameDe }, "name", l) : null;
+  const categoryParent = category?.parentId ? (await getCategories()).find((c) => c.id === category.parentId) : undefined;
+  const categoryIcon = (category && CATEGORY_ICON[category.slug]) || (categoryParent && CATEGORY_ICON[categoryParent.slug]) || "briefcase-business";
   const primaryCity = b.locations[0]?.city ? localize({ ...b.locations[0].city, name: b.locations[0].city.nameEn }, "name", l) : null;
   const langs = languageNames(b.languages);
   const travelInfo = readTravelTags(b.tags);
@@ -125,7 +127,7 @@ export default async function BusinessPage({ params }: Props) {
   };
 
   return (
-    <article>
+    <article className="v4-biz">
       <JsonLd data={jsonLd} />
       <PageSchema name={name.text} path={`/business/${slug}`} crumbs={[{ name: t("nav.projects"), path: "/projects" }, { name: name.text, path: `/business/${slug}` }]} />
       <ViewPing slug={b.slug} />
@@ -162,8 +164,8 @@ export default async function BusinessPage({ params }: Props) {
               )}
             </div>
           )}
-          {gallery.length === 0 && <div className="aspect-[79/39] rounded-[14px] border border-line bg-surface-2" aria-hidden="true" />}
-          <div className="min-w-0 rounded-[14px] bg-surface p-5 sm:p-7">
+          {gallery.length === 0 && <div className="v4-cover aspect-[79/39] rounded-[14px] border border-line bg-surface-2" aria-hidden="true"><span className="v4-cover-disc"><FigmaIcon name={categoryIcon} className="size-8" /></span></div>}
+          <div className="v4-pcard min-w-0 rounded-[14px] bg-surface p-5 sm:p-7">
             <div className="flex items-start gap-4">
               {(b.logoUrl || gallery.length === 0) && <Avatar name={name.text} src={b.logoUrl} size="size-14 shrink-0 shadow-card sm:size-16" />}
               <div className="min-w-0 flex-1">

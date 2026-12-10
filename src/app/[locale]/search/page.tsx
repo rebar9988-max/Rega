@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { Link } from "@/i18n/routing";
+import { FigmaIcon } from "@/components/home/FigmaIcon";
 import { formatNumber, type Locale } from "@/i18n/locales";
 import { searchAll } from "@/lib/data";
 import { parseParams, searchShape } from "@/lib/data/params";
@@ -51,14 +52,16 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
   const shownQ = res.correctedTo ?? q;
 
   return (
-    <>
+    <div className="v4-page">
       <PageHeader title={t("search.title")} crumbs={[{ label: t("nav.home"), href: "/" }, { label: t("search.title") }]} />
-      <form role="search" action="/search" className="container-page mb-4 flex gap-2">
-        <label htmlFor="s-q" className="sr-only">{t("search.placeholder")}</label>
-        <input id="s-q" name="q" type="search" defaultValue={q} autoFocus={!q} placeholder={t("home.searchPlaceholder")} autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-brand" />
-        {type !== "all" && <input type="hidden" name="type" value={type} />}
-        <button type="submit" className="min-h-11 rounded-xl bg-brand px-5 text-sm font-semibold text-brand-ink hover:bg-brand-hover">{t("common.search")}</button>
+      <form role="search" action="/search" className="container-page mb-4">
+        <div className="v4-searchbar">
+          <FigmaIcon name="search" className="v4-searchbar-icon" />
+          <label htmlFor="s-q" className="sr-only">{t("search.placeholder")}</label>
+          <input id="s-q" name="q" type="search" defaultValue={q} autoFocus={!q} placeholder={t("home.searchPlaceholder")} autoComplete="off" />
+          {type !== "all" && <input type="hidden" name="type" value={type} />}
+          <button type="submit">{t("common.search")}</button>
+        </div>
       </form>
 
       {!q || q.length < 2 ? (
@@ -68,7 +71,7 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
           <nav aria-label={t("search.title")} className="container-page mb-4"><ul className="flex flex-wrap gap-2">
             {tabs.map(([key, label]) => (
               <li key={key}><Link prefetch={false} href={{ pathname: "/search", query: { q: shownQ, ...(key === "all" ? {} : { type: key }) } }} aria-current={type === key ? "true" : undefined}
-                className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold ${type === key ? "border-brand bg-brand-soft text-brand-text" : "border-line bg-surface hover:bg-surface-2"}`}>{label}</Link></li>
+                className="v4-chip">{label}</Link></li>
             ))}
           </ul></nav>
           {res.correctedTo && (
@@ -86,6 +89,6 @@ export default async function SearchPage({ params, searchParams }: { params: Pro
           {type !== "all" && <div className="container-page"><Pagination page={active.page} pages={active.pages} pathname="/search" params={{ q: shownQ, type }} /></div>}
         </>
       )}
-    </>
+    </div>
   );
 }
