@@ -1931,7 +1931,7 @@ button.lg-row:hover,label.lg-row:hover{background:var(--surface-2)}
 .rega-reference-controls > .rega-header-menu:active { transform: scale(.95); }
 .rega-reference-controls > :is(a, .rega-header-menu) svg,
 .rega-reference-language-trigger svg { opacity: 1; width: 22px; height: 22px; }
-.rega-reference-controls > .rega-header-pill { width: auto; padding: 0; }
+.rega-reference-controls > .rega-header-pill { order: 5; width: 76px; padding: 0; }
 .rega-reference-language > details > summary { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; padding-inline: 12px; color: var(--ink); }
 .rega-reference-language-trigger svg { position: static; width: 14px; height: 14px; }
 .rega-reference-language-trigger span,
@@ -1949,10 +1949,8 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   background: none;
   box-shadow: none;
 }
-html[dir="rtl"] .rega-reference-controls > a.v4-wordmark { order: 99; margin-inline: auto 0; }
 .v4-wordmark img { display: block; height: 30px; width: auto; border-radius: 9px; box-shadow: 0 1px 2px rgb(43 8 5 / .15), 0 6px 14px -8px rgb(212 42 32 / .5); }
 .rega-reference-language > details > ul { left: auto; right: 0; }
-html[dir="rtl"] .rega-reference-language > details > ul { left: 0; right: auto; }
 .rega-reference-controls :is(a, button, summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* ---------- hero: pearl band, question, search pill; banner shortcuts as the glass dock ---------- */
@@ -2018,11 +2016,11 @@ html[dir="rtl"] .v4-home .rega-banner .rb-search.v4-search { padding: 6px 18px 6
 .v4-home .rega-banner .v4-search .rb-search-btn:active { transform: scale(.94); }
 .v4-home .rega-banner .v4-search .rb-search-btn svg { width: 20px; height: 20px; stroke-width: 2.2; }
 .v4-home .rega-banner .v4-search .rb-search-loc {
-  order: 0; grid-column: 1 / -1; max-width: none; min-height: 40px; gap: 6px; margin-top: 2px; padding: 0;
+  order: 0; grid-column: 1 / -1; max-width: none; min-height: 44px; gap: 6px; margin-top: 2px; padding: 0;
   border: 0; border-top: 1px solid var(--line);
 }
 .v4-home .rega-banner .v4-search .rb-search-pin { width: 18px; height: 18px; color: var(--brand-text); }
-.v4-home .rega-banner .v4-search .rb-city-field { min-height: 40px; font-size: 14px; font-weight: 600; color: var(--ink); gap: 6px; }
+.v4-home .rega-banner .v4-search .rb-city-field { min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ink); gap: 6px; }
 .v4-home .rega-banner .v4-search :is(.rb-search-q, .rb-search-loc):focus-within { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 14px; }
 
 .v4-home .rega-banner .rb-cards {
@@ -2217,3 +2215,13 @@ html[dir="rtl"] .v4-home .v4-art-badge { padding: 6px 6px 6px 12px; }
 @media (min-width: 768px) { .v4-nav { display: none; } }
 .v4-home .v4-art-in { position: relative; }
 @media (min-width: 1024px) { .v4-home .v4-art > .v4-art-in > img { aspect-ratio: 4 / 1; } }
+/* One header geometry in every language (the language trigger is a stable anchor); phones under 380 px drop the
+   updates shortcut so the bar never overflows. */
+.rega-reference-controls > a.v4-wordmark { min-width: 0; flex: 0 1 auto; }
+.v4-wordmark img { max-width: 100%; object-fit: contain; }
+@media (max-width: 379.98px) {
+  .rega-header.rega-reference-header { padding-inline: 12px; }
+  .rega-reference-header .rega-reference-controls { gap: 6px; }
+  .rega-reference-controls > .rega-reference-updates { display: none; }
+  .v4-wordmark img { height: 24px; }
+}
