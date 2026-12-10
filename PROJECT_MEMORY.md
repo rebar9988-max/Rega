@@ -1885,3 +1885,9 @@ The previous design displayed English lettering from the reference bitmap even a
 - Fix PR #274 (squash 4ff2030): the redundant `status=completed` query parameter was dropped; the jq filter still requires `event == push` and `conclusion == success`, so the gate is unchanged.
 - main 4ff2030: CI 48405050139 success → Deploy 48410065057 success (identity guard, CI gate, OpenNext build, Worker/domain verification, D1 snapshot gate, wrangler deploy) → `rega24` Current Version ID e2549951-f579-4b56-88ec-f5bb653109a1. Production browser check 48410324096 against www.rega24.com: 337 ok, 0 failed. Beta health success.
 - Environment limit: this session cannot fetch www.rega24.com (agent proxy 403); live evidence comes from the GitHub deploy and production browser-check runs.
+
+### 2026-12-10 — V4.2 approved prototype composition live on the homepage
+- Owner feedback: V4.1 changed tokens only, so the site still looked like the old design. PR #276 (squash 03c1030) implements the approved V4 prototype composition: pearl glass header with the wordmark, glass hero, pill search with red round submit, glass banner dock, decorative V4 art card (`public/brand/rega24-v4-art.webp`, from the owner's banner), category wells, list-style business cards, floating glass bottom nav (mobile only). Database, APIs and features unchanged; no sample data.
+- Test fix during the PR: no RTL reordering of the `dir="ltr"` header (language-switcher geometry contract); header fits at 320px.
+- main 03c1030: CI 48484574248 success → Deploy 48487789599 success → `rega24` Version ID 490dcedc-35ca-40ed-a6c8-5905d85e5d7b. Production browser check 48487991032 success; Beta health success. Live HTML of www.rega24.com/ckb (Firecrawl, maxAge 0) contains `v4-home`, `v4-wordmark`, `v4-search`, `v4-art`, `v4-nav`.
+- Next safe step: apply V4 composition to other screens (business detail, search list, map, categories, account) one PR at a time.
