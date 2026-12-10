@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import { PageSchema } from "@/components/ui/PageSchema";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { LOCALE_META, isLocale, type Locale } from "@/i18n/locales";
 import { CATEGORY_ICON, FigmaIcon } from "@/components/home/FigmaIcon";
-import { Icon3D, StoreArt, hasIcon3D } from "@/components/home/Icon3D";
+import { StoreArt } from "@/components/home/Icon3D";
 import { softHyphenate } from "@/lib/soft-hyphen";
 import { MapBannerArt } from "@/components/home/HomeArt";
 import { HomeBusinessCard } from "@/components/home/HomeBusinessCard";
@@ -147,7 +148,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <div className="figma rega-home text-ink">
+      <div className="figma rega-home v4-home text-ink">
         <PageSchema name={`${t("bannerTitle")} ${t("bannerAccent")}`} description={t("bannerLead")} />
         {degraded && <NoEdgeCache />}
 
@@ -160,7 +161,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p className="rega-reference-lead">{t("bannerLead")}</p>
           </div>
           <div className="rb-inner">
-            <form id="home-search" tabIndex={-1} action={`/${locale}/projects`} role="search" className="rega-home-search rb-search">
+            <form id="home-search" tabIndex={-1} action={`/${locale}/projects`} role="search" className="rega-home-search rb-search v4-search">
+              <label className="rb-search-q">
+                <FigmaIcon name="search" className="rb-search-q-icon" />
+                <span className="sr-only">{t("what")}</span>
+                <input name="q" type="search" autoComplete="off" maxLength={120} placeholder={t("ask")} className="rb-search-input" />
+              </label>
+              <button type="submit" className="rb-search-btn" aria-label={tn("search")}>
+                <FigmaIcon name="chevron-right" className="rtl-flip" />
+              </button>
               <div className="rb-search-loc">
                 <FigmaIcon name="map-pin" className="rb-search-pin" />
                 <div className="min-w-0 flex-1">
@@ -172,25 +181,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   />
                 </div>
               </div>
-              <label className="rb-search-q">
-                <span className="sr-only">{t("what")}</span>
-                <input name="q" type="search" autoComplete="off" maxLength={120} placeholder={t("ask")} className="rb-search-input" />
-                <FigmaIcon name="search" className="rb-search-q-icon" />
-              </label>
-              <button type="submit" className="rb-search-btn" aria-label={tn("search")}>
-                <FigmaIcon name="search" className="" />
-              </button>
             </form>
-            <nav className="rb-cards" aria-label={t("categoriesTitle")}>
+            <nav className="rb-cards" aria-label={t("categoriesTitle")} style={{ "--dock-n": bannerCards.length } as CSSProperties}>
               {bannerCards.map((c) => (
                 <Link key={c.key} href={c.href} className="rb-card" data-testid={`banner-card-${c.key}`}>
-                  <FigmaIcon name={c.icon} className="" />
+                  <span className="rb-card-well"><FigmaIcon name={c.icon} className="" /></span>
                   <span className="rb-card-label">{c.label}</span>
                 </Link>
               ))}
             </nav>
           </div>
         </section>
+
+        {/* V4: the owner's Rega24 banner art as a calm glass card (decorative; the copy above is the real heading). */}
+        <figure className={`${BAND} v4-art`} aria-hidden="true">
+          <div className="v4-art-in">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/rega24-v4-art.webp" alt="" width={720} height={487} decoding="async" fetchPriority="high" />
+            <span className="v4-art-badge lg-glass">
+              <LogoMark className="size-7" sizes="28px" />Rega24
+            </span>
+          </div>
+        </figure>
 
         {/* ---------- Category tiles (the real category system) ---------- */}
         {tiles.length > 0 && (
@@ -200,7 +212,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <li>
                   <Link href="/travel" className="rh-tile rh-tile-travel" data-testid="home-travel-tile">
                     <span className="rh-tile-badge">{tt("newBadge")}</span>
-                    <Icon3D name="travel" className="rh-tile-art" />
+                    <span className="rh-tile-well"><FigmaIcon name="plane" className="rh-tile-icon" /></span>
                     <span className="rh-tile-label">{tn("travel")}</span>
                   </Link>
                 </li>
@@ -208,9 +220,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {tiles.map((c, i) => (
                 <li key={c.id} className={i >= extraFrom ? "rh-tile-extra" : undefined}>
                   <Link href={`/businesses/${c.slug}`} className="rh-tile">
-                    {hasIcon3D(c.slug)
-                      ? <Icon3D name={c.slug} className="rh-tile-art" />
-                      : <FigmaIcon name={CATEGORY_ICON[c.slug] ?? "briefcase-business"} className="rh-tile-icon" />}
+                    <span className="rh-tile-well"><FigmaIcon name={CATEGORY_ICON[c.slug] ?? "briefcase-business"} className="rh-tile-icon" /></span>
                     <span className="rh-tile-label"><Text value={tileName(c)} pageLang={pageLang} /></span>
                   </Link>
                 </li>

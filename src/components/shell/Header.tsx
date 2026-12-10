@@ -20,6 +20,10 @@ export async function Header() {
     <HeaderFrame
       homeControls={
         <>
+          <Link href="/" className="v4-wordmark" aria-label="Rega24">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/rega24-header-wordmark-240.webp" srcSet="/brand/rega24-header-wordmark-240.webp 240w, /brand/rega24-header-wordmark-480.webp 480w" sizes="132px" alt="" width={240} height={58} decoding="async" />
+          </Link>
           <a href="#home-latest" className="rega-reference-updates" aria-label={th("popularBusinesses")}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" /></svg>
           </a>
