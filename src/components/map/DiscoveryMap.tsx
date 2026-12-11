@@ -139,7 +139,8 @@ export function DiscoveryMap({
             disc.className = `grid ${n < 10 ? "size-10" : n < 100 ? "size-12" : "size-14"} place-items-center rounded-full border-4 border-white/85 bg-brand text-sm font-bold text-brand-ink shadow-lift transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110`;
             disc.textContent = String(n);
             el.append(disc);
-            el.setAttribute("aria-label", latest.current.labels.cluster(n));
+            // WCAG 2.5.3: the name contains the visible count (the label may use other digits, e.g. Arabic-Indic).
+            { const label = latest.current.labels.cluster(n); el.setAttribute("aria-label", label.includes(String(n)) ? label : `${n} · ${label}`); }
             el.addEventListener("click", async (ev) => {
               ev.stopPropagation();
               const source = map.getSource("rega-points") as GeoJSONSource;

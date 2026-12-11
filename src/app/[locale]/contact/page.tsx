@@ -34,9 +34,9 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const card = "card-lift group flex min-h-16 items-center gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-card hover:border-brand/40";
   const icon = "grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-text group-hover:bg-brand group-hover:text-brand-ink";
   const channels = [
-    { key: "phone", testid: "contact-phone", href: `tel:+${phoneDigits}`, icon: "phone", label: t("phone"), value: owner.phone, aria: t("phoneAria", { value: owner.phone }) },
-    { key: "email", testid: "contact-email", href: `mailto:${owner.publicEmail}`, icon: "mail", label: t("email"), value: owner.publicEmail, aria: t("emailAria", { value: owner.publicEmail }) },
-    { key: "whatsapp", testid: "contact-whatsapp", href: `https://wa.me/${phoneDigits}`, icon: "phone", label: t("whatsapp"), value: owner.phone, aria: t("whatsappAria", { value: owner.phone }), external: true },
+    { key: "phone", testid: "contact-phone", href: `tel:+${phoneDigits}`, icon: "phone", label: t("phone"), value: owner.phone },
+    { key: "email", testid: "contact-email", href: `mailto:${owner.publicEmail}`, icon: "mail", label: t("email"), value: owner.publicEmail },
+    { key: "whatsapp", testid: "contact-whatsapp", href: `https://wa.me/${phoneDigits}`, icon: "phone", label: t("whatsapp"), value: owner.phone, external: true },
   ];
 
   return (
@@ -47,7 +47,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <ul aria-label={t("channels")} className="grid gap-3 sm:grid-cols-2">
           {channels.map((c) => (
             <li key={c.key}>
-              <a href={c.href} aria-label={c.aria} data-testid={c.testid} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={card}>
+              <a href={c.href} data-testid={c.testid} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={card}>
                 <span className={icon}><HomeIcon name={c.icon} className="size-5" /></span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-muted">{c.label}</span>

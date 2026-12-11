@@ -158,7 +158,8 @@ export function DiscoveryMap({
             disc.className = `grid ${n < 10 ? "size-11" : n < 100 ? "size-12" : "size-14"} place-items-center rounded-full border-4 border-white/85 bg-brand text-sm font-bold text-brand-ink shadow-lift transition-transform duration-150 group-hover:scale-110 group-focus-visible:scale-110`;
             disc.textContent = String(n);
             el.append(disc);
-            el.setAttribute("aria-label", latest.current.labels.cluster(n));
+            // WCAG 2.5.3: the name contains the visible count (the label may use other digits, e.g. Arabic-Indic).
+            { const label = latest.current.labels.cluster(n); el.setAttribute("aria-label", label.includes(String(n)) ? label : `${n} · ${label}`); }
             el.addEventListener("click", async (ev) => {
               ev.stopPropagation();
               const source = map.getSource("rega-points") as GeoJSONSource;
@@ -195,7 +196,8 @@ export function DiscoveryMap({
             tail.innerHTML = '<path d="M0 0h12L6 6z" fill="currentColor"/>';
             el.append(body, tail);
             el.dataset.id = p.id;
-            el.setAttribute("aria-label", p.label ?? "");
+            // The visible badge is part of the name too (WCAG 2.5.3).
+            el.setAttribute("aria-label", p.badge ? `${p.label ?? ""} ${p.badge}` : p.label ?? "");
             el.addEventListener("click", (ev) => { ev.stopPropagation(); latest.current.onSelect(p.id ?? null); });
           } else {
             el.className = "rega-pin group grid size-9 place-items-center rounded-full";
