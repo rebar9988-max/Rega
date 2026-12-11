@@ -9,6 +9,6 @@ export function LogoMark({ className = "size-11", sizes = "48px" }: { className?
 export function Logo({ className = "", compact = false, inverse = false }: { className?: string; compact?: boolean; inverse?: boolean }) {
   return <span className={`inline-flex items-center gap-2 ${className}`} dir="ltr">
     <LogoMark className={`${compact ? "size-8" : "size-11"} ${inverse ? "shadow-[0_0_0_1.5px_rgb(255_255_255/.85)]" : ""}`} />
-    <span className="flex flex-col leading-tight"><span lang="ckb" dir="rtl" className={`text-[26px] font-bold ${inverse ? "text-white" : "text-brand-text"}`}>ڕێگا</span><span className={`text-[11px] font-bold tracking-wide ${inverse ? "text-white" : "text-ink"}`}>REGA24</span></span>
+    <span className="flex flex-col leading-tight"><span lang="ckb" dir="rtl" className={`text-[26px] font-bold ${inverse ? "text-white" : "text-brand-text"}`}>ڕێگا</span>{" "}<span className={`text-[11px] font-bold tracking-wide ${inverse ? "text-white" : "text-ink"}`}>REGA24</span></span>
   </span>;
 }
