@@ -182,7 +182,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </div>
               </div>
             </form>
-            <nav className="rb-cards" aria-label={t("categoriesTitle")} style={{ "--dock-n": bannerCards.length } as CSSProperties}>
+            <nav className={`rb-cards rb-cards-n${bannerCards.length}`} aria-label={t("categoriesTitle")} style={{ "--dock-n": bannerCards.length } as CSSProperties}>
               {bannerCards.map((c) => (
                 <Link key={c.key} href={c.href} className="rb-card" data-testid={`banner-card-${c.key}`}>
                   <span className="rb-card-well"><FigmaIcon name={c.icon} className="" /></span>
@@ -191,18 +191,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ))}
             </nav>
           </div>
-        </section>
-
-        {/* V4: the owner's Rega24 banner art as a calm glass card (decorative; the copy above is the real heading). */}
-        <figure className={`${BAND} v4-art`} aria-hidden="true">
-          <div className="v4-art-in">
+          {/* Owner banner 2026-12-10 (Calm Luxury 3D Liquid Glass): the 3D Rega24 scene closes the hero as one composition.
+              Decorative only — the heading, search and shortcuts above are the real content. */}
+          <picture className="rb-scene" aria-hidden="true">
+            <source media="(max-width: 639.98px)" srcSet="/brand/rega24-hero-scene-m.webp" width={760} height={394} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/rega24-v4-art.webp" alt="" width={720} height={487} decoding="async" fetchPriority="high" />
-            <span className="v4-art-badge lg-glass">
-              <LogoMark className="size-7" sizes="28px" />Rega24
-            </span>
-          </div>
-        </figure>
+            <img
+              src="/brand/rega24-hero-scene-1536.webp"
+              srcSet="/brand/rega24-hero-scene-768.webp 768w, /brand/rega24-hero-scene-1536.webp 1536w"
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              alt=""
+              width={1536}
+              height={394}
+              decoding="async"
+              fetchPriority="high"
+            />
+          </picture>
+        </section>
 
         {/* ---------- Category tiles (the real category system) ---------- */}
         {tiles.length > 0 && (

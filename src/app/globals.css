@@ -1956,7 +1956,10 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
 /* ---------- hero: pearl band, question, search pill; banner shortcuts as the glass dock ---------- */
 .v4-home .rega-banner.rega-editorial-hero {
   position: relative;
-  padding: 4px 16px 0;
+  isolation: isolate;
+  overflow: clip;
+  text-align: center;
+  padding: 10px 16px 0;
   color: var(--ink);
   border: 1px solid transparent;
   border-top: 0;
@@ -1977,16 +1980,17 @@ html:not([lang="ckb-IQ"]) .rega-reference-language-trigger span {
   background: none;
   container-type: normal;
 }
-.v4-home .rega-reference-hero h1 { position: static; margin: 0; pointer-events: auto; font-size: 26px; line-height: 1.35; font-weight: 700; }
+.v4-home .rega-reference-hero h1 { position: static; margin: 0; pointer-events: auto; font-size: clamp(25px, 7vw, 30px); line-height: 1.3; font-weight: 800; text-wrap: balance; }
 .v4-home :is(.rega-reference-title, .rega-reference-cta, .rega-reference-lead) {
   position: static; display: inline; height: auto; min-height: 0; padding: 0; text-align: start; font-size: inherit; place-items: normal;
 }
-.v4-home .rega-reference-title { color: var(--ink); font-weight: 700; }
-.v4-home .rega-reference-cta { color: var(--brand-text); font-weight: 700; border-radius: 6px; text-decoration: none; }
+.v4-home :is(.rega-reference-title, .rega-reference-cta) { text-align: center; }
+.v4-home .rega-reference-title { color: var(--ink); font-weight: 800; }
+.v4-home .rega-reference-cta { color: var(--brand-text); font-weight: 800; border-radius: 6px; text-decoration: none; }
 .v4-home .rega-reference-cta:hover { text-decoration: underline; text-underline-offset: 4px; }
-.v4-home .rega-reference-lead { display: block; margin: 4px 0 14px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.6; }
+.v4-home .rega-reference-lead { display: block; max-width: 34em; margin: 6px auto 16px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.65; text-align: center; text-wrap: pretty; }
 html[dir="ltr"] .v4-home .rega-reference-hero h1 { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; }
-.v4-home .rega-banner .rb-inner { width: 100%; max-width: 1200px; padding: 0; background: none; container-type: normal; }
+.v4-home .rega-banner .rb-inner { width: 100%; max-width: 1200px; padding: 0; background: none; container-type: normal; text-align: start; }
 
 .v4-home .rega-banner .rb-search.v4-search {
   display: grid;
@@ -2030,7 +2034,7 @@ html[dir="rtl"] .v4-home .rega-banner .rb-search.v4-search { padding: 6px 18px 6
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   max-width: 1200px;
-  margin: 16px auto -30px;
+  margin: 12px auto 0;
   padding: 6px;
   border: 1px solid transparent;
   border-radius: 24px;
@@ -2057,17 +2061,40 @@ html[dir="rtl"] .v4-home .rega-banner .rb-search.v4-search { padding: 6px 18px 6
 .v4-home .rega-banner .rb-card svg { width: 19px; height: 19px; color: currentColor; stroke-width: 1.8; }
 .v4-home .rega-banner .rb-card-label { font-size: 12px; font-weight: 600; line-height: 1.3; }
 
-/* Brand art card */
-.v4-home .v4-art { position: relative; margin-top: 46px; margin-bottom: 0; }
-.v4-home .v4-art > .v4-art-in > img {
-  display: block; width: 100%; height: auto; aspect-ratio: 2.1 / 1; object-fit: cover; object-position: 50% 45%;
-  border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow-float);
+/* Hero scene (owner banner 2026-12-10): the 3D Rega24 phone, pin and skyline close the hero edge to edge; the sky
+   melts into the pearl band through a mask, so text, search, dock and art read as one composition. */
+.v4-home .rega-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 118% -26%, transparent 64%, rgb(212 42 32 / .11) 65.2%, rgb(212 42 32 / .03) 68%, transparent 69%),
+    radial-gradient(110% 56% at -20% -28%, transparent 65%, rgb(190 196 206 / .4) 66%, rgb(255 255 255 / .2) 68.5%, transparent 69.5%),
+    radial-gradient(70% 40% at 50% 0%, var(--light), transparent 72%);
 }
-.v4-home .v4-art-badge {
-  position: absolute; inset-block-end: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink);
+.v4-home .rega-banner > * { position: relative; }
+.v4-home .rb-scene { display: block; margin: 6px -16px 0; pointer-events: none; }
+.v4-home .rb-scene img {
+  display: block; width: 100%; height: auto; aspect-ratio: 760 / 394; object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 24%);
 }
-html[dir="rtl"] .v4-home .v4-art-badge { padding: 6px 6px 6px 12px; }
+@media (min-width: 640px) { .v4-home .rb-scene img { aspect-ratio: 1536 / 394; } }
+/* Five shortcuts on a phone: a centred 3 + 2 dock instead of a grid with an empty sixth cell. */
+@media (max-width: 767.98px) {
+  .v4-home .rega-banner .rb-cards-n5 { display: flex; flex-wrap: wrap; justify-content: center; }
+  .v4-home .rega-banner .rb-cards-n5 > .rb-card { flex: 0 0 calc((100% - 8px) / 3); }
+}
+@media (min-width: 520px) and (max-width: 767.98px) {
+  .v4-home .rega-banner .rb-cards-n5 { flex-wrap: nowrap; }
+  .v4-home .rega-banner .rb-cards-n5 > .rb-card { flex: 1 1 0; }
+}
+@keyframes rb-rise { from { transform: translateY(10px); } }
+@keyframes rb-settle { from { transform: scale(1.025); } }
+.v4-home .rega-reference-hero, .v4-home .rega-banner .rb-inner { animation: rb-rise var(--dur-slow) var(--ease-standard) both; }
+.v4-home .rega-banner .rb-inner { animation-delay: 60ms; }
+.v4-home .rb-scene img { animation: rb-settle 900ms var(--ease-standard) both; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .v4-home :is(.rega-reference-hero, .rb-inner, .rb-scene img) { animation: none; }
+}
 
 /* Categories: line icons in pearl wells (lg-cat) */
 .v4-home .rh-tiles-band { margin-top: 20px; }
@@ -2147,13 +2174,19 @@ html[dir="rtl"] .v4-home .v4-art-badge { padding: 6px 6px 6px 12px; }
 }
 @media (min-width: 768px) {
   .rega-header.rega-reference-header { padding: 14px 32px 0; }
-  .v4-home .rega-banner.rega-editorial-hero { margin: 0 24px; padding: 8px 28px 0; border-radius: 0 0 var(--lg-radius-xl) var(--lg-radius-xl); }
-  .v4-home .rega-reference-hero h1 { font-size: 34px; line-height: 1.25; }
-  .v4-home .rega-reference-lead { font-size: 16px; }
-  .v4-home .rega-banner .rb-inner, .v4-home .rega-reference-hero { max-width: 720px; }
-  .v4-home .rega-banner .rb-cards { max-width: 720px; grid-template-columns: repeat(var(--dock-n, 6), minmax(0, 1fr)); }
-  .v4-home .v4-art { max-width: 1200px; }
-  .v4-home .v4-art img { aspect-ratio: 3.2 / 1; }
+  .v4-home .rega-banner.rega-editorial-hero { max-width: 1392px; margin-inline: max(24px, calc((100% - 1392px) / 2)); padding: 18px 28px 0; border-radius: 0 0 var(--lg-radius-xl) var(--lg-radius-xl); }
+  .v4-home .rega-reference-hero h1 { font-size: clamp(34px, 4.4vw, 46px); line-height: 1.2; }
+  html[dir="ltr"] .v4-home .rega-reference-hero h1 { letter-spacing: -.025em; }
+  .v4-home .rega-reference-lead { max-width: 40em; font-size: 16.5px; margin-block: 10px 20px; }
+  .v4-home .rega-banner .rb-inner, .v4-home .rega-reference-hero { max-width: 720px; margin-inline: auto; }
+  .v4-home .rega-banner .rb-cards { max-width: 720px; margin-top: 14px; grid-template-columns: repeat(var(--dock-n, 6), minmax(0, 1fr)); }
+  .v4-home .rb-scene { max-width: 1200px; margin: 4px auto 0; }
+  .v4-home .rb-scene img {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(180deg, transparent 0, #000 22%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-composite: intersect;
+  }
 }
 @media (min-width: 1024px) {
   .v4-home .rega-banner .rb-cards { grid-template-columns: repeat(var(--dock-n, 6), minmax(0, 1fr)); }
@@ -2213,8 +2246,8 @@ html[dir="rtl"] .v4-home .v4-art-badge { padding: 6px 6px 6px 12px; }
 .v4-home .rh-tab[aria-selected="true"] svg { color: currentColor; }
 :root[data-theme="dark"] .rega-header.rega-reference-header { color: var(--ink); }
 @media (min-width: 768px) { .v4-nav { display: none; } }
-.v4-home .v4-art-in { position: relative; }
-@media (min-width: 1024px) { .v4-home .v4-art > .v4-art-in > img { aspect-ratio: 4 / 1; } }
+
+
 /* One header geometry in every language (the language trigger is a stable anchor); phones under 380 px drop the
    updates shortcut so the bar never overflows. */
 .rega-reference-controls > a.v4-wordmark { min-width: 0; flex: 0 1 auto; }
