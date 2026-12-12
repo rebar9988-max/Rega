@@ -26,19 +26,24 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const [t, user, cities] = await Promise.all([getTranslations("community"), currentUser().catch(() => null), listSelectorCities().catch(() => [])]);
   const options = cities.map((c) => ({ id: c.id, label: localize({ ...c, name: c.nameEn }, "name", locale as Locale).text }));
   return (
-    <>
+    <div className="v5-community-page">
       <ContentIndex section="community" locale={locale} searchParams={await searchParams} />
       <section id="compose" className="container-page mb-12 scroll-mt-28" aria-label={t("composeTitle")}>
         {user ? (
           <CommunityComposer locale={locale} cities={options} />
         ) : (
           <div className="v5-composer">
-            <h2 className="v5-composer-title">{t("composeTitle")}</h2>
-            <p className="text-sm text-muted">{t("loginNote")}</p>
+            <div className="v5-composer-head">
+              <span className="v5-composer-well" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" /></svg></span>
+              <div className="min-w-0">
+                <h2 className="v5-composer-title">{t("composeTitle")}</h2>
+                <p className="text-sm text-muted">{t("loginNote")}</p>
+              </div>
+            </div>
             <Link href={`/login?next=${encodeURIComponent(`/${locale}/community#compose`)}`} className="v5-composer-btn self-start" data-testid="community-login">{t("loginCta")}</Link>
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }
