@@ -94,7 +94,8 @@
     "projects": "Projeler ve Hizmetler",
     "projectsShort": "Projeler",
     "settings": "Ayarlar",
-    "care": "Uzman hizmetleri"
+    "care": "Uzman hizmetleri",
+    "community": "Topluluk"
   },
   "home": {
     "heroTitle": "Tüm işletmeler, hizmetler ve konumlar tek yerde",
@@ -1168,7 +1169,8 @@
     "jobs": "Almanya ve Avrupa'daki Kürtler için iş ilanları: şehre ve kategoriye göre fırsatları bulun, işverene doğrudan başvurun.",
     "events": "Almanya ve Avrupa'daki Kürt etkinlikleri: Newroz kutlamaları, konserler ve topluluk toplantılarını şehre ve tarihe göre bulun.",
     "guides": "Almanya ve Avrupa'da yaşam için REGA rehberleri: birkaç dilde anlaşılır yazıları tek yerde okuyun.",
-    "entryFallback": "{title}: Rega24'da {kind}, Almanya ve Avrupa için Kürt portalı."
+    "entryFallback": "{title}: Rega24'da {kind}, Almanya ve Avrupa için Kürt portalı.",
+    "community": "Rega24 topluluğu: şehir hayatı, mekânlar ve hizmetler hakkında sakinlerin soruları, deneyimleri ve önerileri tek yerde."
   },
   "seoPages": {
     "inCity": "{city} şehrindeki işletmeler",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Başlangıç",
     "labelEnds": "Bitiş",
     "labelReading": "Okuma süresi",
-    "expired": "Süresi doldu"
+    "expired": "Süresi doldu",
+    "kindCommunity": "Topluluk gönderisi"
   },
   "locationPicker": {
     "title": "Konum seçin",
@@ -1624,5 +1627,25 @@
     "darkMode": "Koyu mod",
     "darkModeHint": "Yalnızca bu tarayıcıda kaydedilir.",
     "info": "Bilgi ve yardım"
+  },
+  "community": {
+    "composeTitle": "Gönderi veya soru yaz",
+    "fieldTitle": "Başlık",
+    "fieldCity": "Şehir",
+    "fieldBody": "Sorun, deneyimin veya ipucun",
+    "anyCity": "Tüm şehirler",
+    "submit": "İncelemeye gönder",
+    "submitted": "Teşekkürler! Gönderin iletildi ve incelendikten sonra yayınlanacak.",
+    "reviewNote": "Her gönderi yayınlanmadan önce Rega24 ekibi tarafından incelenir.",
+    "loginNote": "Toplulukta yazmak için lütfen giriş yap.",
+    "loginCta": "Giriş yap",
+    "error_login": "Lütfen önce giriş yap.",
+    "error_unverified": "Lütfen önce e-posta adresini doğrula.",
+    "error_invalid": "Lütfen bir başlık (en az 3 karakter) ve bir metin (en az 10 karakter) gir.",
+    "error_limit": "Bugünkü gönderi sınırına ulaştın. Lütfen yarın tekrar dene.",
+    "error_disabled": "Topluluk şu anda kullanılamıyor.",
+    "homeTitle": "Bölge haberleri, sorular ve komşu önerileri",
+    "homeLead": "Bilgi paylaşmak, soru sormak ve şehrin en iyi yerlerini önermek için Rega24'ün yerel topluluk ağı.",
+    "homeCta": "Gönderi veya soru yaz"
   }
 }

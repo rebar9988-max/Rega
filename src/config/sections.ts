@@ -68,6 +68,8 @@ export const SECTIONS: readonly SectionDef[] = [
   { key: "jobs", path: "/jobs", icon: "briefcase", order: 60, enabled: false, content: true, header: true, mobile: true, footer: "explore", sitemap: true, assistant: true, note: "Hidden until launch" },
   { key: "events", path: "/events", icon: "calendar", order: 70, enabled: false, content: true, mobile: true, footer: "explore", sitemap: true, assistant: true, note: "Removed from public REGA navigation" },
   { key: "guides", path: "/guides", icon: "book", order: 80, enabled: true, content: true, mobile: true, footer: "explore", sitemap: true, assistant: true },
+  // Community (owner 2026-12-12): members post questions and local tips; every post is reviewed in /dr before it is public.
+  { key: "community", path: "/community", icon: "users", order: 85, enabled: true, content: true, mobile: true, footer: "explore", sitemap: true },
   { key: "about", path: "/about", icon: "info", order: 90, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "forBusiness", path: "/for-business", icon: "store", order: 95, enabled: true, mobile: true, footer: "more", sitemap: true },
   { key: "register", path: "/register", order: 97, enabled: true, sitemap: true },

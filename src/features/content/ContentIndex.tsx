@@ -96,7 +96,9 @@ async function Results({ section, locale, filters, active }: { section: ContentS
           <EmptyState
             title={active ? t("common.empty") : t("content.emptyPublic")}
             body={active ? t("empty.tryOther") : undefined}
-            action={<Link href="/for-business" className={buttonClass("primary")} data-testid="be-first-cta">{t("content.emptyCta")}</Link>}
+            action={section === "community"
+              ? <a href="#compose" className={buttonClass("primary")} data-testid="be-first-cta">{t("community.composeTitle")}</a>
+              : <Link href="/for-business" className={buttonClass("primary")} data-testid="be-first-cta">{t("content.emptyCta")}</Link>}
           />
         </div>
       )}

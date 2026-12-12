@@ -88,7 +88,7 @@ export async function saveEntryAction(_prev: EntryFormState, formData: FormData)
       const e = parsed.data as { startsAt: Date; endsAt?: Date; venue?: string; infoUrl?: string };
       const data = { startsAt: e.startsAt, endsAt: e.endsAt ?? null, venue: e.venue ?? null, infoUrl: e.infoUrl ?? null };
       await tx.eventDetails.upsert({ where: { listingId: id }, update: data, create: { listingId: id, ...data } });
-    } else {
+    } else if (section === "guides") {
       const g = parsed.data as { readMinutes?: number };
       await tx.guideDetails.upsert({ where: { listingId: id }, update: { readMinutes: g.readMinutes ?? null }, create: { listingId: id, readMinutes: g.readMinutes ?? null } });
     }

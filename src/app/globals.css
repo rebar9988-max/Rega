@@ -2762,3 +2762,21 @@ main .rega-card.v5-dcard { display: flex; flex-direction: column; padding: 0; ov
 .v5-dcard:hover .v5-dcard-title a { color: var(--brand-text); }
 .v5-dcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--v5-red-600) 12%, transparent); }
 @media (prefers-reduced-motion: reduce) { .v5-dcard-img, .v5-dcard:hover .v5-dcard-img { transition: none; transform: none; } }
+
+/* ── V5.3 — community (new website "کۆمەڵگا و ژیانی گەڕەک"): home band and composer ─────────────────────────────── */
+.v5-community-band { margin-top: 32px; padding: 20px; border-radius: 32px; background: var(--v5-surface); border: 1px solid var(--v5-surface-border); box-shadow: var(--v5-surface-shadow); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+@media (min-width: 640px) { .v5-community-band { padding: 28px; } }
+.v5-community-head { display: flex; flex-direction: column; gap: 16px; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid color-mix(in srgb, var(--v5-red-600) 12%, transparent); }
+@media (min-width: 640px) { .v5-community-head { flex-direction: row; align-items: center; justify-content: space-between; } }
+.v5-community-band .v5-guides:empty { display: none; }
+.v5-composer { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 24px; background: var(--v5-card); border: 1px solid var(--v5-card-border); box-shadow: var(--v5-card-shadow); }
+.v5-composer-title { margin: 0; font-size: 17px; font-weight: 900; color: var(--ink); }
+.v5-field { width: 100%; min-height: 44px; padding: 0 14px; border-radius: 12px; color: var(--ink); font-size: 14px; font-weight: 500; background: rgb(255 255 255 / .85); border: 1px solid rgb(254 202 202 / .8); box-shadow: inset 0 1px 2px rgb(153 27 27 / .03); outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.v5-field:focus { background: #fff; border-color: var(--v5-red-600); box-shadow: 0 0 0 4px rgb(220 38 38 / .14); }
+:root[data-theme="dark"] .v5-field { background: var(--surface); border-color: var(--line); }
+textarea.v5-field { min-height: 112px; line-height: 1.7; resize: vertical; }
+.v5-composer-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 16px; color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; background: var(--v5-accent); border: 1px solid rgb(255 255 255 / .38); box-shadow: var(--v5-accent-shadow); cursor: pointer; transition: transform .2s ease, filter .2s ease; }
+.v5-composer-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.v5-composer-btn:disabled { opacity: .6; cursor: default; transform: none; }
+.v5-composer-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.v5-composer-done { padding: 18px 20px; border-radius: 20px; font-weight: 700; color: var(--brand-text); background: color-mix(in srgb, var(--v5-red-600) 8%, transparent); border: 1px solid var(--v5-card-border); }

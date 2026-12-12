@@ -94,7 +94,8 @@
     "projects": "Projecten en diensten",
     "projectsShort": "Projecten",
     "settings": "Instellingen",
-    "care": "Expertdiensten"
+    "care": "Expertdiensten",
+    "community": "Community"
   },
   "home": {
     "heroTitle": "Alle bedrijven, diensten en plekken op één plek",
@@ -1168,7 +1169,8 @@
     "jobs": "Banen voor Koerden in Duitsland en Europa: vind vacatures per stad en categorie en solliciteer direct bij de werkgever.",
     "events": "Koerdische evenementen in Duitsland en Europa: vind Newroz-feesten, concerten en gemeenschapsbijeenkomsten per stad en datum.",
     "guides": "REGA-gidsen voor het leven in Duitsland en Europa: duidelijke artikelen in meerdere talen, overzichtelijk op één plek.",
-    "entryFallback": "{title}: {kind} op Rega24, het Koerdische portaal voor Duitsland en Europa."
+    "entryFallback": "{title}: {kind} op Rega24, het Koerdische portaal voor Duitsland en Europa.",
+    "community": "De Rega24-community: vragen, ervaringen en tips van inwoners over stadsleven, plekken en diensten, allemaal op één plek."
   },
   "seoPages": {
     "inCity": "Bedrijven in {city}",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Begint",
     "labelEnds": "Eindigt",
     "labelReading": "Leestijd",
-    "expired": "Verlopen"
+    "expired": "Verlopen",
+    "kindCommunity": "Communitybericht"
   },
   "locationPicker": {
     "title": "Kies een locatie",
@@ -1624,5 +1627,25 @@
     "darkMode": "Donkere modus",
     "darkModeHint": "Alleen in deze browser opgeslagen.",
     "info": "Informatie en hulp"
+  },
+  "community": {
+    "composeTitle": "Schrijf een bericht of vraag",
+    "fieldTitle": "Titel",
+    "fieldCity": "Stad",
+    "fieldBody": "Je vraag, ervaring of tip",
+    "anyCity": "Alle steden",
+    "submit": "Verzenden voor controle",
+    "submitted": "Bedankt! Je bericht is verzonden en wordt na controle gepubliceerd.",
+    "reviewNote": "Elk bericht wordt vóór publicatie door het Rega24-team gecontroleerd.",
+    "loginNote": "Log in om in de community te schrijven.",
+    "loginCta": "Inloggen",
+    "error_login": "Log eerst in.",
+    "error_unverified": "Bevestig eerst je e-mailadres.",
+    "error_invalid": "Vul een titel (minstens 3 tekens) en een tekst (minstens 10 tekens) in.",
+    "error_limit": "Je hebt de berichtenlimiet van vandaag bereikt. Probeer het morgen opnieuw.",
+    "error_disabled": "De community is nu niet beschikbaar.",
+    "homeTitle": "Lokaal nieuws, vragen en tips van buren",
+    "homeLead": "Het lokale communitynetwerk van Rega24 om informatie te delen, vragen te stellen en de beste plekken in de stad aan te raden.",
+    "homeCta": "Schrijf een bericht of vraag"
   }
 }
