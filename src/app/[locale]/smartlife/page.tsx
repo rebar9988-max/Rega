@@ -5,6 +5,7 @@ import { isLocale, type Locale } from "@/config/locales";
 import { sectionEnabled } from "@/config/sections";
 import { pageMetadata } from "@/lib/seo";
 import { PageSchema } from "@/components/ui/PageSchema";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ConsentBanner } from "@/components/shell/ConsentBanner";
 import { isCategorySlug, offerText, SUBCATEGORIES } from "@/features/smartlife/config";
 import { publicCopy } from "@/features/smartlife/i18n";
@@ -51,12 +52,10 @@ export default async function SmartLifePage({ params, searchParams }: Props) {
   const offers = await loadOffers(locale);
 
   return (
-    <div className="container-page py-6 md:py-10">
+    <>
+    <PageHeader title={<bdi>{t.title}</bdi>} subtitle={t.lead} />
+    <div className="container-page pb-6 md:pb-10">
       <PageSchema type="CollectionPage" name={t.title} description={t.lead} path={PATH} crumbs={[{ name: t.title, path: PATH }]} />
-      <header className="mb-6 max-w-3xl">
-        <h1 className="text-2xl font-extrabold text-ink md:text-3xl"><bdi>{t.title}</bdi></h1>
-        <p className="mt-2 text-base text-muted">{t.lead}</p>
-      </header>
       <SmartLifeClient offers={offers} copy={t} locale={locale} initialCategory={c} initialSub={s} welcomeHref={`/${locale}/welcome`} />
       <footer className="mt-10 border-t border-line pt-4 text-xs text-muted">
         <p>{t.storageNote}</p>
@@ -67,5 +66,6 @@ export default async function SmartLifePage({ params, searchParams }: Props) {
       </footer>
       <ConsentBanner />
     </div>
+    </>
   );
 }

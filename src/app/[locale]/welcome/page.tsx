@@ -5,6 +5,7 @@ import { isLocale } from "@/config/locales";
 import { sectionEnabled } from "@/config/sections";
 import { pageMetadata } from "@/lib/seo";
 import { PageSchema } from "@/components/ui/PageSchema";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ConsentBanner } from "@/components/shell/ConsentBanner";
 import { WELCOME_PILLARS } from "@/features/smartlife/config";
 import { OFFICIAL_SOURCES, PILLAR_META, SOURCE_NAMES, publicCopy } from "@/features/smartlife/i18n";
@@ -30,12 +31,10 @@ export default async function WelcomePage({ params }: Props) {
   const t = copy.welcome;
 
   return (
-    <div className="container-page py-6 md:py-10">
+    <>
+    <PageHeader title={t.title} subtitle={t.lead} />
+    <div className="container-page pb-6 md:pb-10">
       <PageSchema type="WebPage" name={t.title} description={t.lead} path={PATH} crumbs={[{ name: t.title, path: PATH }]} />
-      <header className="mb-6 max-w-3xl">
-        <h1 className="text-2xl font-extrabold text-ink md:text-3xl">{t.title}</h1>
-        <p className="mt-2 text-base text-muted">{t.lead}</p>
-      </header>
 
       <nav aria-label={t.title} className="mb-6 flex flex-wrap gap-2">
         {WELCOME_PILLARS.map((p) => (
@@ -89,5 +88,6 @@ export default async function WelcomePage({ params }: Props) {
       </footer>
       <ConsentBanner />
     </div>
+    </>
   );
 }
