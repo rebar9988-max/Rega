@@ -36,7 +36,7 @@ export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: H
       <div className="rh-biz-media">
         {b.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...responsiveImage(b.coverUrl)} sizes="96px" alt="" width={480} height={300} loading="lazy" decoding="async" className="rh-biz-img" />
+          <img {...responsiveImage(b.coverUrl)} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="" width={480} height={300} loading="lazy" decoding="async" className="rh-biz-img" />
         ) : (
           <div className="rh-biz-fallback"><Avatar name={name.text} src={b.logoUrl} size="size-16" /></div>
         )}
