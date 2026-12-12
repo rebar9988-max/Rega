@@ -3,7 +3,13 @@
 import type { ReactNode } from "react";
 import { usePathname } from "@/i18n/routing";
 
-export function HeaderFrame({ homeControls, menu, account, children }: {
+/**
+ * REGA24 new website (owner 2026-12-12): one liquid-glass header bar on every page, brand lockup at the start.
+ * Home adds the language pill, saved and the business CTA; inner pages keep the compact set (brand, search, menu).
+ */
+export function HeaderFrame({ brand, search, homeControls, menu, account, children }: {
+  brand: ReactNode;
+  search: ReactNode;
   homeControls: ReactNode;
   menu: ReactNode;
   account: ReactNode;
@@ -12,21 +18,15 @@ export function HeaderFrame({ homeControls, menu, account, children }: {
   const home = usePathname() === "/";
 
   return (
-    <header className={`rega-header relative z-40 text-white ${home ? "rega-reference-header" : "rega-header-compact"}`} dir="ltr">
+    <header className={`rega-header rega-reference-header v5-header relative z-40 ${home ? "v5-header-home" : "v5-header-inner"}`} dir="ltr">
       {children}
-      {home ? (
-        <div className="rega-header-controls rega-reference-controls">
-          {homeControls}
-          {menu}
-          {account}
-        </div>
-      ) : (
-        <div className="rega-header-inner">
-          <div className="rega-header-row">
-            <div className="rega-header-controls">{menu}</div>
-          </div>
-        </div>
-      )}
+      <div className="rega-header-controls rega-reference-controls v5-bar">
+        {brand}
+        {search}
+        {home && homeControls}
+        {menu}
+        {home && account}
+      </div>
     </header>
   );
 }

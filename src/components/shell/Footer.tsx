@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { Logo } from "@/components/ui/Logo";
+import { BrandLockup } from "@/components/ui/BrandLockup";
 import { footerNav } from "./nav";
 import { SOCIAL_DISPLAY_NAME, socialProfiles } from "@/lib/seo";
 
@@ -26,11 +26,11 @@ export async function Footer() {
   return (
     // Phones: one compact block (logo + tagline, one wrapped row of links, copyright). The main sections are already in
     // the bottom tab bar and the menu, so the "explore" column is desktop-only; About, contact and legal stay everywhere.
-    <footer className="rega-footer mt-8 border-t border-line md:mt-12">
-      <div className="container-page flex flex-col gap-2.5 py-4 md:flex-row md:items-center md:justify-between md:gap-8 md:py-5">
+    <footer className="rega-footer v5-footer mt-8 border-t border-line md:mt-12">
+      <div className="container-page v5-footer-card flex flex-col gap-2.5 py-4 md:flex-row md:items-center md:justify-between md:gap-8 md:py-5">
         <div className="flex items-center justify-between gap-3 md:block md:max-w-sm md:space-y-1.5">
-          <Link href="/" className="inline-flex shrink-0 items-center rounded-lg" dir="ltr">
-            <Logo compact />
+          <Link href="/" className="inline-flex shrink-0 items-center rounded-lg" dir="ltr" aria-label="Rega24">
+            <BrandLockup />
           </Link>
           <p className="min-w-0 text-end text-xs text-muted md:text-start">{tf("tagline")}</p>
           {social.length > 0 && (

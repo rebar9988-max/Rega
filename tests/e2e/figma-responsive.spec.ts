@@ -27,8 +27,8 @@ for (const locale of LOCALES) {
       const bannerHeader = page.locator("header.rega-reference-header");
       const menu = await bannerHeader.locator(".rega-header-menu").boundingBox();
       expect(menu && menu.x >= 0 && menu.x + menu.width <= width).toBeTruthy();
-      // V4 (owner-approved Calm Luxury 3D Liquid Glass): pearl header with the Rega24 wordmark, no painted banner.
-      await expect(bannerHeader.locator(".v4-wordmark img")).toBeVisible();
+      // New website (owner 2026-12-12): glass header bar led by the REGA24 brand lockup.
+      await expect(bannerHeader.locator(".v4-wordmark .rega-brand-lockup")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       const hero = page.locator(".rega-editorial-hero");
       await expect(hero.getByRole("searchbox")).toBeVisible();
