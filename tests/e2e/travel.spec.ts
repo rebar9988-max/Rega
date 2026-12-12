@@ -33,22 +33,14 @@ test("travel: home banner opens Rega24Travel; the map CTA is gone", async ({ pag
   await expect(page).toHaveURL(/\/ckb\/travel$/);
 });
 
-test("travel: home artwork keeps its framing and aligns the single CTA", async ({ page }) => {
+test("travel: the home guide card opens Rega24Travel (new website, owner 2026-12-12)", async ({ page }) => {
   for (const [locale, width] of [["ckb", 375], ["en", 1440]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/${locale}`);
-    const banner = page.getByTestId("home-travel-banner");
-    const image = banner.getByRole("img");
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveJSProperty("naturalWidth", 1536);
-    await expect(image).toHaveJSProperty("naturalHeight", 864);
-    const imageBox = (await image.boundingBox())!;
-    expect(imageBox.width / imageBox.height).toBeCloseTo(16 / 9, 2);
-    await expect(banner.getByRole("link")).toHaveCount(1);
-    const cta = banner.getByRole("link");
-    const box = (await cta.boundingBox())!;
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect((box.x - imageBox.x) / imageBox.width).toBeCloseTo(0.052, 2);
+    const cta = page.getByTestId("home-travel-cta");
+    await cta.scrollIntoViewIfNeeded();
+    await expect(cta).toHaveAttribute("href", `/${locale}/travel`);
+    expect((await cta.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await cta.click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/travel$`));

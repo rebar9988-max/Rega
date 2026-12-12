@@ -7,8 +7,7 @@ import { HOME_GLASS_COPY as COPY, type CardKey } from "./home-glass-i18n";
 /**
  * Home glass cards: SmartLife, Welcome (Travel has its own Rega24Travel banner above) (owner design 2026-12-03, from the owner's Canva reference
  * "Rega24-Glass-Cards"). Real photos (text-free WebP in /public/home/cards), glass panel, icon chip and button in
- * HTML/CSS, every word from the visitor's language below. Placed under the Rega24Travel banner; header and
- * top banner untouched.
+ * HTML/CSS, every word from the visitor's language below. Since 2026-12-12 they are new-website guide cards.
  */
 const CARDS: { key: CardKey; href: string; icon: SmartIconName; section: string }[] = [
   { key: "smartlife", href: "/smartlife", icon: "layers", section: "smartlife" },
@@ -19,27 +18,20 @@ export function HomeGlassCards({ locale, className = "" }: { locale: Locale; cla
   const t = COPY[locale] ?? COPY.en;
   const cards = CARDS.filter((c) => sectionEnabled(c.section));
   if (!cards.length) return null;
+  // New website (owner 2026-12-12): rendered as guide cards inside the home guide hub grid.
   return (
-    <section className={className} aria-label={t.label} data-testid="home-glass-cards">
-      <ul className="rg-glass-grid">
-        {cards.map((c) => (
-          <li key={c.key}>
-            <Link href={c.href} className="rg-glass-card group" data-testid={`home-glass-${c.key}`} aria-labelledby={`rg-glass-${c.key}-t`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/home/cards/${c.key}.webp`} alt="" width={1000} height={496} loading="lazy" decoding="async" className="rg-glass-photo" />
-              <span className="rg-glass-panel">
-                <span className="rg-glass-chip" aria-hidden="true"><SmartIcon name={c.icon} className="size-7" /></span>
-                <span id={`rg-glass-${c.key}-t`} className="rg-glass-title">{t[c.key].title}</span>
-                <span className="rg-glass-lead">{t[c.key].lead}</span>
-                <span className="rg-glass-btn">
-                  {t.cta}
-                  <SmartIcon name="arrow" className="size-5 shrink-0 rtl:-scale-x-100" />
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      {cards.map((c) => (
+        <Link key={c.key} href={c.href} className={`v5-guide ${className}`} data-testid={`home-glass-${c.key}`} aria-labelledby={`rg-glass-${c.key}-t`}>
+          <span className="v5-guide-tag"><span className="v5-guide-well" aria-hidden="true"><SmartIcon name={c.icon} className="size-5" /></span><span dir="ltr">Rega24</span></span>
+          <span id={`rg-glass-${c.key}-t`} className="v5-guide-title">{t[c.key].title}</span>
+          <span className="v5-guide-lead">{t[c.key].lead}</span>
+          <span className="v5-guide-cta">
+            {t.cta}
+            <SmartIcon name="arrow" className="size-4 shrink-0 rtl:-scale-x-100" />
+          </span>
+        </Link>
+      ))}
+    </>
   );
 }

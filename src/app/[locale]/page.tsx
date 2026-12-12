@@ -202,36 +202,54 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        {/* ---------- Category tiles (the real category system) ---------- */}
-        {tiles.length > 0 && (
-          <nav aria-label={t("categoriesTitle")} className={`${BAND} rh-tiles-band`}>
-            <ul className="rh-tiles">
-              {travelOn && (
-                <li>
-                  <Link href="/travel" className="rh-tile rh-tile-travel" data-testid="home-travel-tile">
-                    <span className="rh-tile-badge">{tt("newBadge")}</span>
-                    <span className="rh-tile-well"><FigmaIcon name="plane" className="rh-tile-icon" /></span>
-                    <span className="rh-tile-label">{tn("travel")}</span>
-                  </Link>
-                </li>
-              )}
-              {tiles.map((c, i) => (
-                <li key={c.id} className={i >= extraFrom ? "rh-tile-extra" : undefined}>
-                  <Link href={`/businesses/${c.slug}`} className="rh-tile">
-                    <span className="rh-tile-well"><FigmaIcon name={CATEGORY_ICON[c.slug] ?? "briefcase-business"} className="rh-tile-icon" /></span>
-                    <span className="rh-tile-label"><Text value={tileName(c)} pageLang={pageLang} /></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {/* ---------- New website guide hub: Rega24Travel, SmartLife, Welcome, Projects (real sections only) ---------- */}
+        <section className={`${BAND} rh-section v5-hub`} aria-labelledby="home-hub">
+          <div className="v5-hub-head">
+            <span className="v5-kicker" dir="auto">{t("brandLine")}</span>
+            <h2 id="home-hub" className="rh-h2">{t("hubTitle")}</h2>
+          </div>
+          <div className="v5-hub-grid">
+            {travelOn && <TravelBanner className="v5-hub-cell" />}
+            <HomeGlassCards locale={locale} className="v5-hub-cell" />
+            <ProjectsHomeEntry locale={locale} className="v5-hub-cell" />
+          </div>
+        </section>
 
-        {/* ---------- City & newcomer guide hub (new website): real published guides only; hidden when none ---------- */}
+        {/* ---------- City & newcomer guides: real published guides only; hidden when none ---------- */}
         {sectionEnabled("guides") && <HomeGuides locale={l} className={`${BAND} rh-section`} />}
 
-        {/* ---------- Popular businesses with real filters ---------- */}
-        <section className={`${BAND} rh-section`} aria-labelledby="home-latest">
+        {/* ---------- Directory of the new website: category chips, map, real business cards with real filters ---------- */}
+        <section className={`${BAND} rh-section v5-directory`} aria-labelledby="home-latest">
+            {/* Category chips of the new website directory (the real category system). */}
+          {tiles.length > 0 && (
+            <nav aria-label={t("categoriesTitle")} className="rh-tiles-band v5-chips">
+              <ul className="rh-tiles">
+                {travelOn && (
+                  <li>
+                    <Link href="/travel" className="rh-tile rh-tile-travel" data-testid="home-travel-tile">
+                      <span className="rh-tile-badge">{tt("newBadge")}</span>
+                      <span className="rh-tile-well"><FigmaIcon name="plane" className="rh-tile-icon" /></span>
+                      <span className="rh-tile-label">{tn("travel")}</span>
+                    </Link>
+                  </li>
+                )}
+                {tiles.map((c, i) => (
+                  <li key={c.id} className={i >= extraFrom ? "rh-tile-extra" : undefined}>
+                    <Link href={`/businesses/${c.slug}`} className="rh-tile">
+                      <span className="rh-tile-well"><FigmaIcon name={CATEGORY_ICON[c.slug] ?? "briefcase-business"} className="rh-tile-icon" /></span>
+                      <span className="rh-tile-label"><Text value={tileName(c)} pageLang={pageLang} /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div className="v5-dir-tools">
+            <Link href="/nearby" className="v5-dir-map" data-testid="home-map-link">
+              <FigmaIcon name="map" className="size-4 shrink-0" />{tn("nearby")}
+            </Link>
+          </div>
           <SectionHead id="home-latest" title={t("popularBusinesses")} href="/projects" linkLabel={t("viewAll")} />
           {tabs.length > 0 ? (
             <HomeBusinessTabs items={all} tabs={tabs} label={t("tabsLabel")} emptyLabel={t("tabEmpty")} />
@@ -250,10 +268,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           )}
         </section>
 
-        {/* ---------- Rega24Travel banner (owner 2026-11-18): replaces the map banner; the map stays on the «نزیک» tab ---------- */}
-        {travelOn ? (
-          <TravelBanner className={`${BAND} rh-section`} />
-        ) : (
+        {/* Map shortcut only when Rega24Travel is switched off (the directory tools above link /nearby as well). */}
+        {!travelOn && (
           <section className={`${BAND} rh-section`} aria-labelledby="home-map">
             <div className="rh-mapbanner">
               <MapBannerArt className="rh-mapbanner-art" />
@@ -270,14 +286,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </section>
         )}
-
-        {/* ---------- Glass cards: Travel, SmartLife, Welcome (owner Canva design 2026-12-03); header/top banner untouched ---------- */}
-        <HomeGlassCards locale={locale} className={`${BAND} rh-section`} />
-        <ProjectsHomeEntry locale={locale} className={`${BAND} rh-section`} />
       </div>
 
-      {/* Below the frame: unchanged REGA section. */}
-      <div className="container-page" style={{ maxWidth: "80rem" }}>
+      {/* Community & social links of the new website (official profiles only; hidden when none are configured). */}
+      <div className="container-page v5-community" style={{ maxWidth: "80rem" }}>
         <SocialSection />
       </div>
     </>
