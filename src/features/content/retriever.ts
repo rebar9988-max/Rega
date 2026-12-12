@@ -7,7 +7,7 @@ import type { ContentSection } from "./config";
 import { entrySelect, publicWhere, textOf } from "./queries";
 import { wallClock } from "./pure";
 
-const HEADING: Record<ContentSection, string> = { jobs: "JOBS", events: "EVENTS", guides: "GUIDES" };
+const HEADING: Record<ContentSection, string> = { jobs: "JOBS", events: "EVENTS", guides: "GUIDES", community: "COMMUNITY" };
 
 /**
  * Search / assistant retriever of a content section: published, live entries whose text contains a question word.
