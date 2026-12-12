@@ -94,7 +94,8 @@
     "projects": "Projects & Services",
     "projectsShort": "Projects",
     "settings": "Settings",
-    "care": "Expert services"
+    "care": "Expert services",
+    "community": "Community"
   },
   "home": {
     "heroTitle": "All businesses, services and places in one place",
@@ -1168,7 +1169,8 @@
     "jobs": "Jobs for Kurds in Germany and Europe: find openings by city and category and apply directly with the employer.",
     "events": "Kurdish events in Germany and Europe: find Newroz celebrations, concerts and community meetings by city and date.",
     "guides": "REGA guides for life in Germany and Europe: read clear articles in several languages in one place.",
-    "entryFallback": "{title}: {kind} on Rega24, the Kurdish portal for Germany and Europe."
+    "entryFallback": "{title}: {kind} on Rega24, the Kurdish portal for Germany and Europe.",
+    "community": "The Rega24 community: residents' questions, experiences and recommendations about city life, places and services, all in one place."
   },
   "seoPages": {
     "inCity": "Businesses in {city}",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Starts",
     "labelEnds": "Ends",
     "labelReading": "Reading time",
-    "expired": "Expired"
+    "expired": "Expired",
+    "kindCommunity": "Community post"
   },
   "locationPicker": {
     "title": "Choose a location",
@@ -1624,5 +1627,25 @@
     "darkMode": "Dark mode",
     "darkModeHint": "Saved only in this browser.",
     "info": "Information & help"
+  },
+  "community": {
+    "composeTitle": "Write a post or question",
+    "fieldTitle": "Title",
+    "fieldCity": "City",
+    "fieldBody": "Your question, experience or tip",
+    "anyCity": "All cities",
+    "submit": "Send for review",
+    "submitted": "Thank you! Your post was sent and will be published after review.",
+    "reviewNote": "Every post is reviewed by the Rega24 team before it is published.",
+    "loginNote": "Please sign in to write a post in the community.",
+    "loginCta": "Sign in",
+    "error_login": "Please sign in first.",
+    "error_unverified": "Please confirm your e-mail address first.",
+    "error_invalid": "Please enter a title (at least 3 characters) and a text (at least 10 characters).",
+    "error_limit": "You have reached today's post limit. Please try again tomorrow.",
+    "error_disabled": "The community is not available right now.",
+    "homeTitle": "Local news, questions and neighbours' tips",
+    "homeLead": "Rega24's local community network for sharing information, asking questions and recommending the best places in town.",
+    "homeCta": "Write a post or question"
   }
 }

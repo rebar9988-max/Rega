@@ -94,7 +94,8 @@
     "projects": "Proje û Xizmet",
     "projectsShort": "Proje",
     "settings": "Mîheng",
-    "care": "Karûbarên pispor"
+    "care": "Karûbarên pispor",
+    "community": "Civak"
   },
   "home": {
     "heroTitle": "Hemû karsazî, xizmet û cih li cihekî",
@@ -1168,7 +1169,8 @@
     "jobs": "Kar û pîşe ji bo kurdên Almanya û Ewropayê: pêşniyarên karî li gorî bajar û kategoriyê bibîne û rasterast serlêdan bike.",
     "events": "Bûyerên kurdî li Almanya û Ewropayê: Newroz, konser û civînên civakê li gorî bajar û demê li Rega24 bibîne.",
     "guides": "Rêberên REGA ji bo jiyana li Almanya û Ewropayê: gotarên rêbertiyê bi gelek zimanan li cihekî bixwîne.",
-    "entryFallback": "{title}: {kind} li Rega24, portala kurdî ji bo Almanya û Ewropayê."
+    "entryFallback": "{title}: {kind} li Rega24, portala kurdî ji bo Almanya û Ewropayê.",
+    "community": "Civaka Rega24: pirs, ezmûn û pêşniyarên niştecihan li ser jiyana bajêr, cih û xizmetan li yek cihî."
   },
   "seoPages": {
     "inCity": "Karsazî li {city}",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Dest pê dike",
     "labelEnds": "Dawî",
     "labelReading": "Dema xwendinê",
-    "expired": "Qediya"
+    "expired": "Qediya",
+    "kindCommunity": "Babeta civakê"
   },
   "locationPicker": {
     "title": "Cihekî hilbijêre",
@@ -1624,5 +1627,25 @@
     "darkMode": "Moda tarî",
     "darkModeHint": "Tenê di vê gerokê de tê tomarkirin.",
     "info": "Agahî û alîkarî"
+  },
+  "community": {
+    "composeTitle": "Babet an pirsekê binivîse",
+    "fieldTitle": "Sernav",
+    "fieldCity": "Bajar",
+    "fieldBody": "Pirs, ezmûn an agahiya te",
+    "anyCity": "Hemû bajar",
+    "submit": "Ji bo nirxandinê bişîne",
+    "submitted": "Spas! Babeta te hat şandin û piştî nirxandinê dê were weşandin.",
+    "reviewNote": "Her babet berî weşanê ji aliyê tîma Rega24 ve tê nirxandin.",
+    "loginNote": "Ji bo nivîsandina babetê di civakê de, ji kerema xwe têkeve.",
+    "loginCta": "Têketin",
+    "error_login": "Ji kerema xwe pêşî têkeve.",
+    "error_unverified": "Ji kerema xwe pêşî e-nameya xwe piştrast bike.",
+    "error_invalid": "Ji kerema xwe sernavek (herî kêm 3 tîp) û nivîsek (herî kêm 10 tîp) binivîse.",
+    "error_limit": "Te îro gihîşt sînorê babetan. Ji kerema xwe sibê dîsa biceribîne.",
+    "error_disabled": "Beşa civakê niha ne berdest e.",
+    "homeTitle": "Agahiyên herêmê, pirs û pêşniyarên cîranan",
+    "homeLead": "Tora civakî ya herêmî ya Rega24 ji bo parvekirina agahiyan, pirsîn û pêşniyarkirina cihên herî baş ên bajêr.",
+    "homeCta": "Babet an pirsekê binivîse"
   }
 }

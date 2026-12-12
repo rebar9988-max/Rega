@@ -45,11 +45,11 @@ const eventSchema = baseSchema.extend({
 
 const guideSchema = baseSchema.extend({ readMinutes: z.coerce.number().int().min(1).max(240).optional().or(z.literal("").transform(() => undefined)) });
 
-export const SCHEMAS = { jobs: jobSchema, events: eventSchema, guides: guideSchema } as const;
+export const SCHEMAS = { jobs: jobSchema, events: eventSchema, guides: guideSchema, community: baseSchema } as const;
 
 /** Needs at least one translation with a title; the body is required for guides. */
 export function translationsOk(section: ContentSection, tr: { title: string; body?: string }[]): boolean {
-  return tr.length > 0 && (section !== "guides" || tr.every((t) => Boolean(t.body)));
+  return tr.length > 0 && ((section !== "guides" && section !== "community") || tr.every((t) => Boolean(t.body)));
 }
 
 /** URL slug from the first title (German, else English, else any), unique-suffixed by the caller when taken. */

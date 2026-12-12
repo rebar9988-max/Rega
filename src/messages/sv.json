@@ -94,7 +94,8 @@
     "projects": "Projekt och tjänster",
     "projectsShort": "Projekt",
     "settings": "Inställningar",
-    "care": "Experttjänster"
+    "care": "Experttjänster",
+    "community": "Community"
   },
   "home": {
     "heroTitle": "Alla företag, tjänster och platser på ett ställe",
@@ -1168,7 +1169,8 @@
     "jobs": "Jobb för kurder i Tyskland och Europa: hitta lediga tjänster efter stad och kategori och sök direkt hos arbetsgivaren.",
     "events": "Kurdiska evenemang i Tyskland och Europa: hitta newrozfiranden, konserter och gemenskapsträffar efter stad och datum.",
     "guides": "REGA-guider för livet i Tyskland och Europa: läs tydliga artiklar på flera språk, samlade på ett och samma ställe.",
-    "entryFallback": "{title}: {kind} på Rega24, den kurdiska portalen för Tyskland och Europa."
+    "entryFallback": "{title}: {kind} på Rega24, den kurdiska portalen för Tyskland och Europa.",
+    "community": "Rega24-communityn: invånares frågor, erfarenheter och tips om stadsliv, platser och tjänster, samlat på ett ställe."
   },
   "seoPages": {
     "inCity": "Företag i {city}",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Börjar",
     "labelEnds": "Slutar",
     "labelReading": "Lästid",
-    "expired": "Utgången"
+    "expired": "Utgången",
+    "kindCommunity": "Communityinlägg"
   },
   "locationPicker": {
     "title": "Välj en plats",
@@ -1624,5 +1627,25 @@
     "darkMode": "Mörkt läge",
     "darkModeHint": "Sparas bara i den här webbläsaren.",
     "info": "Information och hjälp"
+  },
+  "community": {
+    "composeTitle": "Skriv ett inlägg eller en fråga",
+    "fieldTitle": "Rubrik",
+    "fieldCity": "Stad",
+    "fieldBody": "Din fråga, erfarenhet eller ditt tips",
+    "anyCity": "Alla städer",
+    "submit": "Skicka för granskning",
+    "submitted": "Tack! Ditt inlägg har skickats och publiceras efter granskning.",
+    "reviewNote": "Varje inlägg granskas av Rega24-teamet innan det publiceras.",
+    "loginNote": "Logga in för att skriva i communityn.",
+    "loginCta": "Logga in",
+    "error_login": "Logga in först.",
+    "error_unverified": "Bekräfta din e-postadress först.",
+    "error_invalid": "Ange en rubrik (minst 3 tecken) och en text (minst 10 tecken).",
+    "error_limit": "Du har nått dagens gräns för inlägg. Försök igen i morgon.",
+    "error_disabled": "Communityn är inte tillgänglig just nu.",
+    "homeTitle": "Lokala nyheter, frågor och grannarnas tips",
+    "homeLead": "Rega24:s lokala communitynätverk för att dela information, ställa frågor och tipsa om stadens bästa platser.",
+    "homeCta": "Skriv ett inlägg eller en fråga"
   }
 }

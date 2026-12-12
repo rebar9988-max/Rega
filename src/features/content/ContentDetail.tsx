@@ -18,7 +18,7 @@ import { getPublished, textOf } from "./queries";
 import { isLive, listingJsonLd, wallClock } from "./pure";
 import { formatWhen } from "./EntryCard";
 
-const KIND_KEY = { jobs: "kindJobs", events: "kindEvents", guides: "kindGuides" } as const;
+const KIND_KEY = { jobs: "kindJobs", events: "kindEvents", guides: "kindGuides", community: "kindCommunity" } as const;
 
 export async function entryMetadata(section: ContentSection, locale: Locale, slug: string): Promise<Metadata> {
   const e = await getPublished(section, slug);

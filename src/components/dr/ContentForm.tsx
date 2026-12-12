@@ -42,7 +42,7 @@ export function ContentForm({ section, initial, businesses, cities, categories, 
   const [, startSubmit] = useTransition();
   const bad = (f: string) => state?.fields?.includes(f) || undefined;
   const locked = initial.status === "pending";
-  const kind = ({ jobs: "kindJobs", events: "kindEvents", guides: "kindGuides" } as const)[section];
+  const kind = ({ jobs: "kindJobs", events: "kindEvents", guides: "kindGuides", community: "kindCommunity" } as const)[section];
 
   return (
     <form

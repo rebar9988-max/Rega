@@ -94,7 +94,8 @@
     "projects": "Progetti e servizi",
     "projectsShort": "Progetti",
     "settings": "Impostazioni",
-    "care": "Servizi specialistici"
+    "care": "Servizi specialistici",
+    "community": "Community"
   },
   "home": {
     "heroTitle": "Tutte le attività, i servizi e i luoghi in un unico posto",
@@ -1168,7 +1169,8 @@
     "jobs": "Lavoro per i curdi in Germania e in Europa: trova offerte per città e categoria e candidati direttamente presso il datore di lavoro.",
     "events": "Eventi curdi in Germania e in Europa: trova feste di Newroz, concerti e incontri della comunità per città e data.",
     "guides": "Guide REGA per vivere in Germania e in Europa: articoli chiari in più lingue, raccolti in un unico posto.",
-    "entryFallback": "{title}: {kind} su Rega24, il portale curdo per la Germania e l’Europa."
+    "entryFallback": "{title}: {kind} su Rega24, il portale curdo per la Germania e l’Europa.",
+    "community": "La community di Rega24: domande, esperienze e consigli dei residenti su vita in città, luoghi e servizi, tutto in un unico posto."
   },
   "seoPages": {
     "inCity": "Attività a {city}",
@@ -1270,7 +1272,8 @@
     "labelStarts": "Inizio",
     "labelEnds": "Fine",
     "labelReading": "Tempo di lettura",
-    "expired": "Scaduta"
+    "expired": "Scaduta",
+    "kindCommunity": "Post della community"
   },
   "locationPicker": {
     "title": "Scegli un luogo",
@@ -1624,5 +1627,25 @@
     "darkMode": "Modalità scura",
     "darkModeHint": "Salvato solo in questo browser.",
     "info": "Informazioni e aiuto"
+  },
+  "community": {
+    "composeTitle": "Scrivi un post o una domanda",
+    "fieldTitle": "Titolo",
+    "fieldCity": "Città",
+    "fieldBody": "La tua domanda, esperienza o consiglio",
+    "anyCity": "Tutte le città",
+    "submit": "Invia per la revisione",
+    "submitted": "Grazie! Il tuo post è stato inviato e sarà pubblicato dopo la revisione.",
+    "reviewNote": "Ogni post viene controllato dal team di Rega24 prima della pubblicazione.",
+    "loginNote": "Accedi per scrivere nella community.",
+    "loginCta": "Accedi",
+    "error_login": "Accedi prima.",
+    "error_unverified": "Conferma prima il tuo indirizzo e-mail.",
+    "error_invalid": "Inserisci un titolo (almeno 3 caratteri) e un testo (almeno 10 caratteri).",
+    "error_limit": "Hai raggiunto il limite di post di oggi. Riprova domani.",
+    "error_disabled": "La community non è disponibile in questo momento.",
+    "homeTitle": "Notizie locali, domande e consigli dei vicini",
+    "homeLead": "La rete locale della community di Rega24 per condividere informazioni, fare domande e consigliare i posti migliori della città.",
+    "homeCta": "Scrivi un post o una domanda"
   }
 }

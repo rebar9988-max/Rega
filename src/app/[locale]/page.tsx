@@ -74,6 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tt = await getTranslations("travel");
   const te = await getTranslations("empty");
   const ts = await getTranslations("sort");
+  const tc = await getTranslations("community");
   const l = locale as Locale;
   const pageLang = LOCALE_META[l].htmlLang;
   let degraded = false;
@@ -288,8 +289,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         )}
       </div>
 
-      {/* Community & social links of the new website (official profiles only; hidden when none are configured). */}
+      {/* ---------- Community band of the new website: real reviewed posts, the composer entry, official profiles ---------- */}
       <div className="container-page v5-community" style={{ maxWidth: "80rem" }}>
+        {sectionEnabled("community") && (
+          <section className="v5-community-band" aria-labelledby="home-community-title" data-testid="home-community">
+            <div className="v5-community-head">
+              <div className="min-w-0 space-y-1">
+                <span className="v5-kicker">{tn("community")}</span>
+                <h2 id="home-community-title" className="rh-h2">{tc("homeTitle")}</h2>
+                <p className="text-sm leading-7 text-muted">{tc("homeLead")}</p>
+              </div>
+              <Link href="/community#compose" className="v5-composer-btn shrink-0" data-testid="home-community-compose">
+                <FigmaIcon name="plus" className="size-4 shrink-0" />{tc("homeCta")}
+              </Link>
+            </div>
+            <HomeGuides locale={l} section="community" bare />
+          </section>
+        )}
         <SocialSection />
       </div>
     </>
