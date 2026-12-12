@@ -2353,3 +2353,24 @@ main .v4-biz .rega-control-secondary, main .v4-page .rega-control-secondary {
 }
 main .v4-biz .rega-control-secondary:hover, main .v4-page .rega-control-secondary:hover { color: var(--brand-text); }
 .v4-biz [data-testid="business-facts"] a { color: var(--ink); border-color: var(--line); }
+
+/* V4.4 — approved V4 liquid-glass language on every remaining screen (owner approval 2026-12-12).
+   Secondary controls are soft-3D pearl everywhere (they were only on search/profile/nearby; an older
+   light-theme rule and dark rule still won elsewhere). Glass is for floating chrome only, so in-page
+   panels and tiles that used the old frosted .glass-panel become V4 cards. */
+html:root main .rega-control-secondary.rega-control-secondary {
+  color: var(--ink); border: 1px solid transparent;
+  background: linear-gradient(180deg, var(--card-top), var(--surface)) padding-box, linear-gradient(180deg, var(--line), var(--line-strong)) border-box;
+  box-shadow: var(--shadow-soft3d);
+}
+html:root main .rega-control-secondary.rega-control-secondary:hover { color: var(--brand-text); box-shadow: var(--shadow-soft3d); }
+html:root main .rega-control-secondary.rega-control-secondary:active { transform: translateY(1px); }
+main :is(.glass-panel, .glass-panel-interactive) {
+  border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(180deg, var(--card-top), var(--surface) 60%);
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-card);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+main .glass-panel-interactive { transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast); }
+main .glass-panel-interactive:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow-hover); }
+@media (prefers-reduced-motion: reduce) { main .glass-panel-interactive, main .glass-panel-interactive:hover, html:root main .rega-control-secondary.rega-control-secondary:active { transition: none; transform: none; } }
