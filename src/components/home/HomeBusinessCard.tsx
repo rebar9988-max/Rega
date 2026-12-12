@@ -11,13 +11,14 @@ import { OpenBadge } from "@/components/home/OpenBadge";
 import { responsiveImage } from "@/features/business-images/variants";
 import { directionsUrl, safeTel } from "@/lib/urls";
 import { whatsappLink } from "@/lib/whatsapp";
+import { SaveButton } from "@/components/business/SaveButton";
 
 /**
  * Home business card of the approved REGA24 reference: cover photo (or the business's own logo / initial, never a
  * stock photo), real rating and review count only when reviews exist, "open now" computed in the visitor's browser
  * from the stored hours, name with its category icon, category · city · country, and Call / WhatsApp / Directions,
  * each only when the business has that data. The name is a stretched link (one focus stop for the profile); the
- * actions sit above it. No favourites heart: that feature does not exist on REGA24.
+ * actions sit above it. Save uses the existing device-only saved list (/saved).
  */
 export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: HomeBusinessData; locale: Locale; pageLang: string; category: Localized | null; icon: string }) {
   const t = useTranslations("businesses");
@@ -31,8 +32,12 @@ export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: H
   const tel = safeTel(b.phone ?? loc?.phone);
   const whatsapp = whatsappLink(b.whatsapp);
   const directions = loc ? directionsUrl(loc.latitude, loc.longitude) : null;
+  const description = b.description || b.descriptionCkb || b.descriptionDe ? localize(b, "description", locale) : null;
+  const ts = useTranslations("saved");
   return (
-    <article className="rega-home-business rh-biz">
+    // New website directory card: full cover with the category pill, save button, open state and rating over it;
+    // location line, name, description; call / WhatsApp / directions and the profile cue in the footer.
+    <article className="rega-home-business rh-biz v5-biz">
       <div className="rh-biz-media">
         {b.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -40,57 +45,56 @@ export function HomeBusinessCard({ b, locale, pageLang, category, icon }: { b: H
         ) : (
           <div className="rh-biz-fallback"><Avatar name={name.text} src={b.logoUrl} size="size-16" /></div>
         )}
-      </div>
-      <div className="rh-biz-body">
-        <h3 className="rh-biz-name">
-          <FigmaIcon name={icon} className="rh-biz-icon" />
-          <Link href={`/business/${b.slug}`} className="rh-stretch">
-            <Text value={name} pageLang={pageLang} />
-          </Link>
-        </h3>
-        {(category || cityName || country) && (
-          <p className="rh-biz-meta">
-            {category && <span className="rh-biz-meta-item"><Text value={category} pageLang={pageLang} /></span>}
-            {cityName && <span className="rh-biz-meta-item"><Text value={cityName} pageLang={pageLang} /></span>}
-            {country && <span className="rh-biz-meta-item">{country}</span>}
-          </p>
-        )}
-        {(b.verified || b.ratingCount > 0 || loc) && (
-          <div className="rh-biz-tags">
-            {b.verified && (
-              <span className="rh-verified">
-                <FigmaIcon name="badge-check" className="size-4 shrink-0" />
-                {t("verified")}
-              </span>
-            )}
+        <span className="v5-biz-shade" aria-hidden="true" />
+        <div className="v5-biz-top">
+          {category && <span className="v5-biz-pill"><FigmaIcon name={icon} className="size-3.5 shrink-0" /><Text value={category} pageLang={pageLang} /></span>}
+          <SaveButton slug={b.slug} label={ts("save")} savedLabel={ts("saved")} addedText={ts("added")} removedText={ts("removed")} iconOnly className="v5-biz-save" />
+        </div>
+        {(loc || b.ratingCount > 0) && (
+          <div className="v5-biz-bottom">
+            {loc ? <OpenBadge hours={loc.openingHours} countryCode={loc.countryCode} regionSlug={city?.region?.slug} label={th("openNow")} /> : <span />}
             {b.ratingCount > 0 && (
               <span className="rh-rating" role="img" aria-label={th("ratingLabel", { rating: formatNumber(b.ratingAvg, locale, { maximumFractionDigits: 1 }), count: b.ratingCount })}>
                 <FigmaIcon name="star" className="rh-rating-star" />
                 <span aria-hidden="true">{formatNumber(b.ratingAvg, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ({formatNumber(b.ratingCount, locale)})</span>
               </span>
             )}
-            {loc && <OpenBadge hours={loc.openingHours} countryCode={loc.countryCode} regionSlug={city?.region?.slug} label={th("openNow")} />}
           </div>
         )}
-        {(tel || whatsapp || directions) && (
-          <div className="rh-biz-actions">
-            {tel && (
-              <a href={`tel:${tel}`} className="rh-act" aria-label={`${t("call")} – ${name.text}`}>
-                <FigmaIcon name="phone" className="size-4 shrink-0" />{t("call")}
-              </a>
-            )}
-            {whatsapp && (
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="rh-act" aria-label={`${t("whatsapp")} – ${name.text}`}>
-                <FigmaIcon name="message-circle" className="rh-act-wa size-4 shrink-0" />{t("whatsapp")}
-              </a>
-            )}
-            {directions && (
-              <a href={directions} target="_blank" rel="noopener noreferrer" className="rh-act rh-act-dir" aria-label={`${tn("directions")} – ${name.text}`}>
-                <FigmaIcon name="navigation" className="size-4 shrink-0" />{tn("directions")}
-              </a>
-            )}
-          </div>
+      </div>
+      <div className="rh-biz-body">
+        {(cityName || country) && (
+          <p className="v5-biz-loc">
+            <FigmaIcon name="map-pin" className="size-3.5 shrink-0" />
+            <span className="min-w-0 truncate">{cityName && <Text value={cityName} pageLang={pageLang} />}{cityName && country ? " — " : ""}{country}</span>
+          </p>
         )}
+        <h3 className="rh-biz-name">
+          <Link href={`/business/${b.slug}`} className="rh-stretch">
+            <Text value={name} pageLang={pageLang} />
+          </Link>
+          {b.verified && <span className="rh-verified" title={t("verified")}><FigmaIcon name="badge-check" className="size-4 shrink-0" /><span className="sr-only">{t("verified")}</span></span>}
+        </h3>
+        {description && <p className="v5-biz-desc"><Text value={description} pageLang={pageLang} /></p>}
+        <div className="rh-biz-actions">
+          {tel && (
+            <a href={`tel:${tel}`} className="rh-act" aria-label={`${t("call")} – ${name.text}`} title={t("call")}>
+              <FigmaIcon name="phone" className="size-4 shrink-0" />
+            </a>
+          )}
+          {whatsapp && (
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="rh-act" aria-label={`${t("whatsapp")} – ${name.text}`} title={t("whatsapp")}>
+              <FigmaIcon name="message-circle" className="rh-act-wa size-4 shrink-0" />
+            </a>
+          )}
+          {directions && (
+            <a href={directions} target="_blank" rel="noopener noreferrer" className="rh-act rh-act-dir" aria-label={`${tn("directions")} – ${name.text}`} title={tn("directions")}>
+              <FigmaIcon name="navigation" className="size-4 shrink-0" />
+            </a>
+          )}
+          {/* Visual cue only: the whole card is the profile link (the name), so this adds no second tab stop. */}
+          <span className="v5-biz-cta" aria-hidden="true">{th("viewProfile")}</span>
+        </div>
       </div>
     </article>
   );
