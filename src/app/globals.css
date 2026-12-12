@@ -2780,3 +2780,88 @@ textarea.v5-field { min-height: 112px; line-height: 1.7; resize: vertical; }
 .v5-composer-btn:disabled { opacity: .6; cursor: default; transform: none; }
 .v5-composer-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .v5-composer-done { padding: 18px 20px; border-radius: 20px; font-weight: 700; color: var(--brand-text); background: color-mix(in srgb, var(--v5-red-600) 8%, transparent); border: 1px solid var(--v5-card-border); }
+
+/* ── V5.4 — Premium Glass for the community page and every form (owner 2026-12-12) ─────────────────────────────────
+   Frosted fill + gradient rim + top sheen + layered depth. Applies to: the community composer, community post cards,
+   the content search panel, and every in-page card that holds form controls (auth, contact, report, reviews,
+   smart request, projects, settings…). Fields get the premium field; invalid fields a red ring. */
+:root {
+  --pg-fill: linear-gradient(155deg, rgb(255 255 255 / .80) 0%, rgb(255 246 246 / .60) 100%);
+  --pg-rim: linear-gradient(140deg, rgb(255 255 255 / .98) 0%, rgb(254 202 202 / .60) 42%, rgb(255 255 255 / .75) 68%, rgb(220 38 38 / .28) 100%);
+  --pg-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -14px 28px -22px rgb(153 27 27 / .20), 0 26px 52px -26px rgb(127 29 29 / .30), 0 8px 18px -10px rgb(127 29 29 / .14);
+  --pg-field: linear-gradient(180deg, rgb(255 255 255 / .96), rgb(255 249 249 / .88));
+}
+:root[data-theme="dark"] {
+  --pg-fill: linear-gradient(155deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--surface-2) 78%, transparent));
+  --pg-rim: linear-gradient(140deg, rgb(255 255 255 / .16), var(--line) 45%, rgb(255 255 255 / .06) 70%, rgb(239 68 68 / .30));
+  --pg-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 26px 52px -26px rgb(0 0 0 / .6), 0 8px 18px -10px rgb(0 0 0 / .4);
+  --pg-field: linear-gradient(180deg, var(--surface), var(--surface-2));
+}
+:is(.v5-composer, .v5-glass-panel, .v5-post),
+main :is(form, div, section).shadow-card:has(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  position: relative; isolation: isolate; border: 1px solid transparent; border-radius: 28px;
+  background: var(--pg-fill) padding-box, var(--pg-rim) border-box; box-shadow: var(--pg-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+}
+:is(.v5-composer, .v5-glass-panel, .v5-post)::before,
+main :is(form, div, section).shadow-card:has(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 70% at 15% -10%, rgb(255 255 255 / .75), transparent 55%), radial-gradient(80% 60% at 100% 0%, rgb(254 202 202 / .35), transparent 60%);
+}
+:root[data-theme="dark"] :is(.v5-composer, .v5-glass-panel, .v5-post)::before,
+:root[data-theme="dark"] main :is(form, div, section).shadow-card:has(input:not([type="hidden"]), textarea, select)::before { background: radial-gradient(120% 70% at 15% -10%, rgb(255 255 255 / .06), transparent 55%); }
+.v5-glass-panel { border-radius: 24px; padding: 10px; }
+@media (prefers-reduced-transparency: reduce) {
+  :is(.v5-composer, .v5-glass-panel, .v5-post), main :is(form, div, section).shadow-card:has(input, textarea, select) { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface) padding-box, var(--pg-rim) border-box; }
+}
+
+/* Premium fields. */
+main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), select, textarea).border-line,
+.v5-field {
+  min-height: 48px; border-radius: 14px; color: var(--ink); background: var(--pg-field); border: 1px solid rgb(254 202 202 / .85);
+  box-shadow: inset 0 1px 2px rgb(153 27 27 / .05), 0 1px 0 rgb(255 255 255 / .9);
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+:root[data-theme="dark"] :is(main :is(input, select, textarea).border-line, .v5-field) { border-color: var(--line); box-shadow: inset 0 1px 2px rgb(0 0 0 / .3); }
+main :is(input, select, textarea).border-line:hover, .v5-field:hover { border-color: rgb(220 38 38 / .35); }
+main :is(input, select, textarea).border-line:focus, main :is(input, select, textarea).border-line:focus-visible, .v5-field:focus {
+  outline: none; background: #fff; border-color: var(--v5-red-600); box-shadow: 0 0 0 4px rgb(220 38 38 / .14), inset 0 1px 2px rgb(153 27 27 / .04);
+}
+:root[data-theme="dark"] :is(main :is(input, select, textarea).border-line:focus, .v5-field:focus) { background: var(--surface); }
+main :is(input, select, textarea)[aria-invalid="true"] { border-color: #b91c1c; box-shadow: 0 0 0 4px rgb(185 28 28 / .14); }
+main textarea.border-line, textarea.v5-field { min-height: 120px; line-height: 1.75; }
+main input[type="checkbox"], main input[type="radio"] { accent-color: var(--v5-red-600); }
+main .shadow-card:has(input, textarea, select) label:not(.sr-only) { font-weight: 700; }
+.v5-label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.v5-counter { justify-self: end; font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Primary actions inside glass forms: glossy accent. */
+main :is(form, div, section).shadow-card:has(input, textarea, select) .rega-control-primary, .v5-composer-btn {
+  min-height: 48px; border-radius: 16px;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / .20), rgb(255 255 255 / 0) 52%), var(--v5-accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -2px 4px rgb(107 18 10 / .30), 0 12px 24px -10px rgb(220 38 38 / .55);
+}
+/* Status and alerts inside glass forms. */
+main .shadow-card:has(input, textarea, select) :is([role="alert"], [role="status"]).bg-brand-soft, .v5-alert {
+  border-radius: 14px; border: 1px solid rgb(220 38 38 / .25); color: var(--ink); background: color-mix(in srgb, var(--v5-red-600) 8%, rgb(255 255 255 / .7));
+}
+.v5-alert { padding: 10px 14px; font-size: 13px; font-weight: 700; }
+
+/* Community composer (premium head) and success state. */
+.v5-composer { gap: 16px; padding: 22px; }
+@media (min-width: 640px) { .v5-composer { padding: 28px; } }
+.v5-composer-head { display: flex; align-items: flex-start; gap: 14px; }
+.v5-composer-well { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; color: #fff; background: linear-gradient(180deg, rgb(255 255 255 / .2), transparent 55%), var(--v5-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 10px 20px -8px rgb(220 38 38 / .5); }
+.v5-composer-title { font-size: 18px; }
+.v5-composer-done { flex-direction: row; align-items: center; gap: 14px; font-weight: 700; color: var(--ink); }
+
+/* Community page: post cards and ambient glow. */
+.v5-community-page { position: relative; }
+.v5-community-page::before { content: ""; position: absolute; inset: -40px 0 auto; height: 420px; z-index: -1; pointer-events: none; background: radial-gradient(50% 60% at 80% 10%, rgb(220 38 38 / .10), transparent 70%), radial-gradient(40% 50% at 10% 30%, rgb(254 202 202 / .35), transparent 70%); }
+main article.v5-post { padding: 20px 22px 18px; gap: 10px; border-radius: 26px; transition: transform .28s var(--v5-ease), box-shadow .28s var(--v5-ease); }
+main article.v5-post:hover { transform: translateY(-4px); box-shadow: var(--pg-shadow), 0 30px 60px -28px rgb(220 38 38 / .35); border-color: transparent; }
+.v5-post-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--v5-red-600); background: color-mix(in srgb, var(--v5-red-600) 11%, transparent); }
+main article.v5-post h2 { font-size: 16px; font-weight: 800; line-height: 1.5; }
+main article.v5-post p { line-height: 1.8; }
+.v5-community-page [role="status"].border-dashed { border: 1px solid transparent; border-radius: 28px; background: var(--pg-fill) padding-box, var(--pg-rim) border-box; box-shadow: var(--pg-shadow); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+@media (prefers-reduced-motion: reduce) { main article.v5-post, main article.v5-post:hover { transition: none; transform: none; } }

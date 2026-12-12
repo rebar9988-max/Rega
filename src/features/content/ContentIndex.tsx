@@ -31,7 +31,7 @@ export async function ContentIndex({ section, locale, searchParams }: { section:
       <PageSchema type="CollectionPage" name={title} path={path} crumbs={[{ name: title, path }]} />
       <PageHeader title={title} crumbs={[{ label: t("nav.home"), href: "/" }, { label: title }]} />
       <form action={`/${locale}${path}`} role="search" className="container-page mb-8">
-        <div className="grid gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
+        <div className="v5-glass-panel grid gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto]">
           <div className="sm:col-span-2 lg:col-span-1">
             <label htmlFor="c-q" className="sr-only">{t("search.placeholder")}</label>
             <input id="c-q" name="q" type="search" defaultValue={query.q} placeholder={t("search.placeholder")} autoComplete="off" className={field} />
