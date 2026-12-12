@@ -2746,3 +2746,19 @@ html[dir="rtl"] .v4-home .v5-chips .rh-tile { padding: 0 6px 0 16px; }
 .v5-footer nav ul li { margin-block: 3px; }
 main :is(.rt-card, .rt-cat, .card-lift) { background: var(--v5-card); border-color: var(--v5-card-border); box-shadow: var(--v5-card-shadow); border-radius: 24px; }
 main :is(.rt-card, .rt-cat, .card-lift):is(:hover, :focus-within) { border-color: rgb(220 38 38 / .45); box-shadow: var(--v5-card-shadow-hover); }
+
+/* Shared directory card (BusinessCard, every list page) = new website card. */
+main .rega-card.v5-dcard { display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 26px; }
+.v5-dcard-media { position: relative; height: 192px; overflow: hidden; background: linear-gradient(150deg, var(--v5-red-100), var(--v5-red-50)); }
+:root[data-theme="dark"] .v5-dcard-media { background: linear-gradient(150deg, var(--brand-soft), var(--surface-2)); }
+.v5-dcard-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.v5-dcard:hover .v5-dcard-img { transform: scale(1.05); }
+.v5-dcard-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+.v5-dcard-pill { position: absolute; top: 12px; inset-inline-start: 12px; max-width: 75%; padding: 4px 11px; border-radius: 999px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 800; color: var(--v5-red-700); background: var(--v5-surface); border: 1px solid var(--v5-surface-border); box-shadow: var(--v5-surface-shadow); }
+:root[data-theme="dark"] .v5-dcard-pill { color: var(--brand-text); }
+.v5-dcard-rating { position: absolute; bottom: 12px; inset-inline-end: 12px; padding: 3px 10px; border-radius: 12px; background: var(--v5-surface); border: 1px solid var(--v5-surface-border); }
+.v5-dcard-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 16px 20px 20px; min-width: 0; }
+.v5-dcard-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--ink); }
+.v5-dcard:hover .v5-dcard-title a { color: var(--brand-text); }
+.v5-dcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--v5-red-600) 12%, transparent); }
+@media (prefers-reduced-motion: reduce) { .v5-dcard-img, .v5-dcard:hover .v5-dcard-img { transition: none; transform: none; } }
