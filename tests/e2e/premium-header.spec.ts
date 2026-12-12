@@ -5,7 +5,8 @@ for (const locale of ["en", "ckb", "de", "ar"]) {
   test(`premium header: controls, geometry and accessibility ${locale}`, async ({ page }, info) => {
     await page.goto(`/${locale}`);
     const header = page.locator("header");
-    await expect(header).not.toContainText("ڕێگا");
+    // New website (owner 2026-12-12): the brand lockup (pin-R mark, REGA24, ڕێگا٢٤) leads the glass bar.
+    await expect(header.locator(".rega-brand-lockup")).toBeVisible();
     for (const [width, height] of [[320, 900], [390, 900], [768, 900], [1024, 900], [1440, 900], [1920, 900], [390, 600], [844, 390]]) {
       await page.setViewportSize({ width, height });
       const controls = header.locator(".rega-header-controls");
@@ -41,8 +42,9 @@ for (const locale of ["en", "ckb", "de", "ar"]) {
 
     const result = await new AxeBuilder({ page }).include("header").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(result.violations).toEqual([]);
-    await header.locator(".rega-reference-updates").click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}#home-latest$`));
+    await header.locator(".rega-reference-saved").click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/saved$`));
+    await page.goto(`/${locale}`);
     await page.locator(".rega-reference-cta").click();
     await expect(page).toHaveURL(new RegExp(`/${locale}#home-search$`));
     const form = page.locator("#home-search");

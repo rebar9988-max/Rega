@@ -11,6 +11,8 @@ import { MapBannerArt } from "@/components/home/HomeArt";
 import { HomeBusinessCard } from "@/components/home/HomeBusinessCard";
 import { HomeBusinessTabs, type BusinessTab } from "@/components/home/HomeBusinessTabs";
 import { LogoMark } from "@/components/ui/Logo";
+import { BrandMark } from "@/components/ui/BrandLockup";
+import { HomeGuides } from "@/features/content/HomeGuides";
 import { SocialSection } from "@/components/home/SocialSection";
 import { Text } from "@/components/ui/Bidi";
 import { localize } from "@/lib/content";
@@ -154,6 +156,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
         <section className="rega-banner rega-editorial-hero" aria-labelledby="home-hero-title">
           <div className="rega-reference-hero">
+            {/* New-website brand pill: white mark on crimson, wordmark and the brand line. */}
+            <p className="v5-hero-pill" dir="auto">
+              <BrandMark inverse size="sm" />
+              <span className="r24-wordmark-en" dir="ltr" lang="en">REGA24</span>
+              <span className="v5-hero-pill-dot" aria-hidden="true" />
+              <span>{t("brandLine")}</span>
+            </p>
             <h1 id="home-hero-title">
               <span className="rega-reference-title">{t("bannerTitle")}</span>{" "}
               <a href="#home-search" className="rega-reference-cta" title={tn("search")}>{t("bannerAccent")}</a>
@@ -193,17 +202,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </section>
 
-        {/* V4: the owner's Rega24 banner art as a calm glass card (decorative; the copy above is the real heading). */}
-        <figure className={`${BAND} v4-art`} aria-hidden="true">
-          <div className="v4-art-in">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/rega24-v4-art.webp" alt="" width={720} height={487} decoding="async" fetchPriority="high" />
-            <span className="v4-art-badge lg-glass">
-              <LogoMark className="size-7" sizes="28px" />Rega24
-            </span>
-          </div>
-        </figure>
-
         {/* ---------- Category tiles (the real category system) ---------- */}
         {tiles.length > 0 && (
           <nav aria-label={t("categoriesTitle")} className={`${BAND} rh-tiles-band`}>
@@ -228,6 +226,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </ul>
           </nav>
         )}
+
+        {/* ---------- City & newcomer guide hub (new website): real published guides only; hidden when none ---------- */}
+        {sectionEnabled("guides") && <HomeGuides locale={l} className={`${BAND} rh-section`} />}
 
         {/* ---------- Popular businesses with real filters ---------- */}
         <section className={`${BAND} rh-section`} aria-labelledby="home-latest">
