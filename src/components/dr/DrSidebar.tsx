@@ -78,7 +78,7 @@ export function DrSidebar({ items, groups, email, labels, siteHref, collapsed, o
 
       {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
         <button type="button" className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]" aria-label={labels.close} onClick={onClose} />
-        <aside className="absolute inset-y-0 end-0 flex w-[min(21rem,88vw)] flex-col border-s border-line bg-surface shadow-lift" role="dialog" aria-modal="true" aria-label={labels.nav} onKeyDown={containTabFocus}>
+        <aside className="absolute inset-y-0 start-0 flex w-[min(21rem,88vw)] flex-col border-e border-line bg-surface shadow-lift" role="dialog" aria-modal="true" aria-label={labels.nav} onKeyDown={containTabFocus}>
           <div className="flex h-[4.25rem] items-center justify-between border-b border-line px-4">
             <Link href="/dr" className="rounded-xl"><Logo /></Link>
             <button ref={closeMenuRef} type="button" onClick={onClose} aria-label={labels.close} className="grid size-10 place-items-center rounded-xl border border-line text-muted hover:bg-surface-2"><DrIcon name="close" /></button>
