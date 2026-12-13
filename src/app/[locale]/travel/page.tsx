@@ -44,7 +44,6 @@ function TravelPhoto({ name, w, h, sizes, eager = false, className }: { name: st
     <picture className={className}>
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
       <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/travel/${name}-${w}.webp`} alt="" width={w} height={h} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" />
     </picture>
   );
