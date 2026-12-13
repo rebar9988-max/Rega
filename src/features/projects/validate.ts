@@ -6,7 +6,6 @@ const id = z.string().regex(/^[\w-]{4,64}$/);
 
 /** Collapses whitespace, strips control characters; multi-line keeps single newlines. */
 export function cleanText(value: string, multiline = false): string {
-  // eslint-disable-next-line no-control-regex
   const stripped = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F‪-‮⁦-⁩]/g, "");
   return (multiline ? stripped.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n") : stripped.replace(/\s+/g, " ")).trim();
 }
