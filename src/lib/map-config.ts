@@ -2,7 +2,7 @@
  * Map configuration (no secrets). The basemap is a MapLibre style URL, set at build time:
  *   NEXT_PUBLIC_MAP_STYLE_URL   any MapLibre/Mapbox-GL v8 style JSON URL (e.g. a MapTiler or Stadia style with its
  *                               public, domain-restricted key); defaults to OpenFreeMap (OpenStreetMap data, no key).
- * The style's origin is added to the Content-Security-Policy (connect-src) by next.config.ts.
+ * The style's origin is added to the Content-Security-Policy (connect-src) by src/lib/csp.ts.
  */
 export const DEFAULT_MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 

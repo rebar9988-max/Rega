@@ -1,7 +1,7 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import type { NextConfig } from "next";
 import path from "node:path";
-import { mapStyleOrigin } from "./src/lib/map-config";
+import { API_CSP } from "./src/lib/csp";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -9,39 +9,8 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.rega24.com";
 const APEX_HOST = CANONICAL_HOST.replace(/^www\./, "");
 
-// Content-Security-Policy. Inline scripts are needed by Next.js hydration, the theme script and JSON-LD (no nonce
-// pipeline yet), so script-src keeps 'unsafe-inline'; external scripts only from our own origin (and Cloudflare's
-// analytics beacon, below),
-// plugins/objects are off, the site cannot be framed, and forms/base URIs cannot point elsewhere.
-const storageOrigin = (() => {
-  try { return process.env.STORAGE_ENDPOINT ? new URL(process.env.STORAGE_ENDPOINT).origin : ""; } catch { return ""; }
-})();
-// Cloudflare Web Analytics: Cloudflare injects its beacon only when Web Analytics is switched on for this site in the
-// Cloudflare dashboard, so it is intentional; without these two exact origins the CSP blocked it (console error, no
-// data). Cookie-less, and nothing else is allowed: no other third-party script can load.
-const CF_ANALYTICS_SCRIPT = "https://static.cloudflareinsights.com";
-const CF_ANALYTICS_REPORT = "https://cloudflareinsights.com";
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${CF_ANALYTICS_SCRIPT}${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
-  // Map style, vector tiles, glyphs and sprites come from the configured basemap origin (src/lib/map-config.ts).
-  `connect-src 'self' ${mapStyleOrigin()} ${CF_ANALYTICS_REPORT}${storageOrigin ? ` ${storageOrigin}` : ""}`,
-  // MapLibre's worker is served from our own origin (public/vendor/maplibre); blob: for its classic fallback.
-  "worker-src 'self' blob:",
-  "media-src 'self' https:",
-  "frame-src 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
-
+// Page CSP (with a per-request nonce) is set by src/middleware.ts; only /api gets a static policy below.
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
@@ -76,6 +45,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: API_CSP }] },
       // Admin/owner dashboard: never indexed (it also requires sign-in).
       { source: "/dr/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/dr", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
