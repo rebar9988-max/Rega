@@ -10,12 +10,30 @@ test("security headers: CSP, frame protection, nosniff, HSTS, referrer and permi
   expect(h["content-security-policy"]).toContain("default-src 'self'");
   expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(h["content-security-policy"]).toContain("object-src 'none'");
+  const scriptSrc = /script-src ([^;]*)/.exec(h["content-security-policy"])?.[1] ?? "";
+  expect(scriptSrc).toMatch(/'nonce-[A-Za-z0-9+/=]+'/);
+  expect(scriptSrc).not.toContain("'unsafe-inline'");
   expect(h["x-frame-options"]).toBe("DENY");
   expect(h["x-content-type-options"]).toBe("nosniff");
   expect(h["strict-transport-security"]).toContain("max-age=");
   expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(h["permissions-policy"]).toContain("camera=()");
   expect(h["x-powered-by"]).toBeUndefined();
+});
+
+test("CSP nonce: fresh per request, applied to every inline script, and API responses are locked down", async ({ request }) => {
+  const nonceOf = (csp: string) => /'nonce-([^']+)'/.exec(csp)?.[1] ?? "";
+  const a = await request.get("/de");
+  const b = await request.get("/de");
+  const nonceA = nonceOf(a.headers()["content-security-policy"]);
+  expect(nonceA).not.toBe("");
+  expect(nonceA).not.toBe(nonceOf(b.headers()["content-security-policy"]));
+  const html = await a.text();
+  const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1]).filter((attrs) => !/type="application\/ld\+json"/i.test(attrs));
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const attrs of scripts) expect(attrs, `script without the request nonce: <script${attrs}>`).toContain(`nonce="${nonceA}"`);
+  const api = await request.get("/api/v1/health");
+  expect(api.headers()["content-security-policy"]).toContain("default-src 'none'");
 });
 
 test("CSP does not break the app: pages hydrate without CSP violations", async ({ page }) => {

@@ -2,11 +2,14 @@
  * Locale routing middleware.
  * - /            -> /{defaultLocale}      (Kurdish Sorani)
  * - /x, /y/...   -> locale-prefixed paths are passed through, with the locale cookie refreshed
- * - /dr/… , /api/… -> untouched (management dashboard, auth endpoints, REST API)
+ * - /dr/… , /owner-login, /go/… -> not localized
+ * - every page request gets a fresh CSP nonce: the policy goes on the request (Next.js puts the nonce on its own
+ *   scripts) and the response, and `x-nonce` lets ThemeScript read it. /api is outside the matcher (static policy).
  */
 import createMiddleware from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
+import { createNonce, pageCsp } from "@/lib/csp";
 
 const intlMiddleware = createMiddleware({
   locales: [...LOCALES],
@@ -45,7 +48,7 @@ async function redirectOldCategoryUrl(request: NextRequest): Promise<NextRespons
   return NextResponse.redirect(new URL(`/${m[1]}/businesses/${slug}${rest.size ? `?${rest}` : ""}`, request.url), 301);
 }
 
-export default async function middleware(request: NextRequest) {
+async function route(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Staff dashboard, API and auth routes are not localized.
@@ -62,7 +65,7 @@ export default async function middleware(request: NextRequest) {
     pathname === "/sitemap.xml" ||
     pathname.startsWith("/sitemaps/")
   ) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: request.headers } });
   }
 
   const moved = await redirectOldCategoryUrl(request);
@@ -83,6 +86,17 @@ export default async function middleware(request: NextRequest) {
   return response;
 }
 
+export default async function middleware(request: NextRequest) {
+  const nonce = createNonce();
+  const csp = pageCsp(nonce);
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("content-security-policy", csp);
+  const response = await route(new NextRequest(request, { headers }));
+  response.headers.set("content-security-policy", csp);
+  return response;
+}
+
 export const config = {
-  matcher: ["/((?!api|dr|_next|_vercel|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
 };
