@@ -43,7 +43,7 @@ async function handle(request: NextRequest, offerId: string, record: boolean) {
       await logClick(db, {
         subid, offer_id: target.id, partner_id: target.partner_id, category_slug: target.category_slug,
         locale: locale && isLocale(locale) ? locale : null, referrer_path: referrerPath,
-        user_agent_hash: ua ? await hashAgent(ua, process.env.AUTH_SECRET ?? "rega24-smartlife") : null, created_at: now,
+        user_agent_hash: ua && process.env.AUTH_SECRET ? await hashAgent(ua, process.env.AUTH_SECRET) : null, created_at: now,
       });
     } catch (error) {
       // A failed click log never blocks the visitor's redirect.
