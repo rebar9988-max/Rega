@@ -310,3 +310,16 @@ This directive applies to every Rega24 task unless the owner explicitly changes 
 - Stages, as relevant and within this project's permissions: UNDERSTAND → INSPECT → PLAN → IMPLEMENT → OPTIMIZE (speed, efficiency, cost) → SECURITY CHECK → TEST → FIX → BUILD → COMMIT → PUSH → PR & CI/CD → MERGE → DEPLOY → LIVE VERIFY → short FINAL REPORT. Skip unneeded stages without asking.
 - On an error: find the root cause, fix it, test again. State a permission blocker clearly.
 - Nothing is done until the required stages are verified with real evidence.
+
+
+## 9. Permanent five-stage design gate (owner instruction, 2026-12-05)
+
+Mandatory for Claude Code, Codex and every agent via AGENTS.md. Before implementation coding for ANY UI/UX change, including the smallest visual adjustment, update, redesign, or feature affecting the interface, complete all five stages in order:
+
+1. **UX Review:** inspect current user flows, usability, affected screens and requirements.
+2. **UI Review:** inspect layout, typography, colors, cards, spacing, responsive behavior and official identity.
+3. **Design System:** reuse approved tokens and components; preserve the approved Rega24 Calm Luxury 3D Liquid Glass 2026 identity within the owner's authorized scope. Do not introduce unapproved visual styles or override section 3.
+4. **Interactive Prototype:** create and test a scoped interactive prototype before production implementation; reuse existing prototypes where possible. Check relevant interactions, mobile/desktop, RTL/LTR, accessibility and performance risks.
+5. **Final Approval:** review evidence against requirements and acceptance criteria; record all five outcomes. Obtain owner approval when required; otherwise use documented owner authorization for autonomous work. If a gate fails or cannot be verified, fix it or report the blocker before implementation.
+
+No stage may be skipped. For tiny changes, keep each stage proportionate and concise; no unnecessary full-app prototypes, dependencies, paid services or repeated work. For non-UI updates, document applicability of each gate before implementation; do not invent visual changes. Preserve existing architecture, routes, data, authentication, security and functionality. Verify actual performance and accessibility after implementation; never claim 100/100 without evidence. Existing CI, approval and production safeguards remain mandatory. This rule is permanent unless explicitly changed by the owner.
