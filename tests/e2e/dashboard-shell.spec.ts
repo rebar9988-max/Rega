@@ -15,9 +15,15 @@ test("admin dashboard shell keeps mobile navigation and global search usable", a
   await expect(bottomNav.getByRole("link").first()).toBeVisible();
 
   const menuButton = shell.locator("header").getByRole("button").first();
+  // RTL drawers open at the inline-start edge.
+  await page.locator("html").evaluate((element) => element.setAttribute("dir", "rtl"));
   await menuButton.click();
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  const drawerBounds = await drawer.evaluate((element) => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right }));
+  expect(drawerBounds.left).toBeGreaterThan(0);
+  expect(drawerBounds.right).toBeGreaterThanOrEqual(viewportWidth - 1);
   await expect(drawer.getByRole("button").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
